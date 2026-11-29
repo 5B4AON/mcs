@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- **Keep-alive for USB sound cards** — The setting is now called **Keep-alive** (it was Sound card keep-alive) and is **Off by default** on computers and phones alike; before, it was Normal on a computer and High on a phone. A device with a saved profile keeps the strength it saved. The control now also shows in the Setup Wizard's sidetone card, not only in Settings, and the Help (7.4) says it is off by default.
+- **Keep-alive for USB sound cards** — The setting is now called **Keep-alive** (it was Sound card keep-alive) and is **Low by default** on computers and phones alike; before, it was Normal on a computer and High on a phone. Phones need it too: many switch off their speaker amplifier after a while of silence, and Low is enough to keep it running. A device with a saved profile keeps the strength it saved. The control now also shows in the Setup Wizard's sidetone card, not only in Settings, and the Help (7.4) now says that phone speaker amplifiers sleep too.
 - **One "System Default" in the audio device lists** — The device pickers (sidetone, CW Tone Decoder input) no longer list the browser's own "Default" entry next to the app's "System Default"; the app's entry shows the name of the device the browser says it is. On Android, where Chrome lists only one output, the Sidetone card now explains that Android chooses where sound goes (a plugged-in USB sound card takes all of it).
 
 ### Fixed

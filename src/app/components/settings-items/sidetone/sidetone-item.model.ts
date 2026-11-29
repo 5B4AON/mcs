@@ -31,7 +31,7 @@ export const SIDETONE_DEFAULTS: SidetoneSettings = {
   sidetoneAmplitude: 1,
   sidetoneEnabled: true,
   sidetoneForward: 'both',
-  outputKeepAlive: 'off',
+  outputKeepAlive: 'low',
 };
 
 export const SIDETONE_FIELD_RULES: SettingsFieldRules = {

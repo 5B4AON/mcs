@@ -9,7 +9,7 @@ export const APP_RELEASE_DATE = '2026-11-28';
  * after an update in "What's new in vX.X.X" and again from Settings → Other → Updates.
  * Rewrite it on every version bump (the owner confirms or edits it).
  */
-export const WHATS_NEW = 'The experimental microphone key and audio key output are removed. The USB sound card keep-alive is now off by default.';
+export const WHATS_NEW = 'The experimental microphone key and audio key output are removed. The keep-alive for USB sound cards and phone speakers now defaults to Low.';
 
 /** One entry of the "What's new" list: a version, its date and a short plain-language note about what a user can notice. */
 export interface VersionNote {
