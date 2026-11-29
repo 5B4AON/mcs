@@ -33,6 +33,8 @@ import { ProsignActionsItemComponent } from './prosign-actions/prosign-actions-i
 import { PROSIGN_ACTIONS_DESCRIPTOR } from './prosign-actions/prosign-actions-item.model';
 import { EmojisItemComponent } from './emojis/emojis-item.component';
 import { EMOJIS_DESCRIPTOR } from './emojis/emojis-item.model';
+import { MicBiasInputItemComponent } from './mic-bias-input/mic-bias-input-item.component';
+import { MIC_BIAS_INPUT_DESCRIPTOR, MIC_BIAS_INPUT_IDENTITY_DESCRIPTOR, MIC_BIAS_INPUT_SOURCE_DESCRIPTOR } from './mic-bias-input/mic-bias-input-item.model';
 import { MouseKeyerItemComponent } from './mouse-keyer/mouse-keyer-item.component';
 import { MOUSE_KEYER_BUTTONS_DESCRIPTOR, MOUSE_KEYER_DESCRIPTOR, MOUSE_KEYER_IDENTITY_DESCRIPTOR, MOUSE_KEYER_PADDLE_DESCRIPTOR } from './mouse-keyer/mouse-keyer-item.model';
 import { TouchKeyerItemComponent } from './touch-keyer/touch-keyer-item.component';
@@ -95,6 +97,9 @@ export const ITEM_REGISTRY: Record<string, RegisteredItem> = {
   'show-prosigns': { component: ShowProsignsItemComponent, descriptor: SHOW_PROSIGNS_DESCRIPTOR },
   'prosign-actions': { component: ProsignActionsItemComponent, descriptor: PROSIGN_ACTIONS_DESCRIPTOR },
   'emojis': { component: EmojisItemComponent, descriptor: EMOJIS_DESCRIPTOR },
+  'mic-bias-input': { component: MicBiasInputItemComponent, descriptor: MIC_BIAS_INPUT_DESCRIPTOR },
+  'mic-bias-input-source': { component: MicBiasInputItemComponent, descriptor: MIC_BIAS_INPUT_SOURCE_DESCRIPTOR, inputs: { part: 'source' } },
+  'mic-bias-input-identity': { component: MicBiasInputItemComponent, descriptor: MIC_BIAS_INPUT_IDENTITY_DESCRIPTOR, inputs: { part: 'identity' } },
   'mouse-keyer': { component: MouseKeyerItemComponent, descriptor: MOUSE_KEYER_DESCRIPTOR },
   'mouse-keyer-buttons': { component: MouseKeyerItemComponent, descriptor: MOUSE_KEYER_BUTTONS_DESCRIPTOR, inputs: { part: 'buttons' } },
   'mouse-keyer-paddle': { component: MouseKeyerItemComponent, descriptor: MOUSE_KEYER_PADDLE_DESCRIPTOR, inputs: { part: 'paddle' } },

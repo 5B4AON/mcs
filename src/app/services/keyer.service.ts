@@ -233,19 +233,20 @@ export class KeyerService implements OnDestroy {
     const color = opts?.color;
     // Track straight key state using a simple flag on the path
     const wasDown = this.straightKeyPath === path && this.straightKeyStates.get(-1);
+    // The decoder (and with it the sidetone) goes first; the event that animates the screen follows
     if (down && !wasDown) {
       this.straightKeyStates.set(-1, true);
       this.straightKeyPath = path;
-      this.straightKeyEvent$.next({ down: true, inputPath: path });
       this.zone.run(() => {
         this.decoder.onKeyDown(path, src, { fromMidi, name, color });
       });
+      this.straightKeyEvent$.next({ down: true, inputPath: path });
     } else if (!down && wasDown) {
       this.straightKeyStates.set(-1, false);
-      this.straightKeyEvent$.next({ down: false, inputPath: path });
       this.zone.run(() => {
         this.decoder.onKeyUp(path, src, { fromMidi, name, color });
       });
+      this.straightKeyEvent$.next({ down: false, inputPath: path });
     }
   }
 

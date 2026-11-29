@@ -15,6 +15,7 @@ import { FARNSWORTH_DEFAULTS, FARNSWORTH_FIELD_RULES, FarnsworthSettings } from 
 import { KEYBOARD_KEYER_DEFAULTS, KEYBOARD_KEYER_FIELD_RULES, KeyboardKeyerSettings } from '../components/settings-items/keyboard-keyer/keyboard-keyer-item.model';
 import { MIDI_INPUT_DEFAULTS, MIDI_INPUT_FIELD_RULES, MidiInputSettings } from '../components/settings-items/midi-input/midi-input-item.model';
 import { MIDI_OUTPUT_DEFAULTS, MIDI_OUTPUT_FIELD_RULES, MidiOutputSettings } from '../components/settings-items/midi-output/midi-output-item.model';
+import { MIC_BIAS_INPUT_DEFAULTS, MIC_BIAS_INPUT_FIELD_RULES, MicBiasInputSettings } from '../components/settings-items/mic-bias-input/mic-bias-input-item.model';
 import { MOUSE_KEYER_DEFAULTS, MOUSE_KEYER_FIELD_RULES, MouseKeyerSettings } from '../components/settings-items/mouse-keyer/mouse-keyer-item.model';
 import { PRACTICE_DEFAULTS, PRACTICE_FIELD_RULES, PracticeSettings } from '../components/settings-items/practice/practice-item.model';
 import { SEND_PRACTICE_DEFAULTS, SEND_PRACTICE_FIELD_RULES, SendPracticeSettings } from '../components/settings-items/send-practice/send-practice-item.model';
@@ -50,6 +51,7 @@ export type InputPath =
   | 'mousePaddle'           // Mouse button as paddle
   | 'touchStraightKey'      // Touch screen straight key
   | 'touchPaddle'           // Touch screen paddle
+  | 'micBiasStraightKey'    // Headset / media Play/Pause button as straight key (Mic Bias Input)
   | 'midiStraightKey'       // MIDI note as straight key (external callers)
   | `midiStraightKey:${number}` // Per-mapping MIDI straight key pipeline
   | 'midiPaddle'            // MIDI note as paddle (external callers)
@@ -101,6 +103,10 @@ export interface CommonSettings {
   wakeLockEnabled: boolean;
   /** Put the browser page into full screen (Fullscreen API), not the app's fullscreen view */
   autoFullscreen: boolean;
+
+  // --- Media Play/Pause ---
+  /** A headset button or media key (Play/Pause) acts like Enter / the Play/Pause button */
+  mediaPlayPauseEnabled: boolean;
 }
 
 const COMMON_DEFAULTS: CommonSettings = {
@@ -125,6 +131,7 @@ const COMMON_DEFAULTS: CommonSettings = {
 
   wakeLockEnabled: false,
   autoFullscreen: false,
+  mediaPlayPauseEnabled: false,
 };
 
 const COMMON_FIELD_RULES: SettingsFieldRules = {
@@ -161,7 +168,7 @@ export interface AppSettings extends
   WinkeyerSettings, RtdbOutputSettings, SidetoneSettings, VibrationSettings, EncoderSettings,
   KeyboardKeyerSettings, MouseKeyerSettings, TouchKeyerSettings, MidiInputSettings, MidiOutputSettings,
   RtdbInputSettings, SpriteKeySettings, TextBlurSettings, ShowProsignsSettings, ProsignActionsSettings,
-  FarnsworthSettings, PracticeSettings, SendPracticeSettings, EmojisSettings, CommonSettings {}
+  FarnsworthSettings, PracticeSettings, SendPracticeSettings, EmojisSettings, MicBiasInputSettings, CommonSettings {}
 
 export const DEFAULT_SETTINGS: AppSettings = {
   ...CW_DETECTOR_DEFAULTS,
@@ -186,6 +193,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   ...PRACTICE_DEFAULTS,
   ...SEND_PRACTICE_DEFAULTS,
   ...EMOJIS_DEFAULTS,
+  ...MIC_BIAS_INPUT_DEFAULTS,
   ...COMMON_DEFAULTS,
 };
 
@@ -196,7 +204,7 @@ export const SETTINGS_FIELD_RULES = mergeFieldRules(
   VIBRATION_FIELD_RULES, ENCODER_FIELD_RULES, KEYBOARD_KEYER_FIELD_RULES, MOUSE_KEYER_FIELD_RULES,
   TOUCH_KEYER_FIELD_RULES, MIDI_INPUT_FIELD_RULES, MIDI_OUTPUT_FIELD_RULES, RTDB_INPUT_FIELD_RULES,
   SPRITE_KEY_FIELD_RULES, TEXT_BLUR_FIELD_RULES, PROSIGN_ACTIONS_FIELD_RULES, FARNSWORTH_FIELD_RULES,
-  PRACTICE_FIELD_RULES, SEND_PRACTICE_FIELD_RULES, EMOJIS_FIELD_RULES, COMMON_FIELD_RULES,
+  PRACTICE_FIELD_RULES, SEND_PRACTICE_FIELD_RULES, EMOJIS_FIELD_RULES, MIC_BIAS_INPUT_FIELD_RULES, COMMON_FIELD_RULES,
 );
 
 /**

@@ -8,6 +8,8 @@ import { AUDIO_RUNNING_KEY } from './services/audio-primer';
 import { CwInputService } from './services/cw-input.service';
 import { CwDecoderControlService } from './services/cw-decoder-control.service';
 import { cwDecoderOn } from './services/cw-decoder-state';
+import { MediaPlayPauseService } from './services/media-play-pause.service';
+import { MicBiasInputService } from './services/mic-bias-input.service';
 import { MorseDecoderService, TaggedEntry } from './services/morse-decoder.service';
 import { MorseEncoderService, PlayingPattern } from './services/morse-encoder.service';
 import { KeyerService } from './services/keyer.service';
@@ -209,6 +211,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild(SetupWizardV2Component) private wizardRef?: SetupWizardV2Component;
   @ViewChild('goalPresets') private goalPresetsRef?: SettingsModalComponent;
   @ViewChild(HelpComponent) private helpRef?: HelpComponent;
+  @ViewChild(FullscreenModalComponent) private fullscreenRef?: FullscreenModalComponent;
   @ViewChild(SymbolsRefComponent) private symbolsRefRef?: SymbolsRefComponent;
   @ViewChild('decoderBox') decoderBoxRef?: ElementRef<HTMLDivElement>;
   @ViewChild('encoderInput') encoderInputRef?: ElementRef<HTMLTextAreaElement>;
@@ -244,6 +247,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly modalBack = inject(ModalBackService);
   readonly updates = inject(UpdateService);
   private readonly whatsNew = inject(WhatsNewService);
+  private readonly mediaPlayPause = inject(MediaPlayPauseService);
+  /** Injected so the key listener starts with the app */
+  private readonly micBiasInput = inject(MicBiasInputService);
   private readonly confirmService = inject(ConfirmService);
   private readonly ngZone = inject(NgZone);
 
@@ -452,7 +458,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
               const isLocalKeyer = entry.inputPath &&
                 (entry.inputPath === 'keyboardStraightKey' || entry.inputPath.startsWith('keyboardPaddle') ||
                  entry.inputPath === 'mouseStraightKey' || entry.inputPath === 'mousePaddle' ||
-                 entry.inputPath === 'touchStraightKey' || entry.inputPath === 'touchPaddle');
+                 entry.inputPath === 'touchStraightKey' || entry.inputPath === 'touchPaddle' ||
+                 entry.inputPath === 'micBiasStraightKey');
               // MIDI relay entries already have real-time keyDown/keyUp for straight-key notes
               const paddleOnly = !!isLocalKeyer || !!entry.fromMidi;
               this.midiOutput.forwardDecodedChar(entry.char, entry.type, entry.wpm, paddleOnly, isRelayEntry);
@@ -654,6 +661,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       restore: () => this.restoreModalState(),
     };
     this.subs.push(this.helpLinks.requested$.subscribe(id => this.showHelpOnTop(id)));
+    this.subs.push(this.mediaPlayPause.pressed$.subscribe(() => this.onMediaPlayPause()));
     // Resume was chosen for a book loaded in Settings: leave Settings and start reading in that practice
     this.subs.push(this.ebook.resumed$.subscribe(kind => this.readBookNow(kind)));
     this.subs.push(this.clear.inputCleared$.subscribe(() => {
@@ -750,7 +758,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
           (evt.inputPath === 'keyboardStraightKey' && s.spriteAnimateKeyboard) ||
           (evt.inputPath === 'mouseStraightKey' && s.spriteAnimateMouse) ||
           (evt.inputPath === 'midiStraightKey' && s.spriteAnimateMidi) ||
-          (evt.inputPath?.startsWith('serialStraightKey') && s.spriteAnimateSerial);
+          (evt.inputPath?.startsWith('serialStraightKey') && s.spriteAnimateSerial) ||
+          (evt.inputPath === 'micBiasStraightKey' && s.spriteAnimateMicBias);
         if (animate) {
           this.spriteKeyDown = evt.down;
         }
@@ -1717,6 +1726,46 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         if (!this.serialInput.isPortConnected(idx)) allConnected = false;
       }
       if (allConnected) return;
+    }
+  }
+
+  /**
+   * Headset or media Play/Pause key: does what Enter or the Play/Pause button does on the screen shown.
+   * Nothing happens while a dialog is open (the full-screen view itself is a dialog and does not count).
+   */
+  private onMediaPlayPause(): void {
+    const dialogOpen = Array.from(
+      document.querySelectorAll<HTMLElement>('[role="dialog"]:not(.fs-modal), [role="alertdialog"]'),
+    ).some(dialog => !dialog.hidden && dialog.getClientRects().length > 0);
+    if (dialogOpen) return;
+    if (this.activeModal) {
+      this.fullscreenRef?.mediaPlayPause();
+      return;
+    }
+    if (this.audioFile.loaded()) {
+      if (this.audioFile.playing()) this.audioFile.pause();
+      else void this.audioFile.play();
+      return;
+    }
+    const box = this.encoderInputRef?.nativeElement;
+    if (this.cwOn || !box) return;
+    switch (this.settings.settings().encoderMode) {
+      case 'send-practice':
+        this.sendPracticeAdvance();
+        break;
+      case 'practice': {
+        const state = this.practice.state();
+        if (state === 'playing') this.practicePause();
+        else if (state === 'paused') this.practiceResume();
+        else this.practiceStartOrNext(box);
+        break;
+      }
+      case 'live':
+        this.toggleEncoderTx(box);
+        break;
+      default:
+        // Send on Enter: exactly what Enter does in the box, including the external-send confirmation
+        this.onEncoderKeydown(new KeyboardEvent('keydown', { key: 'Enter' }), box);
     }
   }
 
