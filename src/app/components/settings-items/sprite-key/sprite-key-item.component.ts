@@ -55,7 +55,7 @@ export class SpriteKeyItemComponent {
   }
 
   /** Toggle a sprite animation association */
-  onAnimateChange(key: 'spriteAnimateKeyboard' | 'spriteAnimateEncoder' | 'spriteAnimateMouse' | 'spriteAnimateMidi' | 'spriteAnimateSerial', event: Event): void {
+  onAnimateChange(key: 'spriteAnimateKeyboard' | 'spriteAnimateEncoder' | 'spriteAnimateMouse' | 'spriteAnimateMidi' | 'spriteAnimateSerial' | 'spriteAnimateMicBias', event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
     this.scope.update({ [key]: checked });
   }

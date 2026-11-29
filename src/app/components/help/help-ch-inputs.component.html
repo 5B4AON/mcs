@@ -880,3 +880,159 @@
   </p>
 </div>
 
+<!-- 6.4 Mic Bias Input -->
+<h2 id="s6-4">6.4 &nbsp;Mic Bias Input (Headset Button)</h2>
+
+<p>
+  A button on a wired headset, or any button that sends the
+  <strong>Play/Pause</strong> media key, keys Morse as a
+  <strong>straight key</strong>. The app sees the real press and release, so
+  your own timing is decoded like any other straight key. It is switched on in
+  Settings &rarr; Inputs under <em>Mic Bias Input</em>, below Serial Input.
+</p>
+
+<div class="example-box">
+  <div class="example-title">iPhone and iPad</div>
+  <p>
+    Not expected to work on iPhone or iPad (iOS). There the system keeps
+    headset buttons for itself and does not pass them to web pages.
+  </p>
+</div>
+
+<h3>How It Works</h3>
+<p>
+  A phone headset with a microphone has a button that connects the microphone
+  line to ground. The phone&rsquo;s audio circuit notices this and Android
+  reports it as the Play/Pause media key. Chrome gives the page a key press
+  when the button goes down and a key release when it comes up, so the
+  keying time is known. Nothing is recorded from the microphone: the app never
+  opens it for this input and no permission is asked.
+</p>
+<p>
+  The same works on a computer when a USB sound card or headset has a button
+  that sends the Play/Pause media key (it was tested in Chrome on Ubuntu;
+  Windows and macOS may behave differently). The <strong>built-in headset jack
+  of a computer normally does not work</strong>: the key press has to be
+  reported to the browser as a media key, and a USB sound card does that
+  itself while an on-board sound chip usually does not.
+</p>
+
+<h3>A simple setup with a USB sound card and your own key</h3>
+<p>
+  You can use an ordinary straight key with no modification and no custom
+  hardware, on a computer or on an Android phone with a USB-C port. You need
+  only off-the-shelf parts: a USB sound card, a Y splitter and plain audio
+  cables.
+</p>
+<ol>
+  <li>Plug a <strong>USB sound card</strong> with a 4-pole (TRRS) headset
+      socket into the computer or phone.</li>
+  <li>Plug a <strong>Y splitter</strong> into that socket: a TRRS plug that
+      splits into <strong>two 3.5&thinsp;mm TRS sockets (female)</strong>, one
+      for headphones and one for a microphone.</li>
+  <li><strong>Speaker side:</strong> plug your headphones, or an external
+      speaker, into the splitter&rsquo;s headphone socket, so you hear the
+      sidetone. In Settings &rarr; Outputs &rarr; Sidetone, choose the USB
+      sound card as the output device (Android chooses the output by itself).</li>
+  <li><strong>Microphone side:</strong> plug a <strong>male-to-male TRS audio
+      cable</strong> into the splitter&rsquo;s microphone socket and plug its
+      other end into your <strong>straight key</strong> (a key with a
+      3.5&thinsp;mm audio jack).</li>
+  <li>Switch on <em>Mic Bias Input</em> and key.</li>
+</ol>
+<p>
+  <strong>Why it works.</strong> On the 4-pole plug the microphone and ground
+  are the two rear contacts, <strong>ring 2 (R2) and the sleeve (S)</strong>.
+  On the common CTIA wiring (phones, most sound cards) R2 is ground and S is
+  the microphone; the older OMTP wiring has them the other way round. The
+  splitter&rsquo;s microphone socket joins the microphone and ground contacts
+  to its own: the <strong>tip (T) and the ring (R) of the socket are both the
+  microphone, and the sleeve (S) is ground</strong>. Closing your key therefore
+  connects the microphone line to ground, exactly as a headset button does, and
+  the sound card reports it as the Play/Pause key. A key on a mono plug (tip
+  and sleeve) and one on a stereo plug both work, because either contact
+  reaching the sleeve makes the short.
+</p>
+<table>
+  <tr><th>Splitter socket</th><th>T (tip)</th><th>R (ring)</th><th>S (sleeve)</th></tr>
+  <tr><td>Headphone (speaker side)</td><td>Left</td><td>Right</td><td>Ground</td></tr>
+  <tr><td>Microphone (key side)</td><td>Microphone</td><td>Microphone</td><td>Ground</td></tr>
+</table>
+<p>
+  Splitters are not all wired the same way, so if the key does nothing, check
+  with a continuity meter that closing the key connects the microphone contact
+  to ground. A sound card that has no headset-button support will not report
+  the key either; most cards with a headset socket do.
+</p>
+
+<h3>Which button works</h3>
+<p>
+  Android tells headset buttons apart by their resistance: a direct short
+  (0 to about 100&thinsp;ohms) is Play/Pause, and buttons with resistors
+  (roughly 100&ndash;700&thinsp;ohms) are voice assistant, volume up and
+  volume down. The system takes those for itself and Chrome never passes them
+  to a page, so <strong>only the direct short works as a key</strong>. To
+  build your own key, wire a push button or straight key between the
+  microphone and ground contacts of a 4-pole (TRRS) 3.5&thinsp;mm plug. A key
+  with a resistor in series does not work, unless the resistor is small enough
+  to count as a short.
+</p>
+
+<h3>Settings</h3>
+<ul>
+  <li><strong>Used for</strong> &mdash; RX or TX, as for the other keyers
+      (&sect;5.1). The default is TX.</li>
+  <li><strong>Name</strong> and <strong>Colour</strong> &mdash; optional, to
+      label this key&rsquo;s text in the full-screen conversation, as for
+      the other inputs.</li>
+</ul>
+<p>
+  It can also animate the main screen touch keyer (&sect;4.6) and be one of
+  the keys counted by Send Practice (&sect;3.6). In the Setup Wizard it is a
+  choice in <em>Key and see the text</em>, for Intermediate and Expert levels.
+</p>
+
+<div class="example-box">
+  <div class="example-title">One key for two features</div>
+  <p>
+    Mic Bias Input and Media Play/Pause (&sect;6.5) both use the Play/Pause
+    key, so only one of them can be on. Switching one on while the other is on
+    asks whether to switch the other off. If both are somehow on (for example
+    from a loaded preset), the Mic Bias Input has the key.
+  </p>
+</div>
+
+<!-- 6.5 Media Play/Pause -->
+<h2 id="s6-5">6.5 &nbsp;Media Play/Pause</h2>
+
+<p>
+  With <em>Media Play/Pause</em> on (Settings &rarr; Other, off by default), a
+  headset button or a keyboard media key does what <strong>Enter</strong> or
+  the <strong>Play/Pause</strong> button does on the screen you are on, in
+  the main screen and in full screen. It lets you start and pause without
+  touching the screen.
+</p>
+
+<div class="example-box">
+  <div class="example-title">iPhone and iPad</div>
+  <p>
+    Not expected to work on iPhone or iPad (iOS), where headset buttons are not
+    passed to web pages.
+  </p>
+</div>
+
+<table>
+  <tr><th>Where</th><th>One press</th></tr>
+  <tr><td>Send on Enter</td><td>Exactly what Enter does in the box: sends the typed text, queues new text behind a send in progress, or pauses and resumes. The question about sending to external outputs is still asked.</td></tr>
+  <tr><td>Live</td><td>Starts or stops sending.</td></tr>
+  <tr><td>Copy Practice</td><td>Starts, pauses, resumes, or goes to the next exercise.</td></tr>
+  <tr><td>Send Practice</td><td>Starts, checks, or goes to the next round (the single practice button).</td></tr>
+  <tr><td>A loaded audio file</td><td>Plays or pauses it.</td></tr>
+</table>
+<p>
+  It does nothing while a dialog is open (Settings, Help, a question) or while
+  the CW decoder is listening. The browser must pass media keys to the page.
+  Mic Bias Input (&sect;6.4) uses the same key as a straight key, so only one
+  of the two can be on.
+</p>
+

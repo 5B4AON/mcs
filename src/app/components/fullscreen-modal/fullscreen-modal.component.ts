@@ -145,6 +145,11 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   @ViewChild(FsConversationViewComponent) private conversationView?: FsConversationViewComponent;
+  /** Headset or media Play/Pause key: what Enter or the Play/Pause button does in the conversation. */
+  mediaPlayPause(): void {
+    this.conversationView?.mediaPlayPause();
+  }
+
   @ViewChild('fullscreenDialog') private fullscreenDialog?: ElementRef<HTMLElement>;
   private readonly focusReturnTarget =
     document.activeElement instanceof HTMLElement ? document.activeElement : null;

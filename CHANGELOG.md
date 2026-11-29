@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.27.0] - 2026-11-29
+
+### Added
+
+- **Mic Bias Input** — A new card under Settings → Inputs (after Serial Input) turns a headset button into a straight key. A wired phone headset has a button that shorts the microphone line to ground; Android reports it as the Play/Pause media key, and Chrome gives the page a key press and a key release, so the real keying time is decoded. It works in Chrome on Android with a wired headset and, tested on Ubuntu, in Chrome on a desktop with a USB sound card or headset that sends the Play/Pause media key (Windows and macOS may differ; a computer's built-in headset jack does not work). A USB sound card with a TRRS splitter cable lets you plug in an ordinary straight key with no custom hardware (described in Help 6.4). Only the direct short (0 to about 100 ohms) arrives: buttons with a resistor are taken by Android as voice assistant, volume up and volume down. It is not expected to work on iPhone or iPad (iOS). The microphone is never opened and no permission is asked. It has the usual **Used for** (RX or TX, default TX) and optional **Name** and **Colour**, can animate the Main Screen Touch Keyer (straight key mode), is one of the keys Send Practice counts (greyed out in the list while its switch is off), and is a choice in the Setup Wizard's *Key and see the text* guide for Intermediate and Expert levels. Help 6.4.
+- **Media Play/Pause** — A new card under Settings → Other (off by default) makes the Play/Pause key of a headset or keyboard do what Enter or the Play/Pause button does: in Send on Enter it sends the typed text or pauses and resumes a send (with the same question about external outputs as Enter), in Live it starts or stops sending, in Copy practice it starts, pauses, resumes or goes to the next exercise, in Send practice it starts, checks or goes to the next round, and with a loaded audio file it plays or pauses. It works on the main screen and in full screen, and does nothing while a dialog is open or the CW decoder is listening. Not expected to work on iPhone or iPad (iOS). Help 6.5.
+- **One key, one feature** — Mic Bias Input and Media Play/Pause use the same key, so only one can be on. Switching one on while the other is on asks whether to switch the other off, and choosing the Mic Bias Input in the Setup Wizard turns Media Play/Pause off. If both end up on (for example from a loaded preset), the Mic Bias Input has the key.
+
+### Changed
+
+- **Faster straight keys** — A straight key now starts the sidetone before the screen animation and the text focus change are handled, for every straight-key input. Most of a headset button's delay is the phone's own button handling, which the app cannot change.
+
 ## [2.26.3] - 2026-11-28
 
 ### Removed

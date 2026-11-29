@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AppSettings, SettingsService } from '../../../services/settings.service';
+import { cwDecoderOn } from '../../../services/cw-decoder-state';
 import { MorseDecoderService } from '../../../services/morse-decoder.service';
 import { MorseEncoderService, PlayingPattern } from '../../../services/morse-encoder.service';
 import { DisplayBufferService, DisplayLine } from '../../../services/display-buffer.service';
@@ -599,6 +600,25 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
       }
     }
     this.resetTypeInput(input);
+  }
+
+  /** Headset or media Play/Pause key: the same as Enter or the Play/Pause button for the current mode. */
+  mediaPlayPause(): void {
+    const s = this.settings.settings();
+    if (this.audioFile.loaded()) {
+      if (this.audioFile.playing()) this.audioFile.pause();
+      else void this.audioFile.play();
+    } else if (cwDecoderOn(s)) {
+      return;
+    } else if (s.encoderMode === 'practice') {
+      this.practiceAction();
+    } else if (s.encoderMode === 'send-practice') {
+      this.sendPracticeAction();
+    } else if (s.encoderMode === 'enter') {
+      this.enterInTypeMode();
+    } else {
+      this.toggleTx();
+    }
   }
 
   /** Keep Enter aligned with the existing Send on Enter and practice actions. */

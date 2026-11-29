@@ -16,13 +16,14 @@ const METHODS: {
   label: string;
   /** How the keyer is named in the review ("Turn the ... on") */
   phrase: string;
-  key: 'keyboardKeyerEnabled' | 'mouseKeyerEnabled' | 'touchKeyerEnabled' | 'spriteButtonEnabled' | 'midiInputEnabled';
+  key: 'keyboardKeyerEnabled' | 'mouseKeyerEnabled' | 'touchKeyerEnabled' | 'spriteButtonEnabled' | 'midiInputEnabled' | 'micBiasInputEnabled';
 }[] = [
   { id: 'keyboard', label: 'Keyboard keyer', phrase: 'keyboard key or paddle', key: 'keyboardKeyerEnabled' },
   { id: 'mouse', label: 'Mouse keyer', phrase: 'mouse keyer', key: 'mouseKeyerEnabled' },
   { id: 'touch', label: 'Fullscreen touch keyer', phrase: 'fullscreen touch keyer', key: 'touchKeyerEnabled' },
   { id: 'sprite', label: 'Main screen touch keyer', phrase: 'main screen touch keyer', key: 'spriteButtonEnabled' },
   { id: 'midi', label: 'MIDI keyer', phrase: 'MIDI keyer', key: 'midiInputEnabled' },
+  { id: 'micbias', label: 'Mic Bias Input (headset button)', phrase: 'Mic Bias Input', key: 'micBiasInputEnabled' },
 ];
 
 /** True when this device cannot use the keyer (only MIDI depends on the browser) */
@@ -32,7 +33,11 @@ const methodUnavailable = (id: string): boolean => id === 'midi' && !MIDI_SUPPOR
 const FORCED: ForcedSetting[] = [...METHODS.flatMap(m => [
   { key: m.key, value: true, label: `Turn the ${m.phrase} on`, when: answerIncludes('methods', m.id) },
   { key: m.key, value: false, label: `Turn the ${m.phrase} off`, when: not(answerIncludes('methods', m.id)) },
-]), ...leavePracticeForced(), ...screenForced('key')];
+]), {
+  // The Mic Bias Input and Media Play/Pause share the headset Play/Pause button, so only one can be on
+  key: 'mediaPlayPauseEnabled', value: false, label: 'Turn Media Play/Pause off (it uses the same headset button)',
+  when: answerIncludes('methods', 'micbias'),
+}, ...leavePracticeForced(), ...screenForced('key')];
 
 /** True when a mouse button is set to dit or dah, which makes the mouse a paddle. */
 const mouseHasPaddle: Condition = ctx => [ctx.settings.mouseLeftAction, ctx.settings.mouseMiddleAction, ctx.settings.mouseRightAction]
@@ -89,8 +94,8 @@ export const SEND_FLOW: WizardFlow = {
           // On a touch screen the touch keyer (as a straight key by default) is offered ticked
           ...(isTouchDevice() && !s.touchKeyerEnabled ? ['touch'] : []),
         ],
-        // The MIDI keyer needs hardware, so a Novice is not offered it
-        optionsFrom: ctx => METHODS.filter(m => m.id !== 'midi' || ctx.level !== 'novice').map(m => methodUnavailable(m.id)
+        // The MIDI keyer and the headset button need hardware, so a Novice is not offered them
+        optionsFrom: ctx => METHODS.filter(m => (m.id !== 'midi' && m.id !== 'micbias') || ctx.level !== 'novice').map(m => methodUnavailable(m.id)
           ? { value: m.id, label: m.label, hint: NOT_AVAILABLE_HINT, disabled: true }
           : { value: m.id, label: m.label }),
       }],
@@ -195,6 +200,24 @@ export const SEND_FLOW: WizardFlow = {
       helpSection: 's4-6',
       when: answerIncludes('methods', 'sprite'),
       items: [{ item: 'sprite-key-animate' }],
+    },
+    {
+      id: 'micBias',
+      level: 'intermediate',
+      title: 'Mic Bias Input',
+      intro: 'A headset button that shorts the microphone line to ground (or a USB sound card button that sends the Play/Pause media key) keys as a straight key. Choose whether it counts as sent (TX) or received (RX) Morse. Not expected to work on iPhone or iPad (iOS).',
+      helpSection: 's6-4',
+      when: answerIncludes('methods', 'micbias'),
+      items: [{ item: 'mic-bias-input-source' }],
+    },
+    {
+      id: 'micBiasName',
+      level: 'expert',
+      title: 'Name and colour of Mic Bias Input keying',
+      intro: 'Optional. A name and colour label the text you key with the headset button, so it stands out where names are shown.',
+      helpSection: 's6-4',
+      when: answerIncludes('methods', 'micbias'),
+      items: [{ item: 'mic-bias-input-identity' }],
     },
     {
       id: 'midi',

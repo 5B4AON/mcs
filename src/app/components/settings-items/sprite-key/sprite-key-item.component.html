@@ -133,5 +133,14 @@
     {{ paddle ? 'Serial paddle' : 'Serial straight key' }}
   </label>
 </div>
+@if (!paddle) {
+<div class="settings-row">
+  <label class="settings-checkbox">
+    <input type="checkbox" [checked]="s().spriteAnimateMicBias"
+           (change)="onAnimateChange('spriteAnimateMicBias', $event)">
+    Mic Bias Input (headset button)
+  </label>
+</div>
+}
 }
 </app-item-shell>
