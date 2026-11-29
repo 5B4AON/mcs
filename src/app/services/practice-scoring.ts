@@ -36,31 +36,33 @@ export function alignPractice(reference: string, typed: string): PracticeAlignme
   const ref = reference.toUpperCase();
   const usr = typed.toUpperCase();
 
-  // Build LCS table
+  // LCS table over the ends of both texts: dp[i][j] is the match length of ref[i..] and usr[j..]
   const m = ref.length;
   const n = usr.length;
   const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      dp[i][j] = ref[i - 1] === usr[j - 1]
-        ? dp[i - 1][j - 1] + 1
-        : Math.max(dp[i - 1][j], dp[i][j - 1]);
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) {
+      dp[i][j] = ref[i] === usr[j]
+        ? dp[i + 1][j + 1] + 1
+        : Math.max(dp[i + 1][j], dp[i][j + 1]);
     }
   }
 
-  // Backtrack to find which ref indices were matched by the LCS
+  // Walk forward to find which ref indices were matched by the LCS. Among equally long matches the earliest
+  // is taken, so typing that follows the challenge from its start lines up under its first characters
+  // (walking back from the end would pick the last occurrence of a repeated letter, as in Koch groups).
   const matched = new Set<number>();
-  let i = m;
-  let j = n;
-  while (i > 0 && j > 0) {
-    if (ref[i - 1] === usr[j - 1]) {
-      matched.add(i - 1);
-      i--;
-      j--;
-    } else if (dp[i - 1][j] >= dp[i][j - 1]) {
-      i--;
+  let i = 0;
+  let j = 0;
+  while (i < m && j < n) {
+    if (ref[i] === usr[j] && dp[i][j] === dp[i + 1][j + 1] + 1) {
+      matched.add(i);
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      i++;
     } else {
-      j--;
+      j++;
     }
   }
 

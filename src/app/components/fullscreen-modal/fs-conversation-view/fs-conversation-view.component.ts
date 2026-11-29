@@ -12,6 +12,7 @@ import { cwDecoderOn } from '../../../services/cw-decoder-state';
 import { MorseDecoderService } from '../../../services/morse-decoder.service';
 import { MorseEncoderService, PlayingPattern } from '../../../services/morse-encoder.service';
 import { DisplayBufferService, DisplayLine } from '../../../services/display-buffer.service';
+import { ReplayRequest, replayMarkInLines, replaySourceOf } from '../../../services/replay-mark';
 import { ReplayUnit, replayChoiceLabel, replayChoices, replayHasOutput, replayWordLabel } from '../../../services/replay-units';
 import { KeyerService } from '../../../services/keyer.service';
 import { MouseKeyerService } from '../../../services/mouse-keyer.service';
@@ -74,7 +75,7 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
   /** Requests a temporary input choice change from the modal shell. */
   @Output() inputModeChange = new EventEmitter<'key' | 'type'>();
   /** Asks the app to replay a line through the encoder, after its external-send confirmation. */
-  @Output() replayRequested = new EventEmitter<string>();
+  @Output() replayRequested = new EventEmitter<ReplayRequest>();
   /** The Book button was pressed: the app opens the Book dialog (page, jump, start over). */
   @Output() bookRequested = new EventEmitter<void>();
 
@@ -401,7 +402,7 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
       this.practice.replay(unit);
     } else {
       const part = this.displayBuffers.fullscreenConversation.lastPart(unit);
-      if (part) this.replayRequested.emit(part);
+      if (part) this.replayRequested.emit({ text: part, shown: replaySourceOf(this.displayBuffers.fullscreenConversation.lastLine()) });
     }
     this.requestTypeInputFocus();
   }
@@ -489,8 +490,12 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
   /** Format a display line with optional name prefix and prosign/emoji styling.
    *  The last line is still being written, so a trigger word at its end waits for a space. */
   formatLine(line: DisplayLine, index: number): SafeHtml {
-    return formatLine(line, this.textSettings(), this.sanitizer, index < this.conversationLines.length - 1);
+    const mark = this.playMark();
+    return formatLine(line, this.textSettings(), this.sanitizer, index < this.conversationLines.length - 1, mark?.line === index ? mark : null);
   }
+
+  /** The character of the last line that a replay is sounding, for the highlight. */
+  private readonly playMark = computed(() => replayMarkInLines(this.displayBuffers.fullscreenConversation.lines(), this.encoder.replayCursor()));
 
   /** Format encoder text without applying emoji replacements while it is pending. */
   formatPendingText(text: string): SafeHtml {

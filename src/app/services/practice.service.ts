@@ -17,6 +17,7 @@ import { PracticeContentOptions, PracticeSequenceGenerator } from './practice-co
 import { PracticeFeedback, alignPractice, practiceAccuracy } from './practice-scoring';
 import { effectivePracticeFeedbackMode } from '../components/settings-items/practice/practice-item.model';
 import { ReplayUnit, lastReplayPart } from './replay-units';
+import { replayMarkRange } from './replay-mark';
 import { kochRecommendation } from '../components/settings-items/practice/practice-ui.utils';
 
 export type { PracticeFeedback } from './practice-scoring';
@@ -272,11 +273,43 @@ export class PracticeService {
     const state = this.state();
     if (state !== 'paused' && state !== 'finished') return;
     const text = lastReplayPart(this.replayableText(), unit, this.pausedMidWord());
-    if (!text || !this.encoder.startReplay(text)) return;
+    if (!text) return;
+    // A book's replay is marked in the book: remember which buffer character each character of the played text is
+    this.ebookReplayBase = this.ebookActive() ? this.ebookPlayedText(state) : null;
+    if (!this.encoder.startReplay(text, false, null, { source: this.settings.settings().practiceSource })) {
+      this.ebookReplayBase = null;
+      return;
+    }
     this.replayReturnState = state;
     this.awaitingResume.set(false);
     this.state.set('playing');
   }
+
+  /** The played part of the book's buffer without its pauses, and the buffer index of each of its characters (see `ebookReplayPosition`). */
+  private ebookReplayBase: { text: string; index: number[] } | null = null;
+
+  private ebookPlayedText(state: PracticeState): { text: string; index: number[] } {
+    const buffer = this.encoder.buffer();
+    const end = state === 'finished' ? buffer.length : this.encoder.sentIndex();
+    let text = '';
+    const index: number[] = [];
+    for (let i = 0; i < end; i++) {
+      if (pauseQuarters(buffer[i]) > 0) continue;
+      text += buffer[i];
+      index.push(i);
+    }
+    return { text, index };
+  }
+
+  /** Where in the book the replayed character that is sounding sits, to mark it in the reader; null when no book is replayed. */
+  readonly ebookReplayPosition = computed<EbookPosition | null>(() => {
+    const cursor = this.encoder.replayCursor();
+    const base = this.ebookReplayBase;
+    if (!cursor || !base) return null;
+    const range = replayMarkRange(base.text, cursor.text, cursor.index, cursor.end);
+    const at = range ? base.index[range.start] : undefined;
+    return at === undefined ? null : this.ebookPositions[at] ?? null;
+  });
 
   /** Stop a replay and return to the paused or finished sequence. */
   stopReplay(): void {
@@ -501,6 +534,7 @@ export class PracticeService {
   private endEbook(): void {
     this.ebookRun++;
     this.ebookFeed = null;
+    this.ebookReplayBase = null;
     this.markEbookTyped(this.ebookTyped.reset());
     this.ebookSlotsBefore = [];
     this.ebookPlayed.set(0);

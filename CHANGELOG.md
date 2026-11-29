@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.27.1] - 2026-11-29
+
+### Added
+
+- **Replay highlight** — While a replay plays, the character that is sounding is marked with one shared yellow highlight (a yellow box and glow; inside blurred text the glyph stays blurred and only the glow shows). It works in the main-screen text and the full-screen conversation, in Copy practice (Listen, Blurred and Type-along), in an e-book (the replayed character is marked wherever it sits in the book and the view follows it, then returns to the reading position) and in Lens, which now shows each replayed character with its dots and dashes and the same glow. The replay still does not add the text again. Lesson help and Hear it first mark nothing. Help 8.3 (Replay button).
+
+### Changed
+
+- **Sounding character while sending** — The character that is being sent, shown first in the waiting text (the main-screen input box and the full-screen Type view), now uses the same yellow highlight instead of yellow text, so it also stands out when TX text is blurred. The old "sending" text colour is no longer used.
+
+### Fixed
+
+- **Typed text under the wrong characters after Validate** — In Copy practice with Type-along, correctly typed letters could be placed under later copies of the same letter once the round was scored (for example `UREU` typed for `UREUR EMURK` ended up under characters 4, 5, 7 and 9), which happens often in Koch lessons with few characters. Typing that follows the challenge now lines up under the first characters. The accuracy is unchanged.
+
 ## [2.27.0] - 2026-11-29
 
 ### Added

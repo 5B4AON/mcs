@@ -22,6 +22,7 @@ import { MidiOutputService } from './services/midi-output.service';
 import { WinkeyerOutputService } from './services/winkeyer-output.service';
 import { FirebaseRtdbService } from './services/firebase-rtdb.service';
 import { DisplayBufferService } from './services/display-buffer.service';
+import { ReplayRequest, replayMarkInLines, replaySourceOf } from './services/replay-mark';
 import { ReplayUnit, replayChoiceLabel, replayChoices, replayHasOutput, replayWordLabel, sidetonePlaysEncoder } from './services/replay-units';
 import { LoopDetectionService } from './services/loop-detection.service';
 import { ModalBackService } from './services/modal-back.service';
@@ -181,7 +182,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   /** Active confirmation action for example replacement or external TX */
   tryMorseConfirmAction: 'replace' | 'external-send' | 'live-send' | 'replay' | null = null;
   /** Line waiting for the external-send confirmation of a replay */
-  private pendingReplayText = '';
+  private pendingReplay: ReplayRequest = { text: '', shown: null };
   tryMorseConfirmMessage = '';
   tryMorseConfirmTitle = '';
   tryMorseConfirmLabel = '';
@@ -1946,7 +1947,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     this.confirmedDestinations = destinations;
     if (action === 'replay') {
-      this.encoder.startReplay(this.pendingReplayText);
+      this.encoder.startReplay(this.pendingReplay.text, false, null, this.pendingReplay.shown);
       return;
     }
     if (action === 'live-send') {
@@ -2218,6 +2219,21 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     return s.textBlurEnabled ? s.textBlurAppliesTo : null;
   }
 
+    /** The character of the last main-screen line that a replay is sounding (null when none): the line and the stretch of its text. */
+  private readonly mainPlayMark = computed(() => replayMarkInLines(this.displayBuffers.mainOutput.lines(), this.encoder.replayCursor()));
+
+  /** The last line cut around the replayed character, for the highlight; null for every other line. */
+  mainPlayParts(index: number): { before: string; now: string; after: string } | null {
+    const mark = this.mainPlayMark();
+    if (!mark || mark.line !== index) return null;
+    const text = this.displayBuffers.mainOutput.lines()[index].text;
+    return {
+      before: this.mainLineText(text.slice(0, mark.start)),
+      now: this.mainLineText(text.slice(mark.start, mark.end)),
+      after: this.mainLineText(text.slice(mark.end)),
+    };
+  }
+
     /** Text of a main-screen line, with prosign names in place of their punctuation when Show prosign names is on. */
   mainLineText(text: string): string {
     const s = this.settings.settings();
@@ -2435,7 +2451,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
     const part = this.displayBuffers.mainOutput.lastPart(unit);
-    if (part) this.requestReplay(part);
+    if (part) this.requestReplay({ text: part, shown: replaySourceOf(this.displayBuffers.mainOutput.lastLine()) });
   }
 
   /** Close the question without replaying (Escape) and give focus back to the replay button. */
@@ -2446,14 +2462,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   /** Send a line again through the encoder, after the usual confirmation when it would key or relay externally. Also used by the full-screen view. */
-  requestReplay(text: string): void {
+  requestReplay(request: ReplayRequest): void {
     const destinations = this.getExternalEncoderDestinations();
     if (destinations.length && !this.sameDestinations(destinations, this.confirmedDestinations)) {
-      this.pendingReplayText = text;
+      this.pendingReplay = request;
       this.openExternalConfirmation('replay', destinations);
       return;
     }
-    this.encoder.startReplay(text);
+    this.encoder.startReplay(request.text, false, null, request.shown);
   }
 
   toggleControlsKebab(): void {

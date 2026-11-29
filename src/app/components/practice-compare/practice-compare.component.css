@@ -102,3 +102,9 @@
   color: inherit !important;
   text-shadow: inherit !important;
 }
+
+/* The character a replay is sounding: the shared highlight (see .play-now in styles.css); the colour rules above would otherwise win */
+.pc .pc-r.play-now {
+  color: #111 !important;
+  text-shadow: none;
+}

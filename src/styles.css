@@ -498,3 +498,16 @@ input[type="color"].color-pill::-moz-color-swatch {
   background-color: #ffb347;
   color: #111;
 }
+
+/*
+ * The character a replay (or a book, or the text being sent) is sounding right now: one yellow box and glow
+ * wherever text is shown, blurred or not (inside blurred text the parent's blur softens it into a glow). Same
+ * yellow as the e-book's current character. No padding or transform, so the line never reflows.
+ */
+.play-now {
+  background-color: rgba(255, 190, 0, .7);
+  color: #111;
+  border-radius: 2px;
+  box-shadow: 0 0 .3em .05em rgba(255, 190, 0, .85);
+  text-shadow: none;
+}

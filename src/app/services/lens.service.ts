@@ -12,6 +12,8 @@ export interface LensMeta {
   name?: string;
   /** Optional colour override from the input. */
   color?: string;
+  /** The character is a replay of text on screen: it gets the shared highlight. */
+  replay?: boolean;
 }
 
 /**
@@ -32,6 +34,8 @@ export interface LensFrame {
   planned: string;
   /** The character, or null while a keyed character has not been decoded yet. */
   char: string | null;
+  /** True while the character is a replay of text on screen (highlighted like the replayed character on the text). */
+  replay?: boolean;
   /** True while `char` is the previous character and `pattern` already belongs to the next, not yet decoded one. */
   stale?: boolean;
   /** Source of the stale character itself, when it came from another input than the symbols below it. */
@@ -115,6 +119,7 @@ export class LensService {
       pattern,
       planned,
       char,
+      replay: meta.replay,
     });
   }
 
@@ -131,6 +136,12 @@ export class LensService {
     }
     if (!prev || prev.owner !== owner || prev.char !== null) return;
     this.frame.set({ ...prev, char });
+  }
+
+  /** A replay of text on screen is over: the last replayed character stays, without the replay highlight. */
+  endReplay(): void {
+    const prev = this.frame();
+    if (prev?.replay) this.frame.set({ ...prev, replay: false });
   }
 
   /** Forget the current character (Clear, or Lens turned off). */

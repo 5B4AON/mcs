@@ -27,6 +27,13 @@ export interface PlayingPattern {
   color?: string;
 }
 
+/** Who owns the text on screen that a replay plays again (its line's source, name and colour), so Lens can show it the same way. */
+export interface ReplaySource {
+  source: 'rx' | 'tx';
+  name?: string;
+  color?: string;
+}
+
 /**
  * Everything the encoder plays (typed text, practice, replays, relayed playback) is placed on the audio
  * clock: the next tokens are scheduled this far ahead of the one that is sounding, so a busy page cannot
@@ -61,8 +68,8 @@ interface TimelineToken {
   source: 'rx' | 'tx';
   /** The character is handed to WinKeyer, MIDI and the relay when it starts (not for local-only playback) */
   external: boolean;
-  /** Who the typed character is shown for in Lens; null in practice and replays */
-  lens: { source: 'rx' | 'tx'; name?: string; color?: string } | null;
+  /** Who the typed character is shown for in Lens; null in practice and in replays that are not of text on screen */
+  lens: { source: 'rx' | 'tx'; name?: string; color?: string; replay?: boolean } | null;
   /** Length of a dot and of the gap inside the character, for the paddle animation */
   ditMs: number;
   gapMs: number;
@@ -151,8 +158,23 @@ export class MorseEncoderService {
   /** Symbols of the received (RTDB) character being played, revealed with each tone; null between characters. */
   readonly receivedPattern = signal<PlayingPattern | null>(null);
 
-  /** Position in the replay text and the symbols of the character being played, revealed with each tone; null when no replay is active. */
-  readonly replayProgress = signal<{ index: number; pattern: string } | null>(null);
+  /**
+   * Position in the replay text (the token's first character `index` up to `end`, exclusive), the replay text itself
+   * and the symbols of the character being played, revealed with each tone; null when no replay is active.
+   */
+  readonly replayProgress = signal<{ index: number; end: number; text: string; pattern: string } | null>(null);
+
+  /**
+   * Who owns the text a replay plays, when the replay is of text that is on screen (the replay button); null for
+   * replays that have no text on screen (lesson help, Hear it first). Only then is the sounding character marked.
+   */
+  readonly replayShown = signal<ReplaySource | null>(null);
+
+  /** The replayed character that is sounding, in terms of the replay text; null unless the replay is of text on screen. */
+  readonly replayCursor = computed(() => {
+    const progress = this.replayProgress();
+    return this.replayShown() && progress ? { text: progress.text, index: progress.index, end: progress.end } : null;
+  });
 
   /** Emits when a replay has played to its end (not when it is stopped or cleared). */
   readonly replayCompleted$ = new Subject<void>();
@@ -365,7 +387,7 @@ export class MorseEncoderService {
    * With `wpm` it plays at that speed, plain (no Farnsworth), instead of the encoder speed.
    * Returns false if there is nothing to replay or playback is already active.
    */
-  startReplay(text: string, localOnly = false, wpm: number | null = null): boolean {
+  startReplay(text: string, localOnly = false, wpm: number | null = null, shown: ReplaySource | null = null): boolean {
     const clean = text.replace(/\s+/g, ' ').trim();
     if (!clean || this.isSending() || this.replayPending()) return false;
     this.replayText = clean.toUpperCase();
@@ -373,6 +395,7 @@ export class MorseEncoderService {
     this.replayForwardedIndex = -1;
     this.replayLocalOnly = localOnly;
     this.replayWpm = wpm;
+    this.replayShown.set(shown);
     this.replayMode.set(true);
     this.startTx();
     return true;
@@ -388,6 +411,8 @@ export class MorseEncoderService {
   private resetReplay(): void {
     this.replayMode.set(false);
     this.replayProgress.set(null);
+    this.replayShown.set(null);
+    this.lens.endReplay();
     this.replayText = '';
     this.replayIndex.set(0);
     this.replayForwardedIndex = -1;
@@ -628,10 +653,13 @@ export class MorseEncoderService {
     const timings = this.currentTimings(s, replay);
     const source = s.encoderSource;
     const external = !this.isLocalOnly(s);
-    // Lens follows typed text; Copy Practice has its own view
-    const lens = s.encoderMode === 'practice' || replay
+    // Lens follows typed text and replays of text on screen (with that text's owner); Copy Practice has its own view
+    const shown = this.replayShown();
+    const lens = s.encoderMode === 'practice' || (replay && !shown)
       ? null
-      : { source, name: s.encoderName || undefined, color: s.encoderColor || undefined };
+      : replay && shown
+        ? { source: shown.source, name: shown.name, color: shown.color, replay: true }
+        : { source, name: s.encoderName || undefined, color: s.encoderColor || undefined };
     const placed: TimelineToken = {
       token, idx, endIdx, at, elements: [], morse: '', source, external, lens, ditMs: timings.dit, gapMs: timings.intraChar,
     };
@@ -666,9 +694,11 @@ export class MorseEncoderService {
 
   /** A token has started sounding: the sprite, Lens, the symbols and the vibration follow its elements. */
   private startToken(q: TimelineToken, replay: boolean): void {
+    const replayText = this.replayText;
     this.visualAt(q.at, () => {
       this.typedPattern.set(null);
-      if (replay) this.replayProgress.set({ index: q.idx, pattern: '' });
+      // A stopped replay must not leave its last character marked; a gap or pause token marks nothing on screen
+      if (replay && this.replayMode()) this.replayProgress.set({ index: q.idx, end: q.endIdx, text: replayText, pattern: '' });
       if (q.lens && q.token !== ' ' && pauseQuarters(q.token) === 0) this.lens.show('encoder', q.lens, '', q.token, q.morse);
     });
     this.startPaddleContacts(q);
@@ -681,7 +711,7 @@ export class MorseEncoderService {
         if (this.replayMode()) this.replayProgress.update(p => p && { ...p, pattern });
         if (q.lens) {
           this.lens.show('encoder', q.lens, pattern, q.token, q.morse);
-          this.typedPattern.set({ pattern, source: q.source, color: q.lens.color });
+          if (!replay) this.typedPattern.set({ pattern, source: q.source, color: q.lens.color });
         }
       });
       this.visualAt(q.at + (e.offset + e.dur) / 1000, () => {

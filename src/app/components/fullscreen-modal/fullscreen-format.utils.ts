@@ -6,6 +6,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AppSettings } from '../../services/settings.service';
 import { DisplayLine } from '../../services/display-buffer.service';
 import { PUNCTUATION_TO_PROSIGN } from '../../morse-table';
+import { TextRange } from '../../services/replay-mark';
 
 /**
  * Escape HTML special characters for safe innerHTML rendering.
@@ -37,9 +38,13 @@ export function escapeHtml(text: string): string {
  * @param settings Current application settings (for prosign/emoji config)
  * @param skipEmojis When true, skip emoji replacements (used for unsent buffer chars)
  * @param endIsWordEnd When true, a trigger at the very end of the text is replaced too
+ * @param mark A stretch of `text` (the character a replay is sounding) wrapped in the shared `play-now` highlight; a
+ *   replacement or prosign that starts inside it is wrapped whole
  * @returns HTML string with styled prosigns and emoji replacements
  */
-export function formatTextInternal(text: string, settings: AppSettings, skipEmojis = false, endIsWordEnd = false): string {
+export function formatTextInternal(
+  text: string, settings: AppSettings, skipEmojis = false, endIsWordEnd = false, mark: TextRange | null = null,
+): string {
   // Build sorted emoji matchers (longest match first) for the current pass
   const emojiMatchers = !skipEmojis && settings.emojisEnabled
     ? settings.emojiMappings
@@ -49,8 +54,19 @@ export function formatTextInternal(text: string, settings: AppSettings, skipEmoj
 
   let result = '';
   let i = 0;
+  let marking = false;
 
   while (i < text.length) {
+    if (mark) {
+      if (marking && i >= mark.end) {
+        result += '</span>';
+        marking = false;
+      }
+      if (!marking && i >= mark.start && i < mark.end) {
+        result += '<span class="play-now">';
+        marking = true;
+      }
+    }
     // ---- Emoji replacement (checked first) ----
     // Only match when the position is at a word boundary on the left
     // (start of text, after a space, or after a newline).
@@ -128,7 +144,7 @@ export function formatTextInternal(text: string, settings: AppSettings, skipEmoj
     i++;
   }
 
-  return result;
+  return marking ? result + '</span>' : result;
 }
 
 /**
@@ -208,14 +224,17 @@ export function endsWithShowEmoji(text: string, settings: AppSettings): boolean 
  * @param settings Current application settings
  * @param sanitizer Angular DOM sanitizer for safe HTML binding
  * @param lineClosed True for a line the conversation has moved past, so a trigger at its very end is a finished word
+ * @param mark The stretch of the line's text that a replay is sounding, drawn with the shared highlight
  * @returns Formatted SafeHtml with optional name prefix and prosign-styled text
  */
-export function formatLine(line: DisplayLine, settings: AppSettings, sanitizer: DomSanitizer, lineClosed = false): SafeHtml {
+export function formatLine(
+  line: DisplayLine, settings: AppSettings, sanitizer: DomSanitizer, lineClosed = false, mark: TextRange | null = null,
+): SafeHtml {
   let result = '';
   if (line.name) {
     result += `<span class="rtdb-user-prefix">[${escapeHtml(line.name)}] </span>`;
   }
-  result += `<span class="line-text">${formatTextInternal(line.text, settings, false, lineClosed)}</span>`;
+  result += `<span class="line-text">${formatTextInternal(line.text, settings, false, lineClosed, mark)}</span>`;
   return sanitizer.bypassSecurityTrustHtml(result);
 }
 

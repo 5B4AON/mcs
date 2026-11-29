@@ -5,7 +5,7 @@
 import {
   Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, ViewEncapsulation, effect, inject, signal, untracked,
 } from '@angular/core';
-import { EbookBlock } from '../../services/ebook-model';
+import { EbookBlock, EbookPosition } from '../../services/ebook-model';
 import { MORSE_TABLE } from '../../morse-table';
 import { EbookService } from '../../services/ebook.service';
 import { PracticeService } from '../../services/practice.service';
@@ -115,6 +115,11 @@ export class EbookReaderComponent implements OnInit, OnDestroy {
         for (const view of this.views.values()) for (const word of view.words) this.applySign(word);
       });
     });
+    // A replay of what has been read marks the character it is sounding, wherever it sits in the book
+    effect(() => {
+      const position = this.practice.ebookReplayPosition();
+      untracked(() => this.markReplay(position));
+    });
     // A key pressed in Send practice brings the expected letter back to the middle, even when it did not move
     effect(() => {
       this.ebook.recenter();
@@ -122,6 +127,30 @@ export class EbookReaderComponent implements OnInit, OnDestroy {
         if (this.focusEl) this.follow(this.focusEl);
       });
     });
+  }
+
+  /** The box of the replayed character that is marked, and the replay's own highlight on it */
+  private replayBox: HTMLElement | null = null;
+
+  /**
+   * Mark the character a replay is sounding (null: the replay is over). The reading position is left alone, but
+   * its own highlight gives way while the replay runs, so only one character is marked; the view follows the replay
+   * and comes back to the reading position when it ends.
+   */
+  private markReplay(position: EbookPosition | null): void {
+    const scroll = this.scrollRef?.nativeElement;
+    if (!scroll) return;
+    this.replayBox?.classList.remove('eb-replay');
+    this.replayBox = null;
+    const box = position ? this.charBox(`${position.block}:${position.at}`) ?? null : null;
+    scroll.classList.toggle('eb-replaying', !!position && !!box);
+    if (box) {
+      box.classList.add('eb-replay');
+      this.replayBox = box;
+      this.follow(box);
+    } else if (!position && this.focusEl) {
+      this.follow(this.focusEl);
+    }
   }
 
   /** Copy practice in Type-along: lines have room for the typed text under them. */

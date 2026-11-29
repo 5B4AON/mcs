@@ -79,6 +79,10 @@
   height: 0.05em;
   background: currentColor;
 }
+/* A replayed character gets the shared yellow glow of the replay highlight (see .play-now in styles.css) */
+.lens-char.lens-replay {
+  text-shadow: 0 0 0.12em rgba(255, 190, 0, 0.95), 0 0 0.3em rgba(255, 190, 0, 0.75);
+}
 .lens-char.lens-blurred {
   /* The letter is huge, so the blur must be wide enough to smear its thick strokes into a blob */
   filter: blur(0.3em) brightness(1.4);

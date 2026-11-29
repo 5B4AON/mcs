@@ -12,6 +12,7 @@ import { MorseEncoderService } from '../../services/morse-encoder.service';
 import { KeyerService } from '../../services/keyer.service';
 import { FsToolbarComponent } from './fs-toolbar/fs-toolbar.component';
 import { LensService } from '../../services/lens.service';
+import { ReplayRequest } from '../../services/replay-mark';
 import { AudioDeviceService } from '../../services/audio-device.service';
 import { ViewportService } from '../../services/viewport.service';
 import { EbookService } from '../../services/ebook.service';
@@ -71,7 +72,7 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
   /** The Book button was pressed: the app opens the Book dialog above this modal */
   @Output() bookRequested = new EventEmitter<void>();
   /** Asks the app to replay a line through the encoder (it asks for confirmation when outputs are external). */
-  @Output() replayRequested = new EventEmitter<string>();
+  @Output() replayRequested = new EventEmitter<ReplayRequest>();
 
   /**
    * Key or Type, remembered between sessions (saved with the settings and presets).

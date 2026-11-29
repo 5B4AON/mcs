@@ -250,11 +250,11 @@ export class DisplayBuffer {
    * of RX or TX text, cut after its last newline (a prosign action may have
    * started a new visual line inside it). Null when there is no text.
    */
-  lastLine(): { type: 'rx' | 'tx'; text: string } | null {
+  lastLine(): { type: 'rx' | 'tx'; text: string; name?: string; color?: string } | null {
     const last = this.lines().at(-1);
     if (!last) return null;
     const text = last.text.split('\n').filter(part => part.trim()).at(-1);
-    return text ? { type: last.type, text } : null;
+    return text ? { type: last.type, text, name: last.name, color: last.color } : null;
   }
 
   /** The end of the most recent line for replaying part of it (see `lastReplayPart`). */

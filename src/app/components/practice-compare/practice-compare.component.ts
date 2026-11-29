@@ -7,12 +7,15 @@ import { PracticeFeedback, typedDisplay } from '../../services/practice-scoring'
 import { TypedPlacer } from '../../services/typed-placer';
 import { PracticeService } from '../../services/practice.service';
 import { MorseEncoderService } from '../../services/morse-encoder.service';
+import { replayMarkRange } from '../../services/replay-mark';
 
 /** One character of the challenge and what was typed under it. */
 interface CompareCell {
   ref: string;
   typed: string;
   result: PracticeFeedback['result'] | null;
+  /** The character a replay is sounding: it gets the shared highlight */
+  now?: boolean;
 }
 
 /** A word (or group): its cells stay together on a line; `space` says a gap follows it. */
@@ -61,10 +64,13 @@ export class PracticeCompareComponent {
 
   readonly words = computed<CompareWord[]>(() => {
     const feedback = this.practice.feedback();
+    const cursor = this.encoder.replayCursor();
     let cells: CompareCell[];
+    let text = '';
     if (feedback.length) {
       const typed = this.practice.feedbackTyped();
       cells = feedback.map((f, i) => ({ ref: f.ref, typed: typedDisplay(typed[i] ?? '', f.ref), result: f.result }));
+      text = feedback.map(f => f.ref).join('');
     } else {
       const reference = this.practice.referenceText();
       if (reference !== this.placedFor) {
@@ -74,6 +80,12 @@ export class PracticeCompareComponent {
       const played = this.practice.state() === 'finished' ? reference : reference.slice(0, this.encoder.sentIndex());
       this.placer.update(reference, played.length, this.practice.userInput());
       cells = Array.from(played).map((ref, i) => ({ ref, typed: this.placer.text(i), result: this.placer.result(i) }));
+      text = played;
+    }
+    // A replay plays the end of what is shown: the cells it is sounding are marked (the cells are one per character)
+    const mark = cursor ? replayMarkRange(text, cursor.text, cursor.index, cursor.end) : null;
+    if (mark && cells.length === text.length) {
+      for (let k = mark.start; k < mark.end; k++) cells[k].now = true;
     }
     const words: CompareWord[] = [];
     let current: CompareCell[] = [];

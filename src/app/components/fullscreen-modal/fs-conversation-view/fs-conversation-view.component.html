@@ -117,7 +117,8 @@
       }
       <span class="fs-encoder-inline">@for (char of encoderPendingChars(); track $index) {<span
         [class.sending]="$first && encoder.isSending() && !encoder.replayMode()"
-        [style.color]="$first && encoder.isSending() && !encoder.replayMode() ? settings.modalDisplay().sendingForeground : settings.modalDisplay().bufferForeground"
+        [class.play-now]="$first && encoder.isSending() && !encoder.replayMode()"
+        [style.color]="$first && encoder.isSending() && !encoder.replayMode() ? null : settings.modalDisplay().bufferForeground"
         [innerHTML]="formatPendingText(char)"></span>}<span class="cursor type-cursor" aria-hidden="true"></span></span>
       <!-- Type mode also shows the symbols as they sound (typed, received and keyed), in a row of their own that keeps its height -->
       <div class="fs-pattern-row">@if (decoder.rxCurrentPattern()) {<span class="cursor" [style.color]="settings.modalDisplay().rxForeground"><app-morse-pattern [pattern]="decoder.rxCurrentPattern()" /></span>}@if (decoder.txCurrentPattern()) {<span class="cursor" [style.color]="settings.modalDisplay().txForeground"><app-morse-pattern [pattern]="decoder.txCurrentPattern()" /></span>}@for (playing of playingPatterns; track $index) {<span class="cursor" [style.color]="playing.color || (playing.source === 'rx' ? settings.modalDisplay().rxForeground : settings.modalDisplay().txForeground)"><app-morse-pattern [pattern]="playing.pattern" /></span>}</div>
@@ -128,7 +129,8 @@
         }
         <span class="fs-encoder-inline">@for (char of encoderPendingChars(); track $index) {<span
           [class.sending]="$first && encoder.isSending() && !encoder.replayMode()"
-          [style.color]="$first && encoder.isSending() && !encoder.replayMode() ? settings.modalDisplay().sendingForeground : settings.modalDisplay().bufferForeground"
+          [class.play-now]="$first && encoder.isSending() && !encoder.replayMode()"
+          [style.color]="$first && encoder.isSending() && !encoder.replayMode() ? null : settings.modalDisplay().bufferForeground"
           [innerHTML]="formatPendingText(char)"></span>}</span>
       }
       @if (!conversationLines.length && !decoder.rxCurrentPattern() && !decoder.txCurrentPattern() && !encoderPendingChars().length) {

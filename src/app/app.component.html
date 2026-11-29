@@ -224,7 +224,7 @@
              [class.fb-correct]="sendPractice.checkMode() === 'live' && mark.result === 'correct'"
              [class.fb-incorrect]="sendPractice.checkMode() === 'live' && mark.result === 'incorrect'">{{ mark.char === ' ' ? '\u00a0' : mark.char }}</span>}</span>}} @else if (practice.sessionStage() === 'briefing' && settings.settings().encoderMode === 'practice') {<section class="practice-session-summary" aria-live="polite"><strong>{{ practiceUi.practiceHeading(settings.settings(), 'Practice session') }}</strong>@for (line of practiceUi.practiceSessionLines(settings.settings()); track $index) {<div>{{ line }}</div>}<div>Type what you hear,</div><div>hit Enter to validate.</div></section>} @else if (practice.isSessionSummary() && settings.settings().encoderMode === 'practice') {<section class="practice-session-summary" aria-live="polite"><strong>Practice results</strong>@for (score of practice.roundScores(); track $index) {<div>Round {{ $index + 1 }} — {{ score }}%</div>}<div><strong>Average — {{ practice.averageRoundScore() }}%</strong></div><app-practice-next-lesson [accuracy]="practice.averageRoundScore()" /></section>} @else if (practiceCompare) {<app-practice-compare [source]="settings.settings().practiceSource" />@if (practice.feedback().length > 0) {<div class="fb-accuracy"><span class="line-text">Accuracy: {{ practice.accuracy() }}%</span></div>@if (!practice.isMultiRoundTypeAlong()) {<app-practice-next-lesson [accuracy]="practice.accuracy()" />}}} @else {@for (line of displayBuffers.mainOutput.lines(); track $index) {<span
              [class.rx-line]="line.type === 'rx'"
-             [class.tx-line]="line.type === 'tx'">{{ mainLinePrefix($index) }}<span class="line-text">{{ mainLineText(line.text) }}</span></span>}}@if (!ebookActive) {<span class="cursor"><app-morse-pattern [pattern]="decoder.currentPattern()" /></span>@for (playing of mainPlayingPatterns; track $index) {<span class="cursor"><app-morse-pattern [pattern]="playing.pattern" /></span>}}</div>
+             [class.tx-line]="line.type === 'tx'">{{ mainLinePrefix($index) }}@if (mainPlayParts($index); as m) {<span class="line-text">{{ m.before }}<span class="play-now">{{ m.now }}</span>{{ m.after }}</span>} @else {<span class="line-text">{{ mainLineText(line.text) }}</span>}</span>}}@if (!ebookActive) {<span class="cursor"><app-morse-pattern [pattern]="decoder.currentPattern()" /></span>@for (playing of mainPlayingPatterns; track $index) {<span class="cursor"><app-morse-pattern [pattern]="playing.pattern" /></span>}}</div>
       @if (celebrating) {
         <app-fireworks [launchDelayMs]="fireworksLaunchDelayMs" />
       }
@@ -423,7 +423,7 @@
                 (input)="onEncoderInput(encoderInput)"></textarea>
       <!-- The text waiting in the encoder, in the first line of the box (the textarea's own text goes below it) -->
       @if (mainPending(); as pending) {
-        <div class="encoder-pending"><span [style.color]="settings.modalDisplay().sendingForeground">{{ pending.sounding }}</span><span [style.color]="settings.modalDisplay().bufferForeground">{{ pending.rest }}</span></div>
+        <div class="encoder-pending">@if (pending.sounding) {<span class="play-now">{{ pending.sounding }}</span>}<span [style.color]="settings.modalDisplay().bufferForeground">{{ pending.rest }}</span></div>
       }
       <!-- Typing mode: a vertical switch, Live at the top and Send on Enter at the bottom -->
       @if (typingModeShown) {
