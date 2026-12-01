@@ -135,13 +135,14 @@
 
 <h3>Enhanced Haptic Timing</h3>
 <p>
-  Android vibration motors have a physical spin-up delay of 20&ndash;50&thinsp;ms,
-  which makes short dits imperceptible at higher speeds. When the
-  <strong>Enhanced haptic timing</strong> option is enabled (default: on),
-  the app sends a brief pre-pulse pattern that starts the motor spinning
-  before the main pulse begins, and uses a short delayed cancel on key-up.
-  This dramatically improves tactile clarity at 10+ WPM. You can disable
-  it if you notice any timing artefacts on your device.
+  Android vibration motors spin up slowly and keep coasting after they are
+  switched off, so short dits can feel weak and neighbouring dots can blur into
+  one. When the <strong>Enhanced haptic timing</strong> option is enabled
+  (default: on), a brief pre-pulse starts the motor before a keyed dit or dah,
+  and each pulse of a character that is played back is shortened a little with
+  the gap after it made longer, so the dots stay apart. Characters are sent to
+  the phone as one vibration pattern, so the phone times the gaps itself. Turn
+  the option off if it feels out of step on your device.
 </p>
 
 <div class="trivia-card">

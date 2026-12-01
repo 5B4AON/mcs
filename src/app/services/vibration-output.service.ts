@@ -12,11 +12,15 @@ import { SettingsService } from './settings.service';
  * feedback that mirrors sidetone: the device vibrates while the key
  * is down and stops when it goes up.
  *
- * **Enhanced mode** (Option F) compensates for Android vibration motor
- * spin-up lag (~20-50 ms) by:
- *  1. Firing a short pre-pulse pattern on key-down to prime the motor.
- *  2. Delaying the cancel on key-up so the vibration extends slightly
- *     past the element boundary, making dits more perceptible.
+ * **Enhanced mode** compensates for the Android vibration motor, which spins
+ * up slowly and keeps coasting after it is switched off, so short gaps fill in
+ * and neighbouring dots blur into one:
+ *  1. Keyed input: a short pre-pulse pattern on key-down primes the motor.
+ *     The vibration is never extended past key-up, because that would eat
+ *     into the gap before the next dot.
+ *  2. Played characters (`schedulePattern()`): each pulse is shortened a
+ *     little and the gap after it grows by the same amount, so the gaps stay
+ *     clear without changing the character's length.
  *
  * **Android only.** The Vibration API is available in most Android
  * browsers (Chrome, Firefox, Edge). iOS Safari does not support
@@ -40,8 +44,9 @@ export class VibrationOutputService {
   /** Safety timeout that auto-stops vibration after 10 s */
   private safetyTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  /** Delayed cancel timer for enhanced mode */
-  private cancelDelay: ReturnType<typeof setTimeout> | null = null;
+  /** When (performance.now) the last played character's pattern ends, and who it was for */
+  private patternEnd = 0;
+  private patternSource: 'rx' | 'tx' = 'tx';
 
   /** Whether the Vibration API is available on this device */
   readonly supported: boolean;
@@ -49,8 +54,9 @@ export class VibrationOutputService {
   /** Pre-pulse pattern: 5 ms buzz, 1 ms gap, then 10 s sustained buzz */
   private static readonly PREPULSE_PATTERN = [5, 1, 10_000];
 
-  /** How long (ms) to extend vibration past key-up in enhanced mode */
-  private static readonly CANCEL_DELAY_MS = 20;
+  /** Enhanced mode: most of a pulse (ms) that moves into the gap after it, and the share of the pulse it may take */
+  private static readonly GAP_BOOST_MS = 20;
+  private static readonly GAP_BOOST_SHARE = 0.4;
 
   constructor(private settings: SettingsService) {
     this.supported = typeof navigator !== 'undefined'
@@ -63,12 +69,6 @@ export class VibrationOutputService {
     const fwd = this.settings.settings().vibrateForward;
     if (fwd !== 'both' && fwd !== source) return;
     if (!this.supported) return;
-
-    // If a delayed cancel from previous key-up is pending, clear it
-    if (this.cancelDelay) {
-      clearTimeout(this.cancelDelay);
-      this.cancelDelay = null;
-    }
 
     if (this.active) return;   // already vibrating
 
@@ -84,7 +84,7 @@ export class VibrationOutputService {
     this.safetyTimeout = setTimeout(() => this.keyUp(), 10_000);
   }
 
-  /** Key up — stop vibrating (with optional enhanced delay) */
+  /** Key up — stop vibrating */
   keyUp(): void {
     if (!this.active) return;
 
@@ -93,47 +93,49 @@ export class VibrationOutputService {
       this.safetyTimeout = null;
     }
 
-    if (this.settings.settings().vibrateEnhanced) {
-      // Enhanced: extend vibration slightly past key-up
-      if (!this.cancelDelay) {
-        this.cancelDelay = setTimeout(() => {
-          this.cancelDelay = null;
-          navigator.vibrate(1);
-          this.active = false;
-        }, VibrationOutputService.CANCEL_DELAY_MS);
-      }
-    } else {
-      // Standard: immediate cancel
-      navigator.vibrate(1);
-      this.active = false;
-    }
+    navigator.vibrate(1);
+    this.active = false;
   }
 
   /**
-   * Schedule a timed vibration pulse (for the morse encoder).
-   * Mirrors AudioOutputService.scheduleTone().
+   * Vibrate one character as a single pattern (on, off, on, ...) built from its elements, so the
+   * phone times the gaps itself instead of one JavaScript timer per dot. Call it when the
+   * character starts sounding; `offset` is each element's start in ms from then.
    */
-  schedulePulse(durationMs: number, source: 'rx' | 'tx' = 'tx'): Promise<void> {
-    if (!this.settings.settings().vibrateEnabled) return Promise.resolve();
+  schedulePattern(elements: { offset: number; dur: number }[], source: 'rx' | 'tx' = 'tx'): void {
+    if (!this.settings.settings().vibrateEnabled) return;
     const fwd = this.settings.settings().vibrateForward;
-    if (fwd !== 'both' && fwd !== source) return Promise.resolve();
-    if (!this.supported) return Promise.resolve();
+    if (fwd !== 'both' && fwd !== source) return;
+    if (!this.supported || elements.length === 0) return;
 
-    return new Promise(resolve => {
-      navigator.vibrate(durationMs);
-      setTimeout(resolve, durationMs);
+    const enhanced = this.settings.settings().vibrateEnhanced;
+    const pattern: number[] = [];
+    elements.forEach((e, i) => {
+      const next = elements[i + 1];
+      const boost = enhanced && next
+        ? Math.min(VibrationOutputService.GAP_BOOST_MS, Math.floor(e.dur * VibrationOutputService.GAP_BOOST_SHARE))
+        : 0;
+      pattern.push(Math.max(1, Math.round(e.dur - boost)));
+      if (next) pattern.push(Math.max(1, Math.round(next.offset - e.offset - e.dur + boost)));
     });
+    const last = elements[elements.length - 1];
+    this.patternEnd = performance.now() + last.offset + last.dur;
+    this.patternSource = source;
+    navigator.vibrate(pattern);
+  }
+
+  /** Cut off a character pattern that is still running for `source` (a stopped or aborted playback) */
+  cancelPattern(source: 'rx' | 'tx' = 'tx'): void {
+    if (!this.supported || this.patternSource !== source || performance.now() >= this.patternEnd) return;
+    this.patternEnd = 0;
+    navigator.vibrate(1);
   }
 
   /** Force-stop any active vibration (e.g. on component destroy) */
   stop(): void {
-    if (this.cancelDelay) {
-      clearTimeout(this.cancelDelay);
-      this.cancelDelay = null;
-    }
     this.active = true;  // ensure keyUp() runs
     this.keyUp();
-    // Force immediate cancel regardless of enhanced mode
+    this.patternEnd = 0;
     if (this.supported) navigator.vibrate(1);
     this.active = false;
   }

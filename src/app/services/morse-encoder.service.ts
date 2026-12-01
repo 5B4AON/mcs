@@ -718,8 +718,8 @@ export class MorseEncoderService {
         this.timelineKeyDown = false;
         this.elementEvent$.next({ down: false, element });
       });
-      this.timerAt(q.at + e.offset / 1000, () => void this.vibrationOutput.schedulePulse(e.dur, q.source));
     });
+    if (q.elements.length > 0) this.timerAt(q.at, () => this.vibrationOutput.schedulePattern(q.elements, q.source));
   }
 
   /** Schedule the paddle contacts that a person would make to key this character, for the sprite's paddle mode */
@@ -797,6 +797,7 @@ export class MorseEncoderService {
     this.timelineTimers.clear();
     this.audioOutput.cancelScheduledTones();
     this.serialOutput.cancelPulses();
+    this.vibrationOutput.cancelPattern('tx');
     this.visualQueue = this.visualQueue.filter(v => v.own === 'rx');
     if (this.timelineKeyDown) {
       this.timelineKeyDown = false;
@@ -954,8 +955,8 @@ export class MorseEncoderService {
         this.lens.show('rtdb', meta, pattern, q.char, q.morse);
         this.receivedPattern.set({ pattern, source: q.source, color: q.color });
       }, rx);
-      this.timerAt(q.at + e.offset / 1000, () => void this.vibrationOutput.schedulePulse(e.dur, q.source), rx);
     });
+    this.timerAt(q.at, () => this.vibrationOutput.schedulePattern(q.elements, q.source), rx);
   }
 
   private sleepMs(ms: number): Promise<void> {
