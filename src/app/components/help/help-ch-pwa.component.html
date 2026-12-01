@@ -1,9 +1,10 @@
 <!-- ================================================================ -->
-<!-- Chapter 9 — Install &amp; Offline Use (Progressive Web App)      -->
+<!-- Chapter 2 — Install & Offline Use (PWA)                       -->
 <!-- ================================================================ -->
 
-<!-- 9.1 What Is a PWA? -->
-<h2 id="s9-1">9.1 &nbsp;What Is a PWA?</h2>
+<!-- 2.1 What Is a PWA? -->
+<h2 id="s2-1">2.1 &nbsp;What Is a PWA?</h2>
+
 
 <p>
   Morse Code Studio is a <strong>Progressive Web App (PWA)</strong> — a website
@@ -15,8 +16,9 @@
   launches are instant with or without an internet connection.
 </p>
 
-<!-- 9.2 Installing on Mobile -->
-<h2 id="s9-2">9.2 &nbsp;Installing on Mobile</h2>
+<!-- 2.2 Installing on Mobile -->
+<h2 id="s2-2">2.2 &nbsp;Installing on Mobile</h2>
+
 
 <h3>Android (Chrome / Edge / Brave)</h3>
 <ol>
@@ -49,7 +51,10 @@
 
 <p>
   The app icon appears alongside your other apps and launches in a
-  standalone window.
+  standalone window. For what works differently on an iPhone (audio, the
+  silent switch, features that are not available), see
+  <a href="#" class="help-link" data-section="s12-5">&sect;&nbsp;12.5 Using Morse
+  Code Studio on iPhone</a>.
 </p>
 
 <p>
@@ -63,8 +68,9 @@
   closed; reopen it from the main menu with <em>Try Morse</em>.
 </p>
 
-<!-- 9.3 Installing on Desktop -->
-<h2 id="s9-3">9.3 &nbsp;Installing on Desktop</h2>
+<!-- 2.3 Installing on Desktop -->
+<h2 id="s2-3">2.3 &nbsp;Installing on Desktop</h2>
+
 
 <p>Open this address in Chrome, Edge or another Chromium browser (these also support
   the Web Serial and Web MIDI features):</p>
@@ -87,8 +93,9 @@
   screen space.
 </p>
 
-<!-- 9.4 Offline Benefits for Field Operation -->
-<h2 id="s9-4">9.4 &nbsp;Offline Benefits for Field Operation</h2>
+<!-- 2.4 Offline Benefits for Field Operation -->
+<h2 id="s2-4">2.4 &nbsp;Offline Benefits for Field Operation</h2>
+
 
 <p>
   Once cached, <strong>no internet connection is needed</strong>. This is
@@ -120,8 +127,9 @@
   </p>
 </div>
 
-<!-- 9.5 Updating the App -->
-<h2 id="s9-5">9.5 &nbsp;Updating the App</h2>
+<!-- 2.5 Updating the App -->
+<h2 id="s2-5">2.5 &nbsp;Updating the App</h2>
+
 
 <p>
   The app checks for a new version by itself when it starts, whenever you
@@ -138,7 +146,7 @@
   right away; otherwise it is used the next time you open or reload the app.
 </p>
 
-<h3 id="s9-5-check">Check for updates</h3>
+<h3 id="s2-5-check">Check for updates</h3>
 <p>
   To look for a new version right away, for example just after a new release,
   open <strong>Settings</strong> → <strong>Other</strong> tab and expand
@@ -156,181 +164,4 @@
   often shows the old version again, because a reload only starts the
   download. The check needs a connection. It is not available in the
   development server or in a browser without service worker support.
-</p>
-
-<!-- 9.6 Screen Settings -->
-<h2 id="s9-6">9.6 &nbsp;Screen Settings</h2>
-
-<p>
-  Open <strong>Settings</strong> → <strong>Other</strong> tab and expand
-  <strong>Screen Settings</strong>. It has two switches, each saved per device
-  profile and included in presets: <strong>Keep screen on</strong> and
-  <strong>Auto full screen</strong>.
-</p>
-
-<h3 id="s9-6-wake-lock">Keep screen on (Screen Wake Lock)</h3>
-<p>
-  Mobile devices and laptops dim and lock the screen after a period of
-  inactivity. During a CW session — especially when decoding or waiting for
-  traffic — you may not be touching the screen for extended periods, yet you
-  still need the display to stay on.
-</p>
-
-<p>
-  Morse Code Studio can use the browser's
-  <strong>Screen Wake Lock API</strong> to prevent the device from turning
-  off the display while the app is in the foreground. This is particularly
-  useful for:
-</p>
-
-<ul>
-  <li><strong>Decoding sessions</strong> — watching incoming CW text without
-      needing to tap the screen periodically.</li>
-  <li><strong>Keyer practice</strong> — using a paddle or straight key
-      connected via MIDI or serial while the phone sits on the desk.</li>
-  <li><strong>Field operation</strong> — keeping the screen readable in
-      sunlight without it dimming mid-QSO.</li>
-</ul>
-
-<h4>How it works</h4>
-<ul>
-  <li>When enabled, the app requests a wake lock as soon as it starts.</li>
-  <li>On a phone or tablet, choosing CW Decoder in the Mode list
-      offers to turn it on, because a locked screen
-      usually stops the microphone from listening. It is not asked on a
-      desktop computer.</li>
-  <li>If you switch to another app or tab, the lock is automatically
-      released by the browser. When you return, the app re-acquires it.</li>
-  <li>Switching it off releases the lock immediately.</li>
-  <li>The card shows whether the wake lock is currently
-      <strong>active</strong> below the switch.</li>
-  <li>The app checks every few seconds, and whenever you return to it, that
-      the lock is really held, and requests it again if not.</li>
-  <li>If the browser refuses the request, an amber warning appears on the main
-      screen with a <strong>Keep screen on</strong> button to try again. The
-      switch stays on; only you turn it off.</li>
-</ul>
-
-<h4>Browser support</h4>
-<p>
-  The Screen Wake Lock API is supported in <strong>Chrome</strong>,
-  <strong>Edge</strong>, <strong>Firefox 126+</strong> and
-  <strong>Safari 16.4+</strong> (including iOS). If the browser lacks
-  support, the card says <em>Not available on this device</em>.
-</p>
-
-<h3 id="s9-6-auto-fullscreen">Auto full screen (browser)</h3>
-<p>
-  <strong>Auto full screen (browser)</strong> puts the whole browser page into
-  full screen, hiding the address bar and tabs. It is not the same as the
-  app's own <strong>full screen view</strong> (the conversation view opened
-  from the menu), which works inside the page.
-</p>
-
-<h4>How it works</h4>
-<ul>
-  <li>Switching it on asks the browser for full screen; switching it off
-      leaves full screen.</li>
-  <li>Browsers allow full screen only after a tap or key press. Right after
-      the app starts or reloads with the switch on, the app waits for your
-      first tap or key press, or you can use the
-      <strong>Tap for full screen</strong> button shown on the main screen.
-      Its × closes the prompt without going full screen.</li>
-  <li>If you leave full screen yourself (<strong>Esc</strong> or a swipe), the
-      app does <em>not</em> pull you back in. It asks again only when you
-      switch the setting off and on, or the next time the app starts.</li>
-  <li>The card follows the real state of the browser, so it is correct even
-      when you enter or leave full screen another way.</li>
-  <li>An <strong>installed app</strong> (see 9.2 and 9.3) already runs in its
-      own window or full screen, so nothing is requested.</li>
-</ul>
-
-<h4>Browser support</h4>
-<p>
-  It works in desktop browsers and in most mobile browsers, including Chrome
-  on Android and iPad. The iPhone browsers have no full screen for web pages;
-  there the card says <em>Not available on this device</em>. On iPhone, add the
-  app to the Home Screen instead (see 9.7).
-</p>
-
-<!-- 9.7 Using Morse Code Studio on iPhone -->
-<h2 id="s9-7">9.7 &nbsp;Using Morse Code Studio on iPhone</h2>
-
-<p>
-  Morse Code Studio runs on iPhone. The sections below cover what is
-  different there.
-</p>
-
-<h3>Which browser to use</h3>
-<p>
-  <strong>Chrome</strong> is recommended for everyday use. Every browser on
-  iPhone, Chrome included, is built on Apple's WebKit, so the features
-  available are the same as in Safari. Only <strong>Safari</strong> can
-  install the app as a full-screen app (see 9.2); Chrome's "Add to Home
-  Screen" makes a shortcut that opens inside Chrome.
-</p>
-
-<h3>Starting and resuming audio</h3>
-<ul>
-  <li>Press the <strong>Start audio</strong> button. iOS only allows sound to
-      start after a touch, so the app never starts audio by itself without
-      one.</li>
-  <li>After a phone call, an app switch or a page refresh, iOS pauses web
-      audio. The status line then reads <strong>Audio is paused</strong>.
-      The app retries by itself; if iOS still refuses, <strong>tap anywhere
-      on the page or press a key</strong> (or tap <strong>Tap to resume
-      audio</strong>) and audio continues.</li>
-</ul>
-
-<h3>No sound?</h3>
-<p>
-  The <strong>ring/silent switch</strong> on the side of an iPhone can mute
-  web audio. A web page cannot detect this switch, so the app cannot warn you
-  when it is set to silent. If audio is running but you hear nothing, flip
-  the switch so the orange mark is hidden and raise the volume. When no
-  microphone input is in use, the app asks iOS to play sound like a media
-  player, which usually avoids the problem, but not on every iOS version.
-</p>
-
-<h3>What is not available on iPhone</h3>
-<p>
-  iPhone browsers do not offer these features, so their cards in Settings
-  show <strong>Not available on this device</strong> and cannot be switched
-  on:
-</p>
-<ul>
-  <li><strong>MIDI</strong> input and output (no Web MIDI).</li>
-  <li><strong>Serial</strong> input and output and <strong>WinKeyer</strong>
-      (no Web Serial).</li>
-  <li><strong>Vibration</strong> (no Vibration API).</li>
-  <li><strong>Mic Bias Input</strong> and <strong>Media Play/Pause</strong>:
-      iOS keeps headset buttons for itself and does not pass them to web
-      pages, so they are not expected to work (see 6.4 and 6.5).</li>
-</ul>
-<p>
-  The Setup Wizard follows suit: the <em>MIDI keyer</em> choice in the send
-  guide is greyed out, and the <em>Connect output hardware</em> guide only
-  explains that nothing can be set up here. Keyboard, mouse, touch and
-  main screen touch keyer keying, the sidetone, the CW tone decoder, the
-  microphone key and the online relay are available.
-</p>
-
-<h3>Keyboard, notch and rotation</h3>
-<ul>
-  <li>Dialogs follow the visible screen, so a field you tap stays above the
-      on-screen keyboard and no empty gap is left when the keyboard closes.
-      Content stays clear of the notch and the home bar, also when you rotate
-      the phone.</li>
-  <li>Text fields use at least 16 px type, so iOS does not zoom the page when
-      you tap one. Pinch-zoom still works.</li>
-  <li>Long-pressing the main screen touch keyer or the on-screen touch keys keys Morse; it
-      does not open a copy or selection menu. Text areas stay selectable.</li>
-</ul>
-
-<h3>Keeping the screen on and the relay</h3>
-<p>
-  Screen Wake Lock works on iOS 16.4 and later (see 9.6). When you switch to
-  another app or lock the phone, iOS can pause sound and network connections,
-  including the online relay, until you return. Keep the app in the foreground
-  during a session.
 </p>

@@ -1,9 +1,10 @@
 <!-- ================================================================ -->
-<!-- Chapter 10 — Firebase Realtime Database                        -->
+<!-- Chapter 9 — Firebase Realtime Database                        -->
 <!-- ================================================================ -->
 
-<!-- 10.1 What Is It? -->
-<h2 id="s10-1">10.1 &nbsp;What Is Firebase RTDB?</h2>
+<!-- 9.1 What Is Firebase RTDB? -->
+<h2 id="s9-1">9.1 &nbsp;What Is Firebase RTDB?</h2>
+
 
 <p>
   Firebase Realtime Database (RTDB) lets two or more instances of Morse Code
@@ -42,8 +43,9 @@
   not mean stored data is automatically deleted. Offline caching is disabled.
 </p>
 
-<!-- 10.2 How Channels Work -->
-<h2 id="s10-2">10.2 &nbsp;How Channels Work</h2>
+<!-- 9.2 How Channels Work -->
+<h2 id="s9-2">9.2 &nbsp;How Channels Work</h2>
+
 
 <p>
   A <strong>channel</strong> is identified by two values:
@@ -80,8 +82,9 @@
   information.
 </p>
 
-<!-- 10.3 Input (Receive) -->
-<h2 id="s10-3">10.3 &nbsp;Input (Receive)</h2>
+<!-- 9.3 Input (Receive) -->
+<h2 id="s9-3">9.3 &nbsp;Input (Receive)</h2>
+
 
 <p>
   The Firebase RTDB <strong>Input</strong> section appears in the
@@ -155,8 +158,9 @@
   secret, preventing network loops.
 </p>
 
-<!-- 10.4 Output (Transmit) -->
-<h2 id="s10-4">10.4 &nbsp;Output (Transmit)</h2>
+<!-- 9.4 Output (Transmit) -->
+<h2 id="s9-4">9.4 &nbsp;Output (Transmit)</h2>
+
 
 <p>
   The Firebase RTDB <strong>Output</strong> section appears in the
@@ -240,8 +244,9 @@
   estimated WPM. The remote station uses this value to play back each
   character at its original speed.
 </p>
-<!-- 10.5 User Name Prefix -->
-<h2 id="s10-5">10.5 &nbsp;User Name Prefix in Conversation</h2>
+<!-- 9.5 User Name Prefix in Conversation -->
+<h2 id="s9-5">9.5 &nbsp;User Name Prefix in Conversation</h2>
+
 
 <p>
   When Firebase RTDB is active, each line in the fullscreen conversation
@@ -260,8 +265,9 @@
   User Name; lines from remote stations show theirs.
 </p>
 
-<!-- 10.6 Bidirectional Setup -->
-<h2 id="s10-6">10.6 &nbsp;Bidirectional Setup</h2>
+<!-- 9.6 Bidirectional Setup -->
+<h2 id="s9-6">9.6 &nbsp;Bidirectional Setup</h2>
+
 
 <p>
   For a full two-way conversation, <strong>both stations</strong> need
@@ -314,8 +320,9 @@
   prefix.
 </p>
 
-<!-- 10.7 Requirements -->
-<h2 id="s10-7">10.7 &nbsp;Requirements</h2>
+<!-- 9.7 Requirements -->
+<h2 id="s9-7">9.7 &nbsp;Requirements</h2>
+
 
 <ul>
   <li>A <strong>Firebase project</strong> with Realtime Database enabled.
@@ -330,8 +337,9 @@
       used by any deployed Firebase project.</li>
 </ul>
 
-<!-- 10.8 Auto-Reconnect -->
-<h2 id="s10-8">10.8 &nbsp;Auto-Reconnect</h2>
+<!-- 9.8 Auto-Reconnect -->
+<h2 id="s9-8">9.8 &nbsp;Auto-Reconnect</h2>
+
 
 <p>
   If the Firebase RTDB connection drops (network interruption, server error),
@@ -355,8 +363,9 @@
   Settings, the retry counter is also reset.
 </p>
 
-<!-- 10.9 Time Synchronisation & Stale-Character Guard -->
-<h2 id="s10-9">10.9 &nbsp;Time Synchronisation &amp; Stale-Character Guard</h2>
+<!-- 9.9 Time Synchronisation &amp; Stale-Character Guard -->
+<h2 id="s9-9">9.9 &nbsp;Time Synchronisation &amp; Stale-Character Guard</h2>
+
 
 <p>
   Firebase RTDB stamps every outgoing character with an authoritative
@@ -412,8 +421,9 @@
   settings to configure.
 </p>
 
-<!-- 10.10 RTDB Status Indicator -->
-<h2 id="s10-10">10.10 &nbsp;RTDB Status Indicator</h2>
+<!-- 9.10 RTDB Status Indicator -->
+<h2 id="s9-10">9.10 &nbsp;RTDB Status Indicator</h2>
+
 
 <p>
   A small <strong>wifi-style icon</strong> labelled <strong>RTDB</strong>

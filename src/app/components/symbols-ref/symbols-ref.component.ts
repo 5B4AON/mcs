@@ -22,6 +22,7 @@ import {
 } from '@angular/core';
 import { focusDialog, restoreDialogFocus, trapDialogTabKey } from '../modal-accessibility';
 import { DocumentSearch } from '../document-search';
+import { ScrollTrail } from '../scroll-trail';
 
 @Component({
   selector: 'app-symbols-ref',
@@ -64,6 +65,7 @@ export class SymbolsRefComponent implements AfterViewInit, OnDestroy {
   @ViewChild('searchButton') searchButton?: ElementRef<HTMLButtonElement>;
 
   private scrollListener: (() => void) | null = null;
+  private readonly trail = new ScrollTrail();
   private readonly focusReturnTarget =
     document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
@@ -161,12 +163,24 @@ export class SymbolsRefComponent implements AfterViewInit, OnDestroy {
   scrollTo(id: string): void {
     const target = this.scrollContainer.nativeElement.querySelector('#' + id);
     if (target) {
+      this.trail.remember(this.scrollContainer.nativeElement);
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
   /** Scroll back to the top of the document. */
   scrollToTop(): void {
+    this.trail.remember(this.scrollContainer.nativeElement);
     this.scrollContainer.nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /** True when the browser Back button should return to an earlier scroll position instead of closing the dialog. */
+  canGoBack(): boolean {
+    return this.trail.canGoBack;
+  }
+
+  /** Return to the scroll position before the last contents jump. */
+  goBack(): void {
+    this.trail.back(this.scrollContainer.nativeElement);
   }
 }

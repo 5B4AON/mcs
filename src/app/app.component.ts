@@ -1034,10 +1034,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   /** Close the topmost modal — called by popstate (back button) */
   private closeActiveModal(): void {
     // Help and the symbols reference open on top of every other dialog, so they close first
-    // An open search bar closes first; the dialog stays, so its history entry is restored
+    // An open search bar closes first, then a jump through the contents or a link steps back to the
+    // earlier scroll position; the dialog stays, so its history entry is restored
     if (this.showHelp) {
       if (this.helpRef?.searchOpen) {
         this.helpRef.closeSearch();
+        this.restoreModalState();
+      } else if (this.helpRef?.canGoBack()) {
+        this.helpRef.goBack();
         this.restoreModalState();
       } else {
         this.showHelp = false;
@@ -1045,6 +1049,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     } else if (this.showSymbolsRef) {
       if (this.symbolsRefRef?.searchOpen) {
         this.symbolsRefRef.closeSearch();
+        this.restoreModalState();
+      } else if (this.symbolsRefRef?.canGoBack()) {
+        this.symbolsRefRef.goBack();
         this.restoreModalState();
       } else {
         this.showSymbolsRef = false;

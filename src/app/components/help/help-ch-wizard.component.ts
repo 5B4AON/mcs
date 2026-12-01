@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 @Component({
-  selector: 'app-help-ch-keyers',
+  selector: 'app-help-ch-wizard',
   standalone: true,
-  templateUrl: './help-ch-keyers.component.html',
+  templateUrl: './help-ch-wizard.component.html',
   styles: [':host { display: contents; }'],
 })
-export class HelpChKeyersComponent {}
+export class HelpChWizardComponent {}

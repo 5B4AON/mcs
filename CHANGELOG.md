@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.27.2] - 2026-12-01
+
+### Changed
+
+- **Help reorganised to follow Settings** — Install & Offline Use now comes right after the Introduction, followed by the new Setup Wizard chapter, then the Encoder before the Decoder. The Keyers chapter is merged into **Inputs**, which now lists its sections in the order of the Settings → Inputs cards. **Key & Audio Outputs** is now simply **Outputs**, also in Settings order. A new **Practice Modes** chapter holds Copy, Send and E-book practice together with Farnsworth / Wordsworth Timing and Text Blurring. **Configuration & Display** gains Screen Settings and Media Play/Pause. **Reference** now ends with Keyboard Shortcuts and, last, About and Privacy, and holds Using Morse Code Studio on iPhone. Every section was renumbered, and all Help links, the Settings "?" buttons and the Setup Wizard step links point to the new places. The Install section for iPhone links to Using Morse Code Studio on iPhone.
+- **Setup Wizard chapter** — A new Help chapter explains the goals, the Novice / Intermediate / Expert levels, Review and Apply, presets and the Teach guide. This text used to sit at the top of the Inputs chapter.
+- **About wording** — The About and Privacy section is reworded in plainer English and moved to the end of Help.
+- **README** — Shortened to a simple, complete overview of what the app does, with a hardware table, Getting Started and browser notes; the detail stays in Help.
+- **Copy practice wording** — Help no longer says Blurred and Type-along are the same mode: Blurred has no typing, Type-along blurs the text while you type.
+
+### Fixed
+
+- **Back button in Help and the Symbols Reference** — After you jump to a section from the contents, a link or the Help Home button, the browser Back button first returns to your previous scroll position instead of closing the dialog. An open search bar still closes first, and Back closes the dialog once there is nowhere left to return to.
+
 ## [2.27.1] - 2026-11-29
 
 ### Added

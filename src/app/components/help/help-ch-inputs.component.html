@@ -1,326 +1,428 @@
 <!-- ================================================================ -->
-<!-- Chapter 6 — Inputs                                             -->
+<!-- Chapter 7 — Inputs                                            -->
 <!-- ================================================================ -->
 
 <p>
-  <strong>Not sure where to start?</strong> Open <em>Setup Wizard</em> from the
-  main menu (&#8942;), the full-screen menu, or the Try Morse box, and pick
-  what you want to do. Every goal opens a step-by-step guide
-  that keeps its answers in a draft, shows what would change, and applies only
-  what you confirm. Configure keyboard, mouse, fullscreen touch and main screen touch keyers, MIDI or serial
-  inputs, RTDB relay, and hardware outputs without leaving the wizard. Device
-  access is requested only after an explicit device-selection action; new
-  hardware routes remain disabled until a separate action on the final screen.
-  The guide never starts audio or asks for microphone access. Each step has a
-  <strong>?</strong> button that opens the matching Help section; closing Help
-  returns you to the same step.
+  An <strong>input</strong> is anything that gives the app Morse to show: a
+  keyboard, a mouse or a touch screen, a key or paddle on a MIDI or serial
+  interface, a headset button, a radio's audio, or another station over the
+  internet. The sections follow the cards of <strong>Settings &rarr; Inputs</strong>:
+  first the keyers (keyboard, mouse and the two touch keyers), then MIDI,
+  serial and headset-button keys, and last the CW Tone Decoder.
 </p>
 <p>
-  The <em>Type and hear Morse</em> guide starts by asking whether
-  typed text is sent <strong>on Enter</strong> or <strong>live</strong> (the same
-  choice as the mode selector on the main screen). The next page is the keyboard
-  encoder (sent or received, name and colour).
+  The first card, <em>Keyboard Encoder</em>, is described in
+  <a href="#" class="help-link" data-section="s4-1">&sect;&nbsp;4.1</a>, and the
+  relay's input card in
+  <a href="#" class="help-link" data-section="s9-3">&sect;&nbsp;9.3</a>.
+  Each input can be sent to the RX or TX decoder; see
+  <a href="#" class="help-link" data-section="s6-1">&sect;&nbsp;6.1</a>. If you
+  are not sure which inputs to switch on, the
+  <a href="#" class="help-link" data-section="ch3">Setup Wizard</a> asks what
+  you want to do and sets them up for you.
 </p>
-<p>
-  The guides for <em>Type and hear Morse</em>, <em>Key and see the
-  text</em> and <em>Practice sending Morse</em> end with <strong>Choose your
-  screen</strong>: stay on the <em>Main screen</em>, use the <em>Full
-  screen</em>, or (not in Practice sending Morse) use the <em>Full screen with
-  Lens</em>, which shows one large character at a time with its dots and
-  dashes (see <em>Lens mode</em> in the Decoder chapter). Choosing the full
-  screen or Lens opens it in Type mode (typing guide) or Key mode (the keying
-  guides) when you press Apply; the main screen choice changes nothing.
-</p>
-<p>
-  The <em>Key and see the text</em> guide lists the <strong>main screen touch
-  keyer</strong> beside the fullscreen one, with the same pages: straight key or
-  paddle, paddle behaviour (Intermediate), and name and colour (Expert). From
-  Intermediate level it adds a page that picks which other inputs also move the
-  on-screen key. <em>Practice sending Morse</em> offers the same mode and
-  &ldquo;also moves&rdquo; pages whenever the main screen touch keyer is on, and on a touch
-  screen it switches that keyer on, as a straight key for a Novice, together with
-  the fullscreen one. Both count as the one Touch key there (see
-  <a href="#" class="help-link" data-section="s4-6">&sect;&nbsp;4.6</a>).
-</p>
-<p>
-  Most guides start by asking <strong>How comfortable are you with Morse and
-  this app?</strong> (Novice, Intermediate or Expert). Novice shows only the
-  essential steps; Intermediate adds the usual choices such as speed and how
-  things are checked; Expert shows everything. Steps that are skipped keep their
-  current settings, and the review lists them. Your answer is remembered for the
-  next guide, where you can change it on the first step, and some guides suggest
-  different starting values for each level (a preset you load always wins).
-</p>
-<p>
-  The <em>Teach or demonstrate Morse</em> guide is for teachers, instructors
-  and demonstrators. It asks who the session is for (children, teenagers,
-  the public, learners or experienced operators), what you want to do (show
-  first-timers what Morse is, show how it is sent or copied, check what
-  learners can do, run a class activity or run a stand at a fair), and then
-  only the few questions that session needs. The more experienced you say you
-  are, the more it asks and offers: a Novice only needs a keyboard, an
-  Intermediate teacher can give each student a key of their own with a name and
-  colour, and an Expert can add plugged-in keys and students joining from their
-  own devices. Sessions open on the full screen. The guide ends with a
-  <strong>run sheet</strong>, a short numbered plan with a <strong>Copy</strong>
-  button; it is shown only in the guide, so copy it or note it down before you
-  press Apply. Because the result is one specific setup, you can run it at once
-  or use <strong>Save preset</strong> on Review to keep it for next time.
-  Optional <em>rewards</em> make the screen show a picture or message when a
-  chosen word is keyed or typed (see Emoji Replacements). Rewards need the
-  full-screen conversation, so choosing one in a session that would show one
-  large letter at a time (Lens) switches it to the conversation view. You can
-  tick several rewards at once. When pictures were switched off, the guide
-  switches on only the reward pictures and leaves your other pictures off.
-  An Expert teacher can also use a phone as a remote: only the phone goes
-  online, and the guide sets this computer up to receive what you type on it
-  (to run Lens or a dictation from across the room) and, for challenges with
-  local student keys, to send the students' answers back to the phone. The run
-  sheet then lists the settings to make on the phone and how RX and TX line up.
-</p>
-<p>
-  At the first question, choose <strong>Start from a saved preset</strong> to
-  copy the settings relevant to that guide into its draft. The running app and
-  saved preset stay unchanged; other preset settings not covered by the guide
-  are left alone. On Review, <strong>Save preset</strong> saves your
-  current settings plus the proposed changes as a named preset without
-  applying them. Applying and saving are separate actions, and presets and
-  preset files never include RTDB secrets.
-</p>
-<!-- 6.1 CW Tone Decoder -->
-<h2 id="s6-1">6.1 &nbsp;Decode from Audio Channel (CW Tone Decoder)</h2>
+
+<!-- 7.1 Keyboard Keyer -->
+<h2 id="s7-1">7.1 &nbsp;Keyboard Keyer</h2>
+
 
 <p>
-  This input decodes CW audio tones directly from a radio receiver, virtual
-  audio cable, or any other source carrying CW tones. No external circuit is
-  needed &mdash; simply route audio into a sound card input. This is the primary
-  decode path for most setups and works reliably across all supported
-  platforms.
+  The keyboard keyer turns your computer keyboard into a Morse key. It is
+  always available — no hardware required. Multiple independent mappings can
+  be configured, each with its own mode, key bindings, and settings.
 </p>
 
 <div class="trivia-card">
   <div class="trivia-label"><svg class="trivia-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zM9 20h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5V20z"/></svg>Did you know?</div>
-  <div class="trivia-title">Why is Morse called &ldquo;CW&rdquo;?</div>
+  <div class="trivia-title">From straight key to paddle</div>
   <p>
-    CW stands for <em>continuous wave</em>. Early radio transmitters made
-    noisy sparks, but later ones produced a steady wave that the key simply
-    switches on and off, and that is the pure tone you hear. Such a narrow
-    signal is one reason Morse can still get through when voice cannot.
+    The straight key is a simple up-and-down lever: you make every dit and
+    dah yourself. In 1904 Horace Martin patented the Vibroplex &ldquo;bug&rdquo;,
+    which makes the dits automatically while you press for the dahs. Modern
+    paddle keyers go further: hold both paddles (a squeeze) and they
+    alternate dit-dah-dit-dah. That is called <em>iambic</em>, a word borrowed
+    from poetry, where an iamb is a short beat followed by a long one.
   </p>
 </div>
 
+<h3>Mapping Table</h3>
 <p>
-  You can also simply put a phone or laptop next to a radio's speaker: the
-  detector finds the tone, adapts to the volume and the noise, and decodes
-  15&ndash;40 WPM with a delay of well under half a second.
-</p>
-
-<h3>How It Works</h3>
-<ol>
-  <li><strong>Find the tone.</strong> About 50 times a second the detector
-      scans 400&ndash;1500 Hz in 10 Hz steps. A tone that is clearly above the
-      rest of the band <em>and</em> switches on and off is taken as CW; a
-      steady carrier or hum is ignored. It locks within a fraction of a
-      second, follows a drifting tone, and moves to a new station only when
-      a clearly stronger one keeps sending. While it decodes, another
-      station a little off the frequency cannot pull it away. Every time
-      the decoder locks onto a signal, the decoded text starts on a new
-      line.</li>
-  <li><strong>Filter.</strong> The audio is mixed down at the locked
-      frequency and passed through a narrow filter whose width follows the
-      speed (wider for fast Morse, narrower for slow Morse), so the noise and
-      stations about 35 Hz or more away are kept out without blurring the
-      dits.</li>
-  <li><strong>Learn the levels (auto gain).</strong> From the last three
-      seconds the detector learns the noise level and the tone level and puts
-      a key-down level and a lower key-up level between them. Loud or quiet,
-      near or far, fading or not: the levels follow. With only noise the
-      levels stay invalid, so nothing is decoded.</li>
-  <li><strong>Time and decode.</strong> The detector measures the speed from
-      the dits and dahs it hears and decides dits, dahs, letter gaps and word
-      gaps itself, on the audio clock, so a busy screen cannot disturb the
-      timing. Extra-long word gaps (Farnsworth) are learned too.</li>
-  <li><strong>Squelch.</strong> Noise alone sometimes crosses the levels
-      too, which would print random E's and T's. So the detector holds the
-      text back until what it hears is clearly Morse: dits and dahs of one
-      speed in the right proportions (a dah is three dits), with proper
-      gaps, each a clean tone on the same pitch, at a steady speed. Then the
-      held letters appear at once, so the start of a transmission is not
-      lost. To get the opening right, the detector also goes back over the
-      last few seconds of audio with the tone, speed and levels it has just
-      learned, so a weak first letter (the H of <em>HELLO</em>) is not
-      misread. A short reply such as <em>TU</em> or <em>R</em> is enough; a
-      single short letter on its own (<em>E</em>, <em>T</em>, <em>I</em>,
-      <em>A</em>) cannot be told from noise and may be dropped. When the
-      pitch or the speed starts to wander, or the Morse stops, the squelch
-      closes again, so the noise after a transmission is not decoded. A
-      station heard in the last half minute reopens it faster.</li>
-</ol>
-
-<h3 id="s6-1-scope">The CW Scope</h3>
-<p>
-  While the decoder is on, a scope sits above the text, on the main screen
-  and in full screen (it is hidden in the practice modes). The typing box
-  stays where it is, so you can still type while decoding. A small vertical
-  switch to the right of the box (in full screen, at the top of the round
-  buttons while you are in Type) shows the typing mode: the knob is at the
-  bottom, on the paper plane, for Send on Enter, and at the top, on the
-  bolt, for Live. Tap it to switch.
+  In <em>Settings &rarr; Inputs &rarr; Keyboard Keyer</em>, each mapping
+  appears as a row in a table with enable checkbox, name, mode, key summary,
+  source badge, and paddle mode label. Use the buttons to:
 </p>
 <ul>
-  <li><strong>Left:</strong> the last 2.5 seconds, newest at the right. The
-      faint grey trace is everything the microphone hears; the blue area is
-      the tone at the locked frequency (brighter while the key is down, with
-      a green mark underneath). While the squelch is still holding the text
-      back, the mark underneath is grey.</li>
-  <li><strong>Lines:</strong> amber is the key-down level, dashed cyan the
-      key-up level and grey the noise. They move as the detector adapts.
-      The picture scales itself to the signal.</li>
-  <li><strong>Highlighted band</strong> at the right edge: the sliding
-      window the tone search is working on.</li>
-  <li><strong>Right:</strong> the spectrum from 400 to 1500 Hz, with an amber
-      marker on the locked tone.</li>
-  <li><strong>Status line:</strong> <em>Searching</em>; <em>Listening at</em>
-      the tone's frequency when a tone is found but the squelch is still closed; or
-      <em>Locked</em> with the tone, the measured speed and the
-      signal-to-noise ratio.</li>
+  <li><strong>Add Mapping</strong> — create a new mapping from scratch.</li>
+  <li><strong>Edit</strong> — open the edit modal for an existing mapping.</li>
+  <li><strong>Delete</strong> — remove a mapping from the list.</li>
 </ul>
 
-<figure class="diagram-figure">
-  <figcaption>CW Audio Input &mdash; From Radio</figcaption>
-  <img src="help/diagrams/cw-audio-input.svg"
-       alt="CW Audio Input — From Radio"
-       class="diagram-img"
-       (error)="$any($event).target.hidden = true; $any($event).target.parentElement.classList.add('img-missing')" />
-  <p class="diagram-placeholder">&#9888; Diagram not yet generated &mdash; see <code>cw-audio-input.mmd</code></p>
-</figure>
+<h3>Straight Key</h3>
+<p>
+  A mapping in <strong>straight key</strong> mode assigns a single keyboard
+  key that acts as a manual Morse key. Press and hold to key down; release to
+  key up. You control all timing by hand, just like a traditional straight key.
+</p>
 
-<h3 id="s6-1-settings">Settings</h3>
-<ul>
-  <li><strong>Used for</strong> — Decoder source (RX or TX). See
-      <em>Chapter 5: Decoder Source Routing</em>.</li>
-  <li><strong>Audio Input Device</strong> — The microphone or sound card
-      receiving the radio audio.</li>
-  <li><strong>Input Channel</strong> — <em>Both (left + right)</em> (the
-      default) mixes the two channels, which suits a phone microphone or a
-      mono source. Pick <em>Left</em> or <em>Right</em> when the radio audio
-      is on only one channel of a stereo input. Changing the device or the
-      channel while the detector runs restarts it.</li>
-  <li><strong>Decoder output</strong> — Where text decoded by the detector
-      goes, from the microphone or from a loaded audio file (the microphone is
-      off while a file is loaded, so one choice covers both): <em>This device
-      only</em> (the default) keeps it on the screen; <em>Full pipeline</em>
-      also sends it to your switched-on WinKeyer, MIDI and Firebase RTDB
-      outputs (see <em>Decoding a recorded audio file</em> below). Shown in
-      Settings only.</li>
-</ul>
+<h3 id="paddle-modes">Paddle Mode</h3>
 <p>
-  There is nothing to tune: the detector finds the tone (400–1500 Hz), the
-  speed, the gain and the key-down / key-up levels by itself, and ignores
-  short noise spikes. The levels it chose are drawn as lines on the scope.
+  A mapping in <strong>paddle</strong> mode assigns two keyboard keys as dit
+  and dah paddles. The keyer auto-generates correctly timed elements at the
+  configured <strong>Keyer WPM</strong>. Each paddle mapping carries its own
+  paddle mode:
 </p>
+<table>
+  <tr><th>Mode</th><th>Behaviour</th></tr>
+  <tr>
+    <td><strong>Iambic B</strong></td>
+    <td>Squeezing both paddles alternates dit-dah. Releasing completes
+        the current alternating element. This is the most common iambic mode
+        used by amateur radio operators.</td>
+  </tr>
+  <tr>
+    <td><strong>Iambic A</strong></td>
+    <td>Same as Iambic B, but releasing both paddles stops immediately after
+        the in-progress element finishes — no extra element is added.</td>
+  </tr>
+  <tr>
+    <td><strong>Ultimatic</strong></td>
+    <td>When both paddles are held, the <em>last pressed</em> paddle repeats
+        continuously. Useful for fast runs of dits or dahs.</td>
+  </tr>
+  <tr>
+    <td><strong>Single Lever</strong></td>
+    <td>Each paddle repeats only its own element. No automatic alternation or
+        memory. Works like two independent straight keys with automatic
+        element timing.</td>
+  </tr>
+</table>
+
+<h3>Per-Mapping Settings</h3>
 <p>
-  Ticking the card in Settings only sets the decoder up: it then appears in
-  the <strong>Mode</strong> list on the main screen, under <em>Decoding</em>.
-  Choose <strong>CW Decoder</strong> there to start listening, and
-  choose another mode to stop it (it stays set up in Settings). While it
-  listens, your typing mode (Send on Enter or Live) still works and is shown
-  by the switch next to the input box. When you choose the decoder and the
-  sidetone is on and plays this source, you are asked whether to mute the
-  sidetone, so the decoder does not hear its own tone through the speaker.
-  Stopping it while the sidetone is off asks whether to turn the sidetone back
-  on. On a phone or tablet it also asks whether to keep the screen on (see
-  9.6). If a practice mode is on, choosing the decoder returns to Send on
-  Enter, because the decoder is not used in a practice mode. It is saved at
-  once, like the mode.
-</p>
-<p>
-  When the page is reloaded or the app is opened again with audio running,
-  audio and the detector start again by themselves. In Chrome, Edge and
-  other Chromium browsers (Android included) the detector listens at once.
-  Other browsers may let it listen only after you click, tap or press a key
-  on the page; until then the status line says <em>Audio input is waiting
-  for a click</em> with a <strong>Resume audio</strong> button.
-</p>
-<h3 id="s6-1-file">Decoding a recorded audio file</h3>
-<p>
-  The same detector can decode a recording. Press the <strong>Load</strong>
-  button (a page with a sound wave) in the spectrum box at the right of the
-  CW scope, on the main screen or in full screen, and choose an audio file. The file dialog
-  lists the formats your browser can play (typically MP3, M4A/AAC, Ogg
-  Vorbis/Opus, WAV and FLAC; the browser decides). A file the browser cannot
-  play is reported by name, with the supported formats.
+  Each keyboard mapping has its own independent settings:
 </p>
 <ul>
-  <li>While a file is loaded the main screen hides the typing box and its
-      switch, to leave room for the text and the player.</li>
-  <li>A player appears along the bottom of the output area, from its left
-      edge to the round buttons: one round <strong>Play</strong> button (it
-      becomes <strong>Pause</strong> while the file plays) with a slider beside
-      it to move back and forward, and under the slider the time played (at its
-      left end) and the length of the file (at its right end). Nothing plays
-      until you press Play. While a file is loaded the text scrolls smoothly
-      and stays a row above the player.</li>
-  <li>You hear the file on the speakers (the system default output) while the
-      text appears on screen, exactly as if it came from the microphone. It
-      plays at normal speed, so a one-hour file takes an hour. The detector
-      adjusts to the level by itself. There is no sidetone for a file.</li>
-  <li>The microphone is not used while a file is loaded. The <strong>Load</strong> button
-      stays in the scope, now with a diagonal line across its icon: it is
-      <strong>Stop</strong>, and it unloads the file and listens to the microphone again; the decoded text
-      stays on the screen.</li>
-  <li>After you move the slider the detector starts over, so it needs a few
-      seconds to find the tone again.</li>
-  <li>The file is streamed from your disk by the browser; the app does not
-      copy, cache or save it, so large files work. It never leaves your
-      device.</li>
-  <li>Choosing another mode (or turning the CW Tone Decoder off) unloads the
-      file and its player, like Stop; the decoded text stays on the screen.</li>
-  <li>Load is offered while the CW Tone Decoder is chosen in the Mode list, and not in
-      Copy Practice, Send Practice or the e-book.</li>
-  <li>Use the <strong>Save</strong> button to keep the decoded text; its file
-      name starts with the name of the audio file.</li>
-  <li>If a prosign action is set to erase text (Clear Last Word, Clear Line or
-      Clear Screen, see section 8.6), the app warns before the first Play of a
-      file, because a recording that contains that prosign would erase decoded
-      text. Choose <em>Play anyway</em> or <em>Change in Settings</em>, which
-      opens the Prosign Actions card. The same warning appears when you
-      choose CW Decoder in the Mode list, and when decoding returns to the
-      microphone after a file is unloaded, because decoding over the
-      microphone can erase text in the same way.</li>
+  <li><strong>Source (RX/TX)</strong> — which decoder calibration pool
+      receives timing samples from this mapping.</li>
+  <li><strong>Reverse Paddles</strong> — swap dit and dah for this mapping
+      only.</li>
+  <li><strong>Paddle Mode</strong> — Iambic B, Iambic A, Ultimatic or Single
+      Lever, independent of other mappings.</li>
+  <li><strong>Name</strong> — optional operator name or callsign. When set,
+      decoded text from this mapping appears on colour-coded lines in the
+      fullscreen conversation views, just like MIDI and Firebase relay.</li>
+  <li><strong>Colour</strong> — optional CSS colour for the conversation
+      display text.</li>
 </ul>
+
+<h3>Independent Keyer Engines</h3>
 <p>
-  <strong>Decoder output</strong> in the CW Tone Decoder card decides where
-  the text from a file (and from the microphone) goes. <em>This device only</em>
-  (the default) keeps it on
-  the screen: nothing is sent to WinKeyer, MIDI or Firebase RTDB.
-  <em>Full pipeline</em> sends it to the outputs you have switched on; the app
-  asks before you choose it and again each time you load
-  a file while it is chosen. Importing settings or a preset never turns it on.
+  Each paddle mapping runs its own independent iambic keyer engine with
+  separate state and decoder pipeline. Multiple paddle mappings can operate
+  simultaneously without interfering with each other.
+</p>
+
+<h3>Dit/Dah Memory</h3>
+<p>
+  In Iambic modes, if you tap the opposite paddle while an element is playing,
+  that request is remembered ("latched") and will play next. This enables
+  faster, cleaner keying at high speeds.
+</p>
+
+<h3>Modifier Key Handling</h3>
+<p>
+  Modifier keys (Ctrl, Alt, Shift, Meta) can be used as keyer keys. When a
+  modifier key is part of a simultaneous multi-key press, browsers may
+  swallow the <code>keyup</code> event for one of the keys. The keyer
+  detects these stuck states automatically and releases any stranded keys.
+</p>
+
+<div class="example-box">
+  <div class="example-title">Example — Iambic B keying</div>
+  <p>
+    Create a paddle mapping with [ = dit, ] = dah, Iambic B, 15 WPM. To
+    send "C" (dah-dit-dah-dit): press ], then while the dah sounds,
+    squeeze [, then ], then [. The keyer handles all element timing
+    automatically.
+  </p>
+</div>
+
+<!-- 7.2 Mouse Keyer -->
+<h2 id="s7-2">7.2 &nbsp;Mouse Keyer</h2>
+
+
+<p>
+  The mouse keyer lets you use your mouse buttons to send Morse code. This is
+  useful when you want to key without a physical key or paddle, or as a quick
+  alternative to the keyboard.
+</p>
+
+<p>
+  Enable the mouse keyer in Settings under <em>Mouse Keyer</em>. Each of the
+  three mouse buttons (left, middle, right) can be independently assigned to
+  one of four actions:
+</p>
+<table>
+  <tr><th>Action</th><th>Behaviour</th></tr>
+  <tr>
+    <td><strong>None</strong></td>
+    <td>Button does nothing (normal browser behaviour).</td>
+  </tr>
+  <tr>
+    <td><strong>Straight Key</strong></td>
+    <td>Press-and-hold keys down; release keys up. You control timing.</td>
+  </tr>
+  <tr>
+    <td><strong>Dit</strong></td>
+    <td>Press activates the dit paddle. Works with the selected paddle
+        mode (Iambic, Ultimatic, etc.) at Keyer WPM.</td>
+  </tr>
+  <tr>
+    <td><strong>Dah</strong></td>
+    <td>Press activates the dah paddle. Same paddle mode behaviour.</td>
+  </tr>
+</table>
+
+<p>
+  When the mouse keyer is enabled, assigned mouse buttons are captured by the
+  application and will not perform their normal browser actions (e.g. context
+  menu on right-click is suppressed).
+</p>
+
+<p>
+  The mouse keyer shares the <strong>Paddle Mode</strong> and
+  <strong>Keyer WPM</strong> settings with the keyboard and fullscreen touch keyers.
 </p>
 
 <h3>Name &amp; Colour</h3>
 <p>
-  The CW Tone Decoder has optional <strong>Name</strong> and
-  <strong>Colour</strong> fields. When a name is set (e.g. a callsign
-  or station identifier), decoded text from this input appears on a new
-  line in the fullscreen conversation view, prefixed with the name in
-  square brackets. If a colour is set, the text uses that colour instead
-  of the default RX/TX colour. These tags also propagate to Firebase RTDB
-  output (unless overridden by the RTDB output settings).
+  The mouse keyer has optional <strong>Name</strong> and
+  <strong>Colour</strong> fields. When a name is set (e.g. a callsign),
+  decoded text from the mouse keyer appears on a new line in the
+  fullscreen conversation view, prefixed with <strong>[Name]</strong>.
+  If a colour is set, the text is rendered in that colour instead of the
+  default RX/TX colour. These tags also propagate to Firebase RTDB output
+  (unless overridden by the RTDB output settings).
 </p>
-<div class="example-box">
-  <div class="example-title">Example — Decoding with a virtual audio cable</div>
+
+<!-- 7.3 Main Screen Touch Keyer -->
+<h2 id="s7-3">7.3 &nbsp;Main Screen Touch Keyer</h2>
+
+
+<p>
+  A large on-screen key appears at the bottom of the main
+  screen whenever there is enough vertical space. It grows or shrinks to
+  fill the room left below the text box (the text box gives way first on a
+  small screen) and is hidden when the screen is less than 560 pixels high,
+  for example a phone held in landscape. Tap or click it to key
+  Morse code. It is a straight key or a pair of paddles, like the
+  fullscreen touch keyer (section 7.4).
+</p>
+
+<p>
+  The round button in the top left corner of the keyer area switches between
+  the straight key and the paddles. It shows the picture of the other choice
+  (the straight key while the paddles are showing, the paddles while the straight
+  key is showing). The choice is saved at once, with no visit to Settings.
+</p>
+
+<p>
+  The main screen touch keyer is <strong>enabled by default</strong> on all
+  devices and has its own independent RX/TX source, name, and colour settings.
+  Configure it in <em>Settings &rarr; Inputs &rarr; Main Screen Touch Keyer</em>,
+  just below the Fullscreen Touch Keyer. It is not shown in Copy Practice, which
+  accepts typing only.
+</p>
+
+<table>
+  <tr><th>Touch Mode</th><th>Behaviour</th></tr>
+  <tr>
+    <td><strong>Straight Key</strong></td>
+    <td>One key. Hold for a dash, tap briefly for a dot. Only the key itself
+        reacts, not the empty sides of the picture.</td>
+  </tr>
+  <tr>
+    <td><strong>Paddle</strong></td>
+    <td>Two paddles. The picture is split exactly in the middle: touch the left
+        half for the left paddle and the right half for the right one. The left
+        paddle sends dots and the right one dashes (swapped by
+        <strong>Reverse Paddles</strong>). Hold both for a squeeze, and the keyer
+        alternates according to the <strong>Paddle Mode</strong> you choose
+        (Iambic B, Iambic A, Ultimatic or Single Lever, section 7.1), at the
+        Keyer WPM. Each paddle is drawn pressed while you touch it.</td>
+  </tr>
+</table>
+
+<h3>Animation from Other Keyers</h3>
+<p>
+  The picture can optionally animate (press down visually) when a key press is
+  detected from another input source. This provides a satisfying visual
+  indicator of keying activity. Below <em>Also animate when these inputs key</em>,
+  check any combination of the inputs. The list follows the Touch Mode:
+</p>
+<table>
+  <tr><th>Straight Key</th><th>Paddle</th></tr>
+  <tr><td>Keyboard straight key</td><td>Keyboard paddle</td></tr>
+  <tr><td>Keyboard encoder</td><td>Keyboard encoder</td></tr>
+  <tr><td>Mouse straight key</td><td>Mouse paddle</td></tr>
+  <tr><td>MIDI straight key</td><td>MIDI paddle</td></tr>
+  <tr><td>Serial straight key</td><td>Serial paddle</td></tr>
+  <tr><td>Mic Bias Input (headset button, &sect;7.9)</td><td>&mdash; (it is a straight key)</td></tr>
+</table>
+<p>
+  With the paddles, another input moves the paddle that makes the same element:
+  a dot paddle on a keyboard, MIDI or serial key presses the left paddle of the
+  picture and a dash paddle the right one, and a squeeze presses both. The
+  keyboard encoder moves the paddles the way a hand would in the chosen
+  <strong>Paddle Mode</strong>: a run of dots or dashes keeps one paddle down;
+  in Iambic A and B a letter such as C or K is a held squeeze in which one
+  paddle always goes down a little before the other (Iambic A lets go during
+  the last element, Iambic B one element earlier, because B adds the last
+  one itself); Ultimatic keeps the old paddle down a moment into the next
+  element, because the paddle pressed last wins; Single Lever swings from one
+  paddle to the other without ever pressing both. The lead grows with the
+  length of a dot. With <strong>Reverse Paddles</strong> the encoder&rsquo;s animation is
+  mirrored (dots on the right paddle, dashes on the left), like the picture&rsquo;s own
+  touches. For the keyboard, mouse, MIDI and serial paddles Reverse Paddles
+  does not change the animation; it only swaps what touching the picture sends
+  (left dashes, right dots). A mapping&rsquo;s own reverse setting is applied
+  first, so the picture shows the element that is really keyed.
+</p>
+<p>
+  All animation checkboxes are unchecked by default and keep their value when
+  you switch between the two modes.
+</p>
+<!-- 7.4 Fullscreen Touch Keyer -->
+<h2 id="s7-4">7.4 &nbsp;Fullscreen Touch Keyer</h2>
+
+
+<p>
+  The fullscreen touch keyer provides touch buttons for sending Morse on
+  tablets and phones. Enable it in Settings under
+  <em>Fullscreen Touch Keyer</em>.
+</p>
+
+<p>
+  <strong>It works only in the fullscreen conversation view, in Key mode.</strong>
+  The touch buttons do not appear on the main screen; to key by touch there,
+  use the main screen touch keyer (section 7.3) instead.
+</p>
+
+<p>
+  Two operating modes are available:
+</p>
+<table>
+  <tr><th>Mode</th><th>Behaviour</th></tr>
+  <tr>
+    <td><strong>Straight</strong></td>
+    <td>A single large touch area acts as a straight key. Touch = key down,
+        release = key up.</td>
+  </tr>
+  <tr>
+    <td><strong>Paddle</strong></td>
+    <td>The screen is split into left and right touch zones, each acting as
+        a paddle. Works with the selected paddle mode at Keyer WPM.</td>
+  </tr>
+</table>
+
+<p>
+  The top button of the round button stack on the right switches between the
+  straight key and the paddles. It shows the picture of the other choice, and
+  the choice is saved at once, with no visit to Settings.
+</p>
+
+<p>
+  The fullscreen keyer is also usable with a keyboard: move focus to a keyer
+  button, press and hold <kbd>Space</kbd> or <kbd>Enter</kbd>, then release the
+  key to send. The keyer releases automatically if focus is lost.
+</p>
+
+<h3>Button Assignment (Paddle Mode)</h3>
+<p>
+  In paddle mode, you can assign which element each side sends:
+</p>
+<ul>
+  <li><strong>Left button</strong> — Dit or Dah (default: Dit)</li>
+  <li><strong>Right button</strong> — Dit or Dah (default: Dah)</li>
+</ul>
+
+<p>
+  The fullscreen touch keyer shares <strong>Paddle Mode</strong> and
+  <strong>Keyer WPM</strong> with the keyboard and mouse keyers.
+</p>
+
+<h3>Name &amp; Colour</h3>
+<p>
+  The fullscreen touch keyer has optional <strong>Name</strong> and
+  <strong>Colour</strong> fields, identical in behaviour to the mouse
+  keyer. When set, decoded text appears on a colour-coded, named line
+  in the fullscreen conversation view.
+</p>
+
+<h3>Haptic Vibration</h3>
+<p>
+  Vibration output is configured in the <strong>Outputs</strong> tab of
+  Settings, not in the Fullscreen Touch Keyer section. When enabled, the device vibrates
+  while the key is down &mdash; for <em>any</em> input source (keyboard,
+  mouse, touch, CW tone decoder, or encoder), and for both
+  TX and RX events, mirroring the sidetone output.
+</p>
+<p>
+  <strong>Android only.</strong> The Vibration API
+  (<code>navigator.vibrate()</code>) is supported on Android browsers
+  (Chrome, Firefox, Edge) but <em>not</em> on iOS Safari or desktop
+  browsers. On unsupported platforms, the toggle has no effect.
+</p>
+
+<!-- 7.5 Shared Keyer Settings -->
+<h2 id="s7-5">7.5 &nbsp;Shared Keyer Settings</h2>
+
+
+<p>
+  The following settings are shared across the mouse and fullscreen touch keyers:
+</p>
+<ul>
+  <li><strong>Paddle Mode</strong> — Iambic B, Iambic A, Ultimatic or Single
+      Lever. Applies to mouse and touch paddle inputs. Keyboard paddle
+      mappings each carry their own paddle mode (configured per mapping).</li>
+  <li><strong>Keyer WPM</strong> — The speed at which the iambic keyer generates
+      dits and dahs. Adjustable from the main screen via the Keyer WPM pill.
+      Shared by all keyers including keyboard mappings.</li>
+</ul>
+
+<!-- 7.6 Reverse Paddles -->
+<h2 id="s7-6">7.6 &nbsp;Reverse Paddles</h2>
+
+
+<p>
+  The mouse keyer, the fullscreen touch keyer and the main screen touch keyer
+  each have their own independent <strong>Reverse Paddles</strong> toggle in
+  Settings. Keyboard paddle
+  mappings carry a per-mapping reverse paddles setting (configured in each
+  mapping's edit modal). When enabled, the dit and dah paddle assignments
+  are swapped for that keyer or mapping only.
+</p>
+
+<p>
+  This is useful for left-handed operators or for matching the paddle
+  orientation of a physical key. Reversing one mapping does not affect
+  other mappings or keyer types.
+</p>
+
+<div class="trivia-card">
+  <div class="trivia-label"><svg class="trivia-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zM9 20h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5V20z"/></svg>Did you know?</div>
+  <div class="trivia-title">Left hand, right hand</div>
   <p>
-    On Windows, install "VB-Cable" or "Virtual Audio Cable". Route your SDR
-    receiver's audio output to the virtual cable. In Morse Code Studio, select
-    the virtual cable as the Audio Input Device, then choose CW Decoder in the Mode list.
-    Once the scope shows "Locked", the decoder shows the CW text live.
+    Operators key with either hand. Many right-handed operators put the dits
+    under the thumb, and left-handed operators often swap the paddles. There
+    is no wrong way: use whatever feels natural, and keep it the same so
+    your muscles learn it.
   </p>
 </div>
 
-<!-- 6.2 MIDI Input -->
-<h2 id="s6-2">6.2 &nbsp;MIDI Input</h2>
+<!-- 7.7 MIDI Input -->
+<h2 id="s7-7">7.7 &nbsp;MIDI Input</h2>
+
 
 <p>
   Connect a MIDI pedal, foot switch, keyboard, or any MIDI controller to your
@@ -407,7 +509,7 @@
   <li><strong>Reverse Paddles</strong> &mdash; Swap dit and dah paddle
       assignments.</li>
   <li><strong>Used for</strong> &mdash; Decoder source (RX or TX). See
-      <em>Chapter 5: Decoder Source Routing</em>.</li>
+      <em>Chapter 6: Decoder Source Routing</em>.</li>
   <li><strong>Name</strong> &mdash; Optional display name (e.g. callsign).
       Triggers line breaks in fullscreen conversation views.</li>
   <li><strong>Colour</strong> &mdash; Optional text colour for fullscreen
@@ -550,13 +652,13 @@
     Together, these two layers ensure that MIDI input can safely coexist
     with any combination of outputs &mdash; even when both use the same
     bus or source routing (RX/TX). The same pattern applies to Serial
-    Input (&sect;6.3).
+    Input (&sect;7.8).
   </p>
   <p>
     When input and output use <em>separate</em> hardware, you can
     selectively bypass these protections per output mapping using the
     <strong>Relay from&hellip;</strong> setting in the output mapping&rsquo;s
-    edit modal (&sect;7.3 for MIDI, &sect;7.1 for Serial). This allows
+    edit modal (&sect;8.4 for MIDI, &sect;8.5 for Serial). This allows
     deliberate relay without opening the door to accidental loops.
   </p>
 </div>
@@ -614,8 +716,9 @@
   </p>
 </div>
 
-<!-- 6.3 Serial Input -->
-<h2 id="s6-3">6.3 &nbsp;Serial Input (DSR/CTS/DCD/RI)</h2>
+<!-- 7.8 Serial Input (DSR/CTS/DCD/RI) -->
+<h2 id="s7-8">7.8 &nbsp;Serial Input (DSR/CTS/DCD/RI)</h2>
+
 
 <p>
   Connect a straight key or paddles through a USB-to-serial adapter (FTDI,
@@ -657,7 +760,7 @@
 <h3>Multiple Mappings</h3>
 <p>
   Serial Input supports <strong>multiple independent mappings</strong> in a
-  table-based interface (the same pattern as MIDI Input &sect;6.2). Each
+  table-based interface (the same pattern as MIDI Input &sect;7.7). Each
   mapping defines its own serial port, mode (straight key or paddle), pin
   assignments, decoder source (RX/TX), invert and reverse-paddles toggles.
   You can:
@@ -683,7 +786,7 @@
 <h3>Name &amp; Colour (Multi-User Conversations)</h3>
 <p>
   Each mapping has optional <strong>Name</strong> and
-  <strong>Colour</strong> fields &mdash; identical to MIDI Input (&sect;6.2).
+  <strong>Colour</strong> fields &mdash; identical to MIDI Input (&sect;7.7).
   When a name is set (e.g. a callsign or operator name):
 </p>
 <ul>
@@ -719,7 +822,7 @@
       stable before a state change is accepted (2&ndash;10&thinsp;ms).
       Filters contact bounce. Default: 5&thinsp;ms.</li>
   <li><strong>Used for</strong> &mdash; Decoder source (RX or TX). See
-      <em>Chapter 5: Decoder Source Routing</em>.</li>
+      <em>Chapter 6: Decoder Source Routing</em>.</li>
   <li><strong>Name</strong> &mdash; Optional display name (e.g. callsign).
       Triggers line breaks in fullscreen conversation views.</li>
   <li><strong>Colour</strong> &mdash; Optional text colour for fullscreen
@@ -839,13 +942,13 @@
     Together, these two layers ensure that Serial Input can safely coexist
     with Serial Output and MIDI Output &mdash; even when using the same
     adapter and the same source routing (RX/TX). The same pattern applies
-    to MIDI Input (&sect;6.2).
+    to MIDI Input (&sect;7.7).
   </p>
   <p>
     When input and output use <em>separate</em> adapters, you can
     selectively bypass these protections per output mapping using the
     <strong>Relay from&hellip;</strong> setting in the output mapping&rsquo;s
-    edit modal (&sect;7.1 for Serial, &sect;7.3 for MIDI). This allows
+    edit modal (&sect;8.5 for Serial, &sect;8.4 for MIDI). This allows
     deliberate relay without opening the door to accidental loops.
   </p>
 </div>
@@ -880,8 +983,9 @@
   </p>
 </div>
 
-<!-- 6.4 Mic Bias Input -->
-<h2 id="s6-4">6.4 &nbsp;Mic Bias Input (Headset Button)</h2>
+<!-- 7.9 Mic Bias Input (Headset Button) -->
+<h2 id="s7-9">7.9 &nbsp;Mic Bias Input (Headset Button)</h2>
+
 
 <p>
   A button on a wired headset, or any button that sends the
@@ -981,58 +1085,256 @@
 <h3>Settings</h3>
 <ul>
   <li><strong>Used for</strong> &mdash; RX or TX, as for the other keyers
-      (&sect;5.1). The default is TX.</li>
+      (&sect;6.1). The default is TX.</li>
   <li><strong>Name</strong> and <strong>Colour</strong> &mdash; optional, to
       label this key&rsquo;s text in the full-screen conversation, as for
       the other inputs.</li>
 </ul>
 <p>
-  It can also animate the main screen touch keyer (&sect;4.6) and be one of
-  the keys counted by Send Practice (&sect;3.6). In the Setup Wizard it is a
+  It can also animate the main screen touch keyer (&sect;7.3) and be one of
+  the keys counted by Send Practice (&sect;10.2). In the Setup Wizard it is a
   choice in <em>Key and see the text</em>, for Intermediate and Expert levels.
 </p>
 
 <div class="example-box">
   <div class="example-title">One key for two features</div>
   <p>
-    Mic Bias Input and Media Play/Pause (&sect;6.5) both use the Play/Pause
+    Mic Bias Input and Media Play/Pause (&sect;11.7) both use the Play/Pause
     key, so only one of them can be on. Switching one on while the other is on
     asks whether to switch the other off. If both are somehow on (for example
     from a loaded preset), the Mic Bias Input has the key.
   </p>
 </div>
 
-<!-- 6.5 Media Play/Pause -->
-<h2 id="s6-5">6.5 &nbsp;Media Play/Pause</h2>
+<!-- 7.10 Decode from Audio Channel (CW Tone Decoder) -->
+<h2 id="s7-10">7.10 &nbsp;Decode from Audio Channel (CW Tone Decoder)</h2>
+
 
 <p>
-  With <em>Media Play/Pause</em> on (Settings &rarr; Other, off by default), a
-  headset button or a keyboard media key does what <strong>Enter</strong> or
-  the <strong>Play/Pause</strong> button does on the screen you are on, in
-  the main screen and in full screen. It lets you start and pause without
-  touching the screen.
+  This input decodes CW audio tones directly from a radio receiver, virtual
+  audio cable, or any other source carrying CW tones. No external circuit is
+  needed &mdash; simply route audio into a sound card input. This is the primary
+  decode path for most setups and works reliably across all supported
+  platforms.
 </p>
 
-<div class="example-box">
-  <div class="example-title">iPhone and iPad</div>
+<div class="trivia-card">
+  <div class="trivia-label"><svg class="trivia-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zM9 20h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5V20z"/></svg>Did you know?</div>
+  <div class="trivia-title">Why is Morse called &ldquo;CW&rdquo;?</div>
   <p>
-    Not expected to work on iPhone or iPad (iOS), where headset buttons are not
-    passed to web pages.
+    CW stands for <em>continuous wave</em>. Early radio transmitters made
+    noisy sparks, but later ones produced a steady wave that the key simply
+    switches on and off, and that is the pure tone you hear. Such a narrow
+    signal is one reason Morse can still get through when voice cannot.
   </p>
 </div>
 
-<table>
-  <tr><th>Where</th><th>One press</th></tr>
-  <tr><td>Send on Enter</td><td>Exactly what Enter does in the box: sends the typed text, queues new text behind a send in progress, or pauses and resumes. The question about sending to external outputs is still asked.</td></tr>
-  <tr><td>Live</td><td>Starts or stops sending.</td></tr>
-  <tr><td>Copy Practice</td><td>Starts, pauses, resumes, or goes to the next exercise.</td></tr>
-  <tr><td>Send Practice</td><td>Starts, checks, or goes to the next round (the single practice button).</td></tr>
-  <tr><td>A loaded audio file</td><td>Plays or pauses it.</td></tr>
-</table>
 <p>
-  It does nothing while a dialog is open (Settings, Help, a question) or while
-  the CW decoder is listening. The browser must pass media keys to the page.
-  Mic Bias Input (&sect;6.4) uses the same key as a straight key, so only one
-  of the two can be on.
+  You can also simply put a phone or laptop next to a radio's speaker: the
+  detector finds the tone, adapts to the volume and the noise, and decodes
+  15&ndash;40 WPM with a delay of well under half a second.
 </p>
 
+<h3>How It Works</h3>
+<ol>
+  <li><strong>Find the tone.</strong> About 50 times a second the detector
+      scans 400&ndash;1500 Hz in 10 Hz steps. A tone that is clearly above the
+      rest of the band <em>and</em> switches on and off is taken as CW; a
+      steady carrier or hum is ignored. It locks within a fraction of a
+      second, follows a drifting tone, and moves to a new station only when
+      a clearly stronger one keeps sending. While it decodes, another
+      station a little off the frequency cannot pull it away. Every time
+      the decoder locks onto a signal, the decoded text starts on a new
+      line.</li>
+  <li><strong>Filter.</strong> The audio is mixed down at the locked
+      frequency and passed through a narrow filter whose width follows the
+      speed (wider for fast Morse, narrower for slow Morse), so the noise and
+      stations about 35 Hz or more away are kept out without blurring the
+      dits.</li>
+  <li><strong>Learn the levels (auto gain).</strong> From the last three
+      seconds the detector learns the noise level and the tone level and puts
+      a key-down level and a lower key-up level between them. Loud or quiet,
+      near or far, fading or not: the levels follow. With only noise the
+      levels stay invalid, so nothing is decoded.</li>
+  <li><strong>Time and decode.</strong> The detector measures the speed from
+      the dits and dahs it hears and decides dits, dahs, letter gaps and word
+      gaps itself, on the audio clock, so a busy screen cannot disturb the
+      timing. Extra-long word gaps (Farnsworth) are learned too.</li>
+  <li><strong>Squelch.</strong> Noise alone sometimes crosses the levels
+      too, which would print random E's and T's. So the detector holds the
+      text back until what it hears is clearly Morse: dits and dahs of one
+      speed in the right proportions (a dah is three dits), with proper
+      gaps, each a clean tone on the same pitch, at a steady speed. Then the
+      held letters appear at once, so the start of a transmission is not
+      lost. To get the opening right, the detector also goes back over the
+      last few seconds of audio with the tone, speed and levels it has just
+      learned, so a weak first letter (the H of <em>HELLO</em>) is not
+      misread. A short reply such as <em>TU</em> or <em>R</em> is enough; a
+      single short letter on its own (<em>E</em>, <em>T</em>, <em>I</em>,
+      <em>A</em>) cannot be told from noise and may be dropped. When the
+      pitch or the speed starts to wander, or the Morse stops, the squelch
+      closes again, so the noise after a transmission is not decoded. A
+      station heard in the last half minute reopens it faster.</li>
+</ol>
+
+<h3 id="s7-10-scope">The CW Scope</h3>
+<p>
+  While the decoder is on, a scope sits above the text, on the main screen
+  and in full screen (it is hidden in the practice modes). The typing box
+  stays where it is, so you can still type while decoding. A small vertical
+  switch to the right of the box (in full screen, at the top of the round
+  buttons while you are in Type) shows the typing mode: the knob is at the
+  bottom, on the paper plane, for Send on Enter, and at the top, on the
+  bolt, for Live. Tap it to switch.
+</p>
+<ul>
+  <li><strong>Left:</strong> the last 2.5 seconds, newest at the right. The
+      faint grey trace is everything the microphone hears; the blue area is
+      the tone at the locked frequency (brighter while the key is down, with
+      a green mark underneath). While the squelch is still holding the text
+      back, the mark underneath is grey.</li>
+  <li><strong>Lines:</strong> amber is the key-down level, dashed cyan the
+      key-up level and grey the noise. They move as the detector adapts.
+      The picture scales itself to the signal.</li>
+  <li><strong>Highlighted band</strong> at the right edge: the sliding
+      window the tone search is working on.</li>
+  <li><strong>Right:</strong> the spectrum from 400 to 1500 Hz, with an amber
+      marker on the locked tone.</li>
+  <li><strong>Status line:</strong> <em>Searching</em>; <em>Listening at</em>
+      the tone's frequency when a tone is found but the squelch is still closed; or
+      <em>Locked</em> with the tone, the measured speed and the
+      signal-to-noise ratio.</li>
+</ul>
+
+<figure class="diagram-figure">
+  <figcaption>CW Audio Input &mdash; From Radio</figcaption>
+  <img src="help/diagrams/cw-audio-input.svg"
+       alt="CW Audio Input — From Radio"
+       class="diagram-img"
+       (error)="$any($event).target.hidden = true; $any($event).target.parentElement.classList.add('img-missing')" />
+  <p class="diagram-placeholder">&#9888; Diagram not yet generated &mdash; see <code>cw-audio-input.mmd</code></p>
+</figure>
+
+<h3 id="s7-10-settings">Settings</h3>
+<ul>
+  <li><strong>Used for</strong> — Decoder source (RX or TX). See
+      <em>Chapter 6: Decoder Source Routing</em>.</li>
+  <li><strong>Audio Input Device</strong> — The microphone or sound card
+      receiving the radio audio.</li>
+  <li><strong>Input Channel</strong> — <em>Both (left + right)</em> (the
+      default) mixes the two channels, which suits a phone microphone or a
+      mono source. Pick <em>Left</em> or <em>Right</em> when the radio audio
+      is on only one channel of a stereo input. Changing the device or the
+      channel while the detector runs restarts it.</li>
+  <li><strong>Decoder output</strong> — Where text decoded by the detector
+      goes, from the microphone or from a loaded audio file (the microphone is
+      off while a file is loaded, so one choice covers both): <em>This device
+      only</em> (the default) keeps it on the screen; <em>Full pipeline</em>
+      also sends it to your switched-on WinKeyer, MIDI and Firebase RTDB
+      outputs (see <em>Decoding a recorded audio file</em> below). Shown in
+      Settings only.</li>
+</ul>
+<p>
+  There is nothing to tune: the detector finds the tone (400–1500 Hz), the
+  speed, the gain and the key-down / key-up levels by itself, and ignores
+  short noise spikes. The levels it chose are drawn as lines on the scope.
+</p>
+<p>
+  Ticking the card in Settings only sets the decoder up: it then appears in
+  the <strong>Mode</strong> list on the main screen, under <em>Decoding</em>.
+  Choose <strong>CW Decoder</strong> there to start listening, and
+  choose another mode to stop it (it stays set up in Settings). While it
+  listens, your typing mode (Send on Enter or Live) still works and is shown
+  by the switch next to the input box. When you choose the decoder and the
+  sidetone is on and plays this source, you are asked whether to mute the
+  sidetone, so the decoder does not hear its own tone through the speaker.
+  Stopping it while the sidetone is off asks whether to turn the sidetone back
+  on. On a phone or tablet it also asks whether to keep the screen on (see
+  9.6). If a practice mode is on, choosing the decoder returns to Send on
+  Enter, because the decoder is not used in a practice mode. It is saved at
+  once, like the mode.
+</p>
+<p>
+  When the page is reloaded or the app is opened again with audio running,
+  audio and the detector start again by themselves. In Chrome, Edge and
+  other Chromium browsers (Android included) the detector listens at once.
+  Other browsers may let it listen only after you click, tap or press a key
+  on the page; until then the status line says <em>Audio input is waiting
+  for a click</em> with a <strong>Resume audio</strong> button.
+</p>
+<h3 id="s7-10-file">Decoding a recorded audio file</h3>
+<p>
+  The same detector can decode a recording. Press the <strong>Load</strong>
+  button (a page with a sound wave) in the spectrum box at the right of the
+  CW scope, on the main screen or in full screen, and choose an audio file. The file dialog
+  lists the formats your browser can play (typically MP3, M4A/AAC, Ogg
+  Vorbis/Opus, WAV and FLAC; the browser decides). A file the browser cannot
+  play is reported by name, with the supported formats.
+</p>
+<ul>
+  <li>While a file is loaded the main screen hides the typing box and its
+      switch, to leave room for the text and the player.</li>
+  <li>A player appears along the bottom of the output area, from its left
+      edge to the round buttons: one round <strong>Play</strong> button (it
+      becomes <strong>Pause</strong> while the file plays) with a slider beside
+      it to move back and forward, and under the slider the time played (at its
+      left end) and the length of the file (at its right end). Nothing plays
+      until you press Play. While a file is loaded the text scrolls smoothly
+      and stays a row above the player.</li>
+  <li>You hear the file on the speakers (the system default output) while the
+      text appears on screen, exactly as if it came from the microphone. It
+      plays at normal speed, so a one-hour file takes an hour. The detector
+      adjusts to the level by itself. There is no sidetone for a file.</li>
+  <li>The microphone is not used while a file is loaded. The <strong>Load</strong> button
+      stays in the scope, now with a diagonal line across its icon: it is
+      <strong>Stop</strong>, and it unloads the file and listens to the microphone again; the decoded text
+      stays on the screen.</li>
+  <li>After you move the slider the detector starts over, so it needs a few
+      seconds to find the tone again.</li>
+  <li>The file is streamed from your disk by the browser; the app does not
+      copy, cache or save it, so large files work. It never leaves your
+      device.</li>
+  <li>Choosing another mode (or turning the CW Tone Decoder off) unloads the
+      file and its player, like Stop; the decoded text stays on the screen.</li>
+  <li>Load is offered while the CW Tone Decoder is chosen in the Mode list, and not in
+      Copy Practice, Send Practice or the e-book.</li>
+  <li>Use the <strong>Save</strong> button to keep the decoded text; its file
+      name starts with the name of the audio file.</li>
+  <li>If a prosign action is set to erase text (Clear Last Word, Clear Line or
+      Clear Screen, see section 11.5), the app warns before the first Play of a
+      file, because a recording that contains that prosign would erase decoded
+      text. Choose <em>Play anyway</em> or <em>Change in Settings</em>, which
+      opens the Prosign Actions card. The same warning appears when you
+      choose CW Decoder in the Mode list, and when decoding returns to the
+      microphone after a file is unloaded, because decoding over the
+      microphone can erase text in the same way.</li>
+</ul>
+<p>
+  <strong>Decoder output</strong> in the CW Tone Decoder card decides where
+  the text from a file (and from the microphone) goes. <em>This device only</em>
+  (the default) keeps it on
+  the screen: nothing is sent to WinKeyer, MIDI or Firebase RTDB.
+  <em>Full pipeline</em> sends it to the outputs you have switched on; the app
+  asks before you choose it and again each time you load
+  a file while it is chosen. Importing settings or a preset never turns it on.
+</p>
+
+<h3>Name &amp; Colour</h3>
+<p>
+  The CW Tone Decoder has optional <strong>Name</strong> and
+  <strong>Colour</strong> fields. When a name is set (e.g. a callsign
+  or station identifier), decoded text from this input appears on a new
+  line in the fullscreen conversation view, prefixed with the name in
+  square brackets. If a colour is set, the text uses that colour instead
+  of the default RX/TX colour. These tags also propagate to Firebase RTDB
+  output (unless overridden by the RTDB output settings).
+</p>
+<div class="example-box">
+  <div class="example-title">Example — Decoding with a virtual audio cable</div>
+  <p>
+    On Windows, install "VB-Cable" or "Virtual Audio Cable". Route your SDR
+    receiver's audio output to the virtual cable. In Morse Code Studio, select
+    the virtual cable as the Audio Input Device, then choose CW Decoder in the Mode list.
+    Once the scope shows "Locked", the decoder shows the CW text live.
+  </p>
+</div>

@@ -28,7 +28,7 @@ import { ItemShellComponent } from '../../../settings-items/item-shell/item-shel
     A headset button or a keyboard media key (Play/Pause) does what Enter or the Play/Pause button does on
     the screen you are on, in the main screen and in full screen. Your browser must pass media keys to the page.
     Not expected to work on iPhone or iPad (iOS).
-    <app-help-link-button section="s6-5" label="Help: Media Play/Pause" />
+    <app-help-link-button section="s11-7" label="Help: Media Play/Pause" />
   </div>
   <ul class="mpp-list">
     <li><strong>Send on Enter:</strong> sends the typed text, or pauses and resumes a send in progress.</li>

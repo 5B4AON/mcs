@@ -31,7 +31,6 @@ import { ConfirmService } from '../../services/confirm.service';
 import { HelpChIntroComponent } from './help-ch-intro.component';
 import { HelpChDecoderComponent } from './help-ch-decoder.component';
 import { HelpChEncoderComponent } from './help-ch-encoder.component';
-import { HelpChKeyersComponent } from './help-ch-keyers.component';
 import { HelpChCalibrationComponent } from './help-ch-calibration.component';
 import { HelpChInputsComponent } from './help-ch-inputs.component';
 import { HelpChOutputsComponent } from './help-ch-outputs.component';
@@ -39,8 +38,11 @@ import { HelpChConfigComponent } from './help-ch-config.component';
 import { HelpChReferenceComponent } from './help-ch-reference.component';
 import { HelpChPwaComponent } from './help-ch-pwa.component';
 import { HelpChFirebaseComponent } from './help-ch-firebase.component';
+import { HelpChWizardComponent } from './help-ch-wizard.component';
+import { HelpChPracticeComponent } from './help-ch-practice.component';
 import { focusDialog, restoreDialogFocus, trapDialogTabKey } from '../modal-accessibility';
 import { DocumentSearch } from '../document-search';
+import { ScrollTrail } from '../scroll-trail';
 
 /** The app's canonical web address (the Android app is bound to it). */
 const APP_URL = 'https://morse-code-studio.web.app';
@@ -52,7 +54,6 @@ const APP_URL = 'https://morse-code-studio.web.app';
     HelpChIntroComponent,
     HelpChDecoderComponent,
     HelpChEncoderComponent,
-    HelpChKeyersComponent,
     HelpChCalibrationComponent,
     HelpChInputsComponent,
     HelpChOutputsComponent,
@@ -60,6 +61,8 @@ const APP_URL = 'https://morse-code-studio.web.app';
     HelpChReferenceComponent,
     HelpChPwaComponent,
     HelpChFirebaseComponent,
+    HelpChWizardComponent,
+    HelpChPracticeComponent,
   ],
   templateUrl: './help.component.html',
   styleUrls: ['./help.component.css'],
@@ -102,6 +105,7 @@ export class HelpComponent implements AfterViewInit, OnDestroy {
   @ViewChild('searchButton') searchButton?: ElementRef<HTMLButtonElement>;
 
   private scrollListener: (() => void) | null = null;
+  private readonly trail = new ScrollTrail();
   private readonly focusReturnTarget =
     document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
@@ -118,7 +122,7 @@ export class HelpComponent implements AfterViewInit, OnDestroy {
     el.addEventListener('scroll', this.scrollListener, { passive: true });
     if (this.initialSection) {
       const section = this.initialSection;
-      requestAnimationFrame(() => this.scrollTo(section, 'auto'));
+      requestAnimationFrame(() => this.scrollTo(section, 'auto', false));
     }
   }
 
@@ -241,16 +245,32 @@ export class HelpComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  /** Scroll to a given anchor ID within the document. */
-  scrollTo(id: string, behavior: ScrollBehavior = 'smooth'): void {
+  /**
+   * Scroll to a given anchor ID within the document. A jump the reader asked for (contents entry,
+   * link) remembers the current position so Back can return to it (`remember` false for the
+   * automatic first scroll when Help opens at a section).
+   */
+  scrollTo(id: string, behavior: ScrollBehavior = 'smooth', remember = true): void {
     const target = this.scrollContainer.nativeElement.querySelector('#' + id);
     if (target) {
+      if (remember) this.trail.remember(this.scrollContainer.nativeElement);
       target.scrollIntoView({ behavior, block: 'start' });
     }
   }
 
   /** Scroll back to the top of the document. */
   scrollToTop(): void {
+    this.trail.remember(this.scrollContainer.nativeElement);
     this.scrollContainer.nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /** True when the browser Back button should return to an earlier scroll position instead of closing Help. */
+  canGoBack(): boolean {
+    return this.trail.canGoBack;
+  }
+
+  /** Return to the scroll position before the last contents or link jump. */
+  goBack(): void {
+    this.trail.back(this.scrollContainer.nativeElement);
   }
 }

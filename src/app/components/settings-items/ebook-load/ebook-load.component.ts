@@ -23,7 +23,7 @@ import { EbookTextModalComponent } from './ebook-text-modal.component';
         Read a book, article or your own notes, in English: a text (.txt), Markdown (.md), web page (.html) or EPUB (.epub) file, your own text with Custom text, or a web address (many sites do not allow this).
         Files stay on this device, and the last book reopens where you stopped.
         @if (scope.isLive) {
-          <app-help-link-button section="s3-7" label="Help: E-book practice" />
+          <app-help-link-button section="s10-3" label="Help: E-book practice" />
         }
       </div>
       <input #fileInput type="file" hidden accept=".txt,.text,.md,.markdown,.html,.htm,.xhtml,.epub,text/plain,text/markdown,text/html,application/epub+zip"

@@ -42,7 +42,7 @@ export function speedStep(
     items.push({ item: 'tx-speed' });
   }
   // Keyer speed is explained with the keyers, decoder start speeds with the decoder, encoder speed with the encoder
-  const helpSection = speeds.keyer ? 's4-1' : speeds.rx || speeds.tx ? 's2-2' : 's3-2';
+  const helpSection = speeds.keyer ? 's7-1' : speeds.rx || speeds.tx ? 's5-2' : 's4-2';
   return {
     id: options.id ?? 'speed',
     title: 'Choose your speed',
@@ -73,7 +73,7 @@ export function farnsworthStep(options: FarnsworthStepOptions = {}): WizardStep 
     id: 'farnsworth',
     title: 'Farnsworth timing',
     intro: options.intro ?? 'Optional. Makes the gaps longer so Morse is easier to follow.',
-    helpSection: options.helpSection ?? 's8-4',
+    helpSection: options.helpSection ?? 's10-4',
     when: options.when,
     level: options.level,
     validate: options.validate,
@@ -100,7 +100,7 @@ export function soundStep(options: SoundStepOptions): WizardStep {
     id: 'sidetone',
     title: 'Hear the Morse',
     intro: 'The sidetone is the beep you hear while Morse is sent or played. It only plays on this device.',
-    helpSection: 's7-4',
+    helpSection: 's8-1',
     when: options.when,
     validate: options.validate,
     items: [{ item: 'sidetone', hint: options.detail }],
@@ -136,7 +136,7 @@ export function screenStep(mode: 'key' | 'type', options: ScreenStepOptions = {}
     id: 'screen',
     title: 'Choose your screen',
     intro: `Where would you like to work? The main screen shows everything at once. The full screen is one large conversation view.${lens ? ' Lens is a teaching aid in the full screen: it shows only the latest character, very large, with its dots and dashes underneath.' : ''}`,
-    helpSection: 's2-6',
+    helpSection: 's5-6',
     questions: [{
       id: 'screen',
       label: 'Screen',
@@ -176,7 +176,7 @@ export function leavePracticeStep(what: string): WizardStep {
     id: 'leave-practice',
     title: 'Practice mode is on',
     intro: `The main screen is in a practice mode, which handles keying and text itself. ${what} Going back to Send on Enter makes this guide's result work as described.`,
-    helpSection: 's3-1',
+    helpSection: 's4-1',
     when: inPracticeMode,
     questions: [{
       id: LEAVE_PRACTICE,

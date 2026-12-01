@@ -1,9 +1,10 @@
 <!-- ================================================================ -->
-<!-- Chapter 8 — Configuration & Display                            -->
+<!-- Chapter 11 — Configuration & Display                          -->
 <!-- ================================================================ -->
 
-<!-- 8.1 Device Profiles -->
-<h2 id="s8-1">8.1 &nbsp;Device Profiles</h2>
+<!-- 11.1 Device Profiles -->
+<h2 id="s11-1">11.1 &nbsp;Device Profiles</h2>
+
 
 <p>
   When you save settings, they are stored against the current set of audio
@@ -93,8 +94,9 @@
   </p>
 </div>
 
-<!-- 8.2 Fullscreen Mode -->
-<h2 id="s8-2">8.2 &nbsp;Fullscreen Mode</h2>
+<!-- 11.2 Fullscreen Mode -->
+<h2 id="s11-2">11.2 &nbsp;Fullscreen Mode</h2>
+
 
 <p>
   The main toolbar has a <strong>⛶</strong> button that opens the
@@ -136,7 +138,7 @@
   keys and keying surfaces; Type captures text while displaying it inline.
   The toolbar
   shows read-only WPM indicator pills (RX, TX, Keyer). When the CW tone
-  detector is on, its scope sits above the text (see 6.1). The kebab menu (⋮) contains a
+  detector is on, its scope sits above the text (see 7.10). The kebab menu (⋮) contains a
   collapsible <strong>Morse Speeds</strong> block (RX and TX with reset
   buttons, Encoder and Keyer with &minus;/+ buttons), a collapsible
   <strong>Styling</strong> block (only one of the two is open at a time),
@@ -190,161 +192,105 @@
   Key, Lens off, Typewriter, 24 px.
 </p>
 
-<!-- 8.3 Text Blurring -->
-<h2 id="s8-3">8.3 &nbsp;Text Blurring</h2>
+<!-- 11.3 Screen Settings -->
+<h2 id="s11-3">11.3 &nbsp;Screen Settings</h2>
+
 
 <p>
-  Found in <strong>Settings &rarr; Practice</strong>. When this is on, text is
-  blurred on the main screen and in the full-screen views. It turns the app
-  into a copy trainer: you listen, write down what you heard, then reveal the
-  text to check.
+  Open <strong>Settings</strong> → <strong>Other</strong> tab and expand
+  <strong>Screen Settings</strong>. It has two switches, each saved per device
+  profile and included in presets: <strong>Keep screen on</strong> and
+  <strong>Auto full screen</strong>.
+</p>
+
+<h3 id="s11-3-wake-lock">Keep screen on (Screen Wake Lock)</h3>
+<p>
+  Mobile devices and laptops dim and lock the screen after a period of
+  inactivity. During a CW session — especially when decoding or waiting for
+  traffic — you may not be touching the screen for extended periods, yet you
+  still need the display to stay on.
 </p>
 
 <p>
-  The <strong>Applies to</strong> selector controls which text streams are
-  blurred:
+  Morse Code Studio can use the browser's
+  <strong>Screen Wake Lock API</strong> to prevent the device from turning
+  off the display while the app is in the foreground. This is particularly
+  useful for:
 </p>
+
 <ul>
-  <li><strong>RX Only</strong> &mdash; only received (decoded) text is blurred.</li>
-  <li><strong>TX Only</strong> &mdash; only transmitted (encoded) text is blurred.</li>
-  <li><strong>Both</strong> &mdash; all text is blurred.</li>
+  <li><strong>Decoding sessions</strong> — watching incoming CW text without
+      needing to tap the screen periodically.</li>
+  <li><strong>Keyer practice</strong> — using a paddle or straight key
+      connected via MIDI or serial while the phone sits on the desk.</li>
+  <li><strong>Field operation</strong> — keeping the screen readable in
+      sunlight without it dimming mid-QSO.</li>
 </ul>
 
-<p>
-  To reveal the hidden text, press and hold the <strong>eye button</strong>
-  (<span style="font-size:1.1em">👁️</span>) that appears when
-  blurring is active. The text fades in with a 250&thinsp;ms animation while
-  you hold the button and blurs again when you release it. In the fullscreen
-  conversation views, user-name tags from RTDB relay messages remain visible
-  even when the text is blurred, so you always know who is transmitting.
-</p>
-<h3>Replay button</h3>
-
-<p>
-  A <strong>replay button</strong> (a circular arrow with a play triangle)
-  sits in the round button stack on the main screen and in full screen: in
-  <em>Send on Enter</em> and <em>Live</em> mode directly above the Save
-  button, and while text is blurred directly above the eye button. Use it to
-  listen again to the last character, word or line, and while text is blurred
-  without revealing it.
-</p>
+<h4>How it works</h4>
 <ul>
-  <li><strong>What is replayed</strong> &mdash; pressing the button asks
-      <em>Replay last:</em> with the choices <strong>Character</strong>,
-      <strong>Word</strong> and <strong>Line</strong>. The line is the most
-      recent run of RX or TX text on screen. In Copy Practice the choices
-      apply to the part of the current sequence that has played, and
-      <strong>Word</strong> is called <strong>Group</strong> (random characters
-      and Koch) or <strong>Callsign</strong> where there are no words. When the
-      sequence is paused in the middle of one, the choices are <strong>Group
-      so far</strong> (only the unfinished one) and <strong>Last 2
-      groups</strong> (the full one before it, then the unfinished one).
-      Choices that would play the same sound as a shorter one are left out (no
-      Word when the last word is one character, no Line when the line is one
-      word), and when only <strong>Character</strong> is left the button plays
-      it at once without asking.</li>
-  <li><strong>Marked on screen</strong> &mdash; the replay is not added to the
-      text again, so the text stays exactly as it was (blurred text stays
-      blurred). The character that is sounding is marked with a yellow
-      highlight, a soft yellow glow inside blurred text, on the main screen,
-      in the full screen, in Copy Practice and in a book. In Lens the replayed
-      character is shown as it sounds.</li>
-  <li><strong>Same outputs as typed text</strong> &mdash; the replay is sent at
-      the Encoder speed (with Farnsworth timing if enabled) through every
-      output you use: sidetone, serial, MIDI, WinKeyer, RTDB
-      and vibration. When it would key or relay externally, the usual
-      <em>Confirm external send</em> dialog appears first (in Copy Practice the
-      practice pipeline setting decides, as for normal practice).</li>
-  <li><strong>Replay a paused send</strong> &mdash; pause the send or Copy
-      Practice round to replay what has already played. The unfinished input
-      stays paused until the replay finishes or is stopped; then use the send
-      or practice button to continue it.</li>
-  <li><strong>Pause and resume the replay</strong> &mdash; use the send button.
-      In Type mode of full screen it is the transmit button; in Copy Practice
-      it is the practice Pause / Resume button. This controls the replay, not
-      the paused input. A character cut short plays again in full on resume.</li>
-  <li><strong>Stop</strong> &mdash; while a replay plays or is paused the
-      replay button turns into a stop square; press it to end the replay.
-      <strong>Clear &rarr; Input area</strong> stops it too.</li>
-  <li><strong>When it is unavailable</strong> &mdash; the replay and eye
-      buttons are disabled while there is no text on screen. Replay is also
-      disabled while something else is being sent, and in Copy Practice before
-      the first character has played. On the main screen, replay also waits
-      when the input area holds a new draft and no send is paused. It is also
-      disabled, with a tooltip saying why, while an audio file is playing
-      (pause it first) and while no output would play it: no sidetone,
-      vibration, serial, MIDI, WinKeyer or relay output is on
-      for the Encoder's source (in Copy Practice on <em>This device
-      only</em> and in Send Practice, only the sidetone and
-      vibration count).</li>
+  <li>When enabled, the app requests a wake lock as soon as it starts.</li>
+  <li>On a phone or tablet, choosing CW Decoder in the Mode list
+      offers to turn it on, because a locked screen
+      usually stops the microphone from listening. It is not asked on a
+      desktop computer.</li>
+  <li>If you switch to another app or tab, the lock is automatically
+      released by the browser. When you return, the app re-acquires it.</li>
+  <li>Switching it off releases the lock immediately.</li>
+  <li>The card shows whether the wake lock is currently
+      <strong>active</strong> below the switch.</li>
+  <li>The app checks every few seconds, and whenever you return to it, that
+      the lock is really held, and requests it again if not.</li>
+  <li>If the browser refuses the request, an amber warning appears on the main
+      screen with a <strong>Keep screen on</strong> button to try again. The
+      switch stays on; only you turn it off.</li>
 </ul>
 
-<!-- 8.4 Farnsworth / Wordsworth Timing -->
-<h2 id="s8-4">8.4 &nbsp;Farnsworth / Wordsworth Timing</h2>
-
+<h4>Browser support</h4>
 <p>
-  Found in <strong>Settings &rarr; Practice</strong>. Farnsworth timing is a way
-  to learn Morse. Each letter is sent at full speed (your Encoder WPM), but
-  the pauses between letters and words are longer, so the overall
-  (<em>effective</em>) speed is lower. You learn the sound of letters at real
-  speed and still have time to think.
+  The Screen Wake Lock API is supported in <strong>Chrome</strong>,
+  <strong>Edge</strong>, <strong>Firefox 126+</strong> and
+  <strong>Safari 16.4+</strong> (including iOS). If the browser lacks
+  support, the card says <em>Not available on this device</em>.
 </p>
 
-<div class="trivia-card">
-  <div class="trivia-label"><svg class="trivia-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zM9 20h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5V20z"/></svg>Did you know?</div>
-  <div class="trivia-title">Who was Farnsworth?</div>
-  <p>
-    Farnsworth timing is named after Donald&nbsp;R. &ldquo;Russ&rdquo;
-    Farnsworth (W6TTB), a radio amateur. The idea is to send each letter at
-    full speed, so you learn its sound as a whole, and to stretch only the
-    pauses to give your brain time to catch up.
-  </p>
-</div>
-
+<h3 id="s11-3-auto-fullscreen">Auto full screen (browser)</h3>
 <p>
-  <strong>Wordsworth mode</strong> makes only the pauses between
-  <em>words</em> longer. Letters and the gaps between letters stay at full
-  speed. It suits people who know every letter on sight but need a moment to
-  recognise each word.
+  <strong>Auto full screen (browser)</strong> puts the whole browser page into
+  full screen, hiding the address bar and tabs. It is not the same as the
+  app's own <strong>full screen view</strong> (the conversation view opened
+  from the menu), which works inside the page.
 </p>
 
-<h3>Controls</h3>
+<h4>How it works</h4>
 <ul>
-  <li><strong>Applies to</strong> &mdash; Both (the default), RX Only or TX Only.
-      TX covers the encoder and keyed outputs (sidetone, serial, MIDI,
-      vibration). RX covers playback of received letters (for example from
-      Firebase RTDB).</li>
-  <li><strong>Mode: Effective WPM</strong> &mdash; the overall speed you want,
-      from 5 up to your Encoder WPM. The app works out the pauses for you.</li>
-  <li><strong>Mode: Gap Multiplier</strong> &mdash; makes the pauses longer by a
-      factor from 1&times; to 10&times;. Dots and dashes never change.</li>
-  <li><strong>Wordsworth mode</strong> &mdash; when ticked, only the pauses
-      between words get longer. In Gap Multiplier mode the normal word pause
-      (7 dots long) is multiplied by 1 to 4, in steps of 0.5.</li>
+  <li>Switching it on asks the browser for full screen; switching it off
+      leaves full screen.</li>
+  <li>Browsers allow full screen only after a tap or key press. Right after
+      the app starts or reloads with the switch on, the app waits for your
+      first tap or key press, or you can use the
+      <strong>Tap for full screen</strong> button shown on the main screen.
+      Its × closes the prompt without going full screen.</li>
+  <li>If you leave full screen yourself (<strong>Esc</strong> or a swipe), the
+      app does <em>not</em> pull you back in. It asks again only when you
+      switch the setting off and on, or the next time the app starts.</li>
+  <li>The card follows the real state of the browser, so it is correct even
+      when you enter or leave full screen another way.</li>
+  <li>An <strong>installed app</strong> (see 2.2 and 2.3) already runs in its
+      own window or full screen, so nothing is requested.</li>
 </ul>
 
+<h4>Browser support</h4>
 <p>
-  Farnsworth timing applies to every output that synthesises element timing:
-  sidetone, vibration, MIDI, serial and Firebase RTDB.
-  WinKeyer output is <strong>not affected</strong> because the WinKeyer
-  hardware generates its own timing. Keyer input (straight key or paddle)
-  is not affected either: the keyer only sets the dit length, and you
-  decide the gaps with your hands.
+  It works in desktop browsers and in most mobile browsers, including Chrome
+  on Android and iPad. The iPhone browsers have no full screen for web pages;
+  there the card says <em>Not available on this device</em>. On iPhone, add the
+  app to the Home Screen instead (see 12.5).
 </p>
 
-<div class="example-box">
-  <div class="example-title">Example &mdash; Beginner Practice</div>
-  <p>
-    Set Encoder WPM to 20, enable Farnsworth Timing with Effective WPM
-    at&nbsp;10. Characters arrive at 20&thinsp;WPM speed &mdash; fast enough to
-    sound natural &mdash; but the gaps between them are long enough that the
-    overall throughput is only 10&thinsp;WPM, giving you time to write each
-    letter down.
-  </p>
-</div>
+<!-- 11.4 Show Prosigns -->
+<h2 id="s11-4">11.4 &nbsp;Show Prosigns</h2>
 
-<!-- 8.5 Show Prosigns -->
-<h2 id="s8-5">8.5 &nbsp;Show Prosigns</h2>
 
 <p>
   Found in <strong>Settings &rarr; Other</strong>. Some prosigns (procedural
@@ -374,8 +320,9 @@
   shown as prosigns.
 </p>
 
-<!-- 8.6 Prosign Actions -->
-<h2 id="s8-6">8.6 &nbsp;Prosign Actions</h2>
+<!-- 11.5 Prosign Actions -->
+<h2 id="s11-5">11.5 &nbsp;Prosign Actions</h2>
+
 
 <p>
   Found in <strong>Settings &rarr; Other</strong>. When this is on, a decoded
@@ -482,8 +429,9 @@
   new lines start without a leading space.
 </p>
 
-<!-- 8.7 Emoji Replacements -->
-<h2 id="s8-7">8.7 &nbsp;Emoji Replacements</h2>
+<!-- 11.6 Emoji Replacements -->
+<h2 id="s11-6">11.6 &nbsp;Emoji Replacements</h2>
+
 
 <p>
   When this is on, common Morse short forms, prosigns, Q-codes and 92 codes
@@ -559,3 +507,37 @@ QSL VIA LOTW GL 73 88 &lt;SK&gt;</pre>
     came later for radio.
   </p>
 </div>
+<!-- 11.7 Media Play/Pause -->
+<h2 id="s11-7">11.7 &nbsp;Media Play/Pause</h2>
+
+
+<p>
+  With <em>Media Play/Pause</em> on (Settings &rarr; Other, off by default), a
+  headset button or a keyboard media key does what <strong>Enter</strong> or
+  the <strong>Play/Pause</strong> button does on the screen you are on, in
+  the main screen and in full screen. It lets you start and pause without
+  touching the screen.
+</p>
+
+<div class="example-box">
+  <div class="example-title">iPhone and iPad</div>
+  <p>
+    Not expected to work on iPhone or iPad (iOS), where headset buttons are not
+    passed to web pages.
+  </p>
+</div>
+
+<table>
+  <tr><th>Where</th><th>One press</th></tr>
+  <tr><td>Send on Enter</td><td>Exactly what Enter does in the box: sends the typed text, queues new text behind a send in progress, or pauses and resumes. The question about sending to external outputs is still asked.</td></tr>
+  <tr><td>Live</td><td>Starts or stops sending.</td></tr>
+  <tr><td>Copy Practice</td><td>Starts, pauses, resumes, or goes to the next exercise.</td></tr>
+  <tr><td>Send Practice</td><td>Starts, checks, or goes to the next round (the single practice button).</td></tr>
+  <tr><td>A loaded audio file</td><td>Plays or pauses it.</td></tr>
+</table>
+<p>
+  It does nothing while a dialog is open (Settings, Help, a question) or while
+  the CW decoder is listening. The browser must pass media keys to the page.
+  Mic Bias Input (&sect;7.9) uses the same key as a straight key, so only one
+  of the two can be on.
+</p>

@@ -26,7 +26,7 @@ export const TYPE_FLOW: WizardFlow = {
       id: 'typing-mode',
       title: 'How your text is sent',
       intro: 'Choose when typed text is played as Morse.',
-      helpSection: 's3-1',
+      helpSection: 's4-1',
       items: [{ item: 'encoder-mode' }],
     },
     {
@@ -34,7 +34,7 @@ export const TYPE_FLOW: WizardFlow = {
       level: 'intermediate',
       title: 'Keyboard encoder',
       intro: 'Choose whether typed text counts as sent (TX) or received (RX).',
-      helpSection: 's5-1',
+      helpSection: 's6-1',
       items: [{ item: 'encoder-source' }],
     },
     {
@@ -42,7 +42,7 @@ export const TYPE_FLOW: WizardFlow = {
       level: 'expert',
       title: 'Name and colour of typed text',
       intro: 'Optional. A name and colour label the text you type, so it stands out where names are shown. A new name starts a new line.',
-      helpSection: 's5-1',
+      helpSection: 's6-1',
       items: [{ item: 'encoder-identity' }],
     },
     speedStep({ encoder: true }, {

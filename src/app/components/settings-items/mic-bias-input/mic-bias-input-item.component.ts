@@ -37,7 +37,7 @@ import { SETTINGS_SCOPE } from '../settings-scope';
       4-pole 3.5 mm plug. Only the direct short (0 to about 100 ohms) reaches the app; buttons with a resistor are
       taken by the system as volume or voice-assistant keys. A USB sound card (not a computer's built-in jack) or
       headset button that sends the Play/Pause media key works the same way. Not expected to work on iPhone or iPad (iOS).
-      <app-help-link-button section="s6-4" label="Help: Mic Bias Input" />
+      <app-help-link-button section="s7-9" label="Help: Mic Bias Input" />
     </div>
 
     @if (s().mediaPlayPauseEnabled) {
@@ -54,7 +54,7 @@ import { SETTINGS_SCOPE } from '../settings-scope';
         <option value="rx">RX &mdash; received morse</option>
         <option value="tx">TX &mdash; transmitted morse</option>
       </select>
-      <app-help-link-button section="s5-1" label="Help: RX and TX" />
+      <app-help-link-button section="s6-1" label="Help: RX and TX" />
     </label>
   }
 

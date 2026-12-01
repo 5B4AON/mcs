@@ -11,7 +11,7 @@
     @if (mode === 'card') {
       Switching it on adds it to the Mode list on the main screen: choose it there to start listening.
     }
-    <app-help-link-button section="s6-1" label="Help: CW tone decoder" />
+    <app-help-link-button section="s7-10" label="Help: CW tone decoder" />
   </div>
 
   @if (mode === 'embedded' && !tuneOnly) {
@@ -35,7 +35,7 @@
         <option value="rx">RX &mdash; received morse</option>
         <option value="tx">TX &mdash; transmitted morse</option>
       </select>
-      <app-help-link-button section="s5-1" label="Help: RX and TX" />
+      <app-help-link-button section="s6-1" label="Help: RX and TX" />
     </label>
 
     <label>Audio Input Device:
@@ -58,7 +58,7 @@
     <div class="cw-hint">
       Finds the tone between 400 and 1500 Hz, the speed and the noise and tone levels by itself.
       The scope on the main screen shows what it hears.
-      <app-help-link-button section="s6-1-scope" label="Help: CW scope" />
+      <app-help-link-button section="s7-10-scope" label="Help: CW scope" />
     </div>
 
     @if (mode === 'card' && scope.isLive) {

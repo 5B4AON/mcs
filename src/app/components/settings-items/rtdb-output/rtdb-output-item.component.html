@@ -16,7 +16,7 @@
   @if (part === 'all') {
     <div class="cw-hint">
       Sends the letters you decode to a shared channel. Needs internet.
-      <app-help-link-button section="s10-4" label="Help: Firebase output" />
+      <app-help-link-button section="s9-4" label="Help: Firebase output" />
     </div>
   }
 
@@ -46,7 +46,7 @@
             <option value="tx" [selected]="s().rtdbOutputForward === 'tx'">TX only &mdash; transmitted morse</option>
             <option value="both" [selected]="s().rtdbOutputForward === 'both'">Both RX and TX</option>
           </select>
-          <app-help-link-button section="s5-1" label="Help: RX and TX" />
+          <app-help-link-button section="s6-1" label="Help: RX and TX" />
         </label>
       }
     }
@@ -74,7 +74,7 @@
     </label>
     <div class="cw-hint">
       Anyone with these can join. Never use a real password.
-      <app-help-link-button section="s10-2" label="Help: Firebase channel privacy" />
+      <app-help-link-button section="s9-2" label="Help: Firebase channel privacy" />
     </div>
     }
 
@@ -128,7 +128,7 @@
     } @else {
       <div class="cw-hint">
         Passes Morse received on the input to the output channel.
-        <app-help-link-button section="s10-6" label="Help: relaying between channels" />
+        <app-help-link-button section="s9-6" label="Help: relaying between channels" />
       </div>
     }
 

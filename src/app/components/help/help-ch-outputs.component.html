@@ -1,9 +1,486 @@
 <!-- ================================================================ -->
-<!-- Chapter 7 — Key & Audio Outputs                                -->
+<!-- Chapter 8 — Outputs                                           -->
 <!-- ================================================================ -->
 
-<!-- 7.1 Serial Port -->
-<h2 id="s7-1">7.1 &nbsp;Key via Serial Port (DTR/RTS)</h2>
+<!-- 8.1 Sidetone (Speaker Audio) -->
+<h2 id="s8-1">8.1 &nbsp;Sidetone (Speaker Audio)</h2>
+
+
+<p>
+  The sidetone is the audible tone you hear through your speakers or
+  headphones when Morse code is being sent or received. The
+  <strong>Active on</strong> selector controls which events produce a
+  sidetone:
+</p>
+<ul>
+  <li><strong>Both</strong> (default) — Plays for TX <em>and</em> RX events,
+      so you always hear what is happening.</li>
+  <li><strong>TX only</strong> — Plays only when you are sending
+      (keyer, encoder, typed text).</li>
+  <li><strong>RX only</strong> — Plays only for decoded incoming signals
+      (audio inputs, Firebase RTDB).</li>
+</ul>
+
+<h3>Settings</h3>
+<ul>
+  <li><strong>Audio Device</strong> — Which speakers or headphones to use.</li>
+  <li><strong>Channel</strong> — Left or Right.</li>
+  <li><strong>Frequency</strong> — Tone pitch in Hz, set with a slider and − / + buttons from 500 to 1000 Hz in steps of 25 Hz (500–800 Hz is typical).
+      Choose a frequency that is comfortable for long operating sessions.</li>
+  <li><strong>Amplitude</strong> — Volume level. Start at 30–50% and adjust
+      to taste.</li>
+  <li><strong>Active on</strong> — TX only, RX only, or Both (see above).</li>
+  <li><strong>Keep-alive</strong> — Some USB sound cards, and the speaker
+      amplifier of many mobile phones, switch off
+      after a second or two of silence, and then lose or fade in
+      the start of the next dot. While audio runs, the app plays an inaudible
+      signal on every output (very quiet noise, a tone below hearing and one
+      above it) so the card stays awake. It fades out when a tone starts and
+      returns about half a second after the last one. It is
+      <strong>Low</strong> by default, which is enough for most phones and cards.
+      If the first dot is still weak, choose a stronger level:
+      <strong>Normal</strong> or
+      <strong>High</strong> (a phone lowers the digital signal with its volume
+      setting, so a weak keep-alive can round to silence on the way to the
+      card; High is the strongest). Choose <strong>Off</strong> if your card or
+      headphones react to it. If the first dot is still weak, raise the level
+      or the phone's volume.</li>
+</ul>
+
+<!-- 8.2 Loop Detection -->
+<h2 id="s8-2">8.2 &nbsp;Loop Detection</h2>
+
+
+<p>
+  When an output is configured to activate on RX signals, and the resulting
+  morse is picked up by an input (e.g. via a microphone, CW audio input, or
+  even a network round-trip through Firebase RTDB), a <strong>feedback
+  loop</strong> can form. The same characters are decoded, sent back out,
+  re-decoded, and the cycle continues endlessly.
+</p>
+
+<p>
+  Morse Code Studio includes an automatic <strong>loop-detection
+  mechanism</strong>. It continuously compares the most recent characters
+  sent to outputs with those arriving from inputs. When <strong>six or more
+  consecutive characters</strong> match within a sliding five-second window,
+  the application concludes that a loop is occurring and temporarily
+  <strong>suppresses all output routing</strong> for an eight-second
+  cooldown period. If the loop triggers again immediately after the
+  cooldown expires, the cooldown increases linearly (up to a maximum of
+  32 seconds).
+</p>
+
+<p>
+  Only an echo that comes back through a <strong>different input</strong>
+  counts (for example characters keyed with the keyboard and then heard
+  again by the CW Tone Decoder). One input repeating itself, such as a
+  station sending its call twice or you keying &ldquo;CQ CQ CQ&rdquo;, is
+  never treated as a loop.
+</p>
+
+<p>
+  While a loop is suppressed a <strong>yellow warning banner</strong>
+  appears at the top of the page with a brief explanation. You can dismiss
+  the banner manually by clicking the &times; button, which also clears
+  the suppression immediately.
+</p>
+
+<h3>Relay Exclusion</h3>
+<p>
+  Characters arriving from a <strong>relay-allowed</strong> input path are
+  excluded from loop detection. An input path is relay-allowed when the
+  input mapping appears in at least one output mapping&rsquo;s
+  <strong>Relay from&hellip;</strong> list (&sect;8.5 for Serial, &sect;8.4
+  for MIDI). This means deliberately relayed traffic &mdash; e.g. a MIDI
+  input on one device being replayed on a MIDI output on a different
+  device &mdash; will not trigger the loop detector, even if the same
+  callsign or character sequence is sent repeatedly.
+</p>
+
+<h3>Avoiding Loops</h3>
+<ul>
+  <li>Use <strong>TX only</strong> on outputs that feed back into an input
+      you are monitoring (e.g. if your radio's sidetone goes into the CW
+      audio input, set the serial output to TX only).</li>
+  <li>When using Firebase RTDB, ensure the channel is configured so that
+      received characters are not re-published back to the same channel.</li>
+  <li>When re-keying received morse through a WinKeyer or serial port,
+      make sure the resulting signal does not reach an active input.</li>
+</ul>
+<!-- 8.3 Vibration (Haptic Feedback) -->
+<h2 id="s8-3">8.3 &nbsp;Vibration (Haptic Feedback)</h2>
+
+
+<p>
+  The vibration output mirrors the sidetone: the device vibrates while the
+  key is down and stops when it goes up. Like the sidetone, the
+  <strong>Active on</strong> selector controls which events trigger
+  vibration:
+</p>
+<ul>
+  <li><strong>Both</strong> (default) — Vibrates for TX and RX events.</li>
+  <li><strong>TX only</strong> — Vibrates only when you are sending.</li>
+  <li><strong>RX only</strong> — Vibrates only for decoded incoming signals.</li>
+</ul>
+
+<p>
+  <strong>Android only.</strong> The Vibration API
+  (<code>navigator.vibrate()</code>) is supported in most Android browsers
+  (Chrome, Firefox, Edge). iOS Safari does not support it, and desktop
+  browsers silently ignore it. Vibration is <strong>disabled by
+  default</strong> and can be enabled in the
+  <strong>Outputs</strong> tab of Settings.
+</p>
+
+<h3>Enhanced Haptic Timing</h3>
+<p>
+  Android vibration motors have a physical spin-up delay of 20&ndash;50&thinsp;ms,
+  which makes short dits imperceptible at higher speeds. When the
+  <strong>Enhanced haptic timing</strong> option is enabled (default: on),
+  the app sends a brief pre-pulse pattern that starts the motor spinning
+  before the main pulse begins, and uses a short delayed cancel on key-up.
+  This dramatically improves tactile clarity at 10+ WPM. You can disable
+  it if you notice any timing artefacts on your device.
+</p>
+
+<div class="trivia-card">
+  <div class="trivia-label"><svg class="trivia-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zM9 20h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5V20z"/></svg>Did you know?</div>
+  <div class="trivia-title">Morse by light, sound or touch</div>
+  <p>
+    Morse only needs two states, on and off, so it works with anything you
+    can switch: a lamp, a whistle, a buzz or a tap. Ships have long flashed
+    Morse with signal lamps, and a vibrating phone is the same idea felt
+    through your hand.
+  </p>
+</div>
+
+<!-- 8.4 MIDI Output (Key via MIDI) -->
+<h2 id="s8-4">8.4 &nbsp;MIDI Output (Key via MIDI)</h2>
+
+
+<p>
+  The MIDI output sends <strong>note-on</strong> and <strong>note-off</strong>
+  messages to a MIDI device for each decoded character's morse elements.
+  Unlike the serial and audio outputs which key in real time with the input,
+  MIDI output is <strong>character-based</strong> &mdash; it receives decoded
+  characters and <em>plays them back</em> as individual dits and dahs using
+  the <strong>Encoder WPM</strong> timing setting. This is similar to how
+  WinKeyer output (&sect;8.6) works: the application sends characters, and
+  the output produces properly timed morse elements.
+</p>
+
+<h3>Multiple Mappings</h3>
+<p>
+  MIDI Output supports <strong>multiple independent mappings</strong> in a
+  table-based interface (the same pattern as MIDI Input &sect;7.7). Each
+  mapping defines its own MIDI device, channel, mode (straight key or
+  paddle), note assignments, and <strong>forward selector</strong>. You can:
+</p>
+<ul>
+  <li><strong>Add</strong> a new mapping with the <strong>+&nbsp;Add</strong>
+      button.</li>
+  <li><strong>Edit</strong> any mapping via the pencil button to open the
+      edit modal.</li>
+  <li><strong>Duplicate</strong> an existing mapping as a starting point.</li>
+  <li><strong>Remove</strong> a mapping with the delete button.</li>
+  <li><strong>Enable / disable</strong> individual mappings with the
+      checkbox.</li>
+</ul>
+<p>
+  This allows you to drive multiple MIDI devices (or multiple channels on
+  the same device) simultaneously &mdash; for example, one mapping keying a
+  transmitter via an Arduino optocoupler on channel 1, while another mapping
+  drives an LED indicator on channel 2.
+</p>
+
+<h3>Per-Mapping Forward Selector</h3>
+<p>
+  Each mapping has its own <strong>Forward</strong> setting that controls
+  which signal sources drive it:
+</p>
+<ul>
+  <li><strong>TX only</strong> (default) &mdash; Fires only for transmitted
+      morse (encoder, keyer inputs tagged as TX).</li>
+  <li><strong>RX only</strong> &mdash; Fires only for received morse
+      (decoded audio inputs, Firebase RTDB).</li>
+  <li><strong>Both</strong> &mdash; Fires for all morse activity.</li>
+</ul>
+<p>
+  This per-mapping control lets you route RX and TX to different MIDI
+  devices or channels independently.
+</p>
+
+<h3>All Input Sources Supported</h3>
+<p>
+  MIDI output works with <strong>every input type</strong>:
+</p>
+<ul>
+  <li><strong>Encoder (typed text)</strong> &mdash; Characters are forwarded
+      directly from the encoder send loop for real-time TX playback.</li>
+  <li><strong>Keyer paddles</strong> (keyboard, mouse, touch) &mdash;
+      Characters are decoded first, then forwarded and played back at
+      encoder WPM timing.</li>
+  <li><strong>Straight key</strong> (keyboard, mouse, touch) &mdash;
+      The operator's raw keying is decoded into characters, which are then
+      played back as clean dits and dahs at encoder WPM &mdash; effectively
+      "cleaning up" the timing.</li>
+  <li><strong>Audio input</strong> (CW tone decoder)
+      &mdash; Decoded characters are played back at encoder WPM.</li>
+  <li><strong>MIDI input</strong> &mdash; Decoded characters from incoming
+      MIDI are played back on the MIDI output.</li>
+  <li><strong>Firebase RTDB</strong> &mdash; Characters received from a
+      remote station are played back at the sender&rsquo;s original WPM by
+      default, preserving the remote operator&rsquo;s speed. Enable
+      &ldquo;Override remote WPM&rdquo; to use your local Encoder WPM
+      instead.</li>
+</ul>
+
+<h3>Intended Use Case</h3>
+<p>
+  Connect an <strong>Arduino Pro Micro</strong> (or similar ATmega32U4
+  board) running the <strong>MIDIUSB library</strong>. The Arduino
+  appears as a native USB MIDI device &mdash; no drivers needed. The Arduino
+  sketch monitors incoming MIDI notes and maps them to digital output
+  pins, which in turn drive keying circuits, paddle jacks, or relay
+  boards. Combined with MIDI Input (&sect;7.7), the same Arduino can
+  provide bidirectional real-time interfacing with the application.
+</p>
+<p>
+  Ready-made sketches for both the classic ATmega32U4 Pro Micro (using
+  MIDIUSB) and the nRF52840 variant (Supermini / nice!nano, using
+  Adafruit TinyUSB) are included in the <code>arduino/</code> folder of
+  the source repository, along with wiring diagrams and setup instructions.
+  The v1.1.0 sketches support <strong>16 configurable pins</strong>
+  (10 inputs, 6 outputs by default) across two MIDI channels.
+</p>
+
+<h3>Output Modes</h3>
+<p>
+  Each mapping is configured as either <strong>Straight Key</strong> or
+  <strong>Paddle</strong> mode:
+</p>
+<ul>
+  <li><strong>Straight Key</strong> &mdash; A single MIDI note fires during
+      <em>every</em> element (dit or dah) and releases during the gap
+      between elements. Provides a simple &ldquo;key down / key up&rdquo;
+      signal for keying circuits.</li>
+  <li><strong>Paddle</strong> &mdash; Two MIDI notes: one for dit elements,
+      one for dah elements. The dit note fires during dit elements, the dah
+      note fires during dah elements. This allows the Arduino to distinguish
+      dit from dah for advanced control (e.g. driving separate paddle
+      jacks).</li>
+</ul>
+<p>
+  Both modes can coexist &mdash; you can have a straight-key mapping and
+  a paddle mapping enabled simultaneously. During a dit element, the
+  straight-key note and the dit paddle note fire together. During a dah
+  element, the straight-key note and the dah paddle note fire together.
+</p>
+
+<h3>Independent Lifecycle</h3>
+<p>
+  MIDI output starts independently when enabled &mdash; it is
+  <strong>not tied to the audio start/stop</strong> button. This avoids
+  issues with USB MIDI devices (which can become locked when MIDI access
+  is rapidly torn down and re-requested, such as during a browser refresh).
+  The browser remembers the MIDI access grant across sessions, so MIDI
+  output reconnects automatically on page load.
+</p>
+
+<h3>Settings (per mapping)</h3>
+<ul>
+  <li><strong>MIDI Device</strong> &mdash; Select the target MIDI output
+      device. &ldquo;Any (first available)&rdquo; uses the first connected
+      output. A mapping whose named interface was unplugged and plugged in
+      again under a new identity uses the only connected output; with several
+      outputs, select it again.</li>
+  <li><strong>MIDI Channel</strong> &mdash; Output channel (1&ndash;16).</li>
+  <li><strong>Forward</strong> &mdash; Which signal sources drive this
+      mapping: TX only, RX only, or Both.</li>
+  <li><strong>Mode</strong> &mdash; Straight key or Paddle.</li>
+  <li><strong>Note</strong> &mdash; The MIDI note for straight key or dit
+      paddle. Use the note/octave picker or raw 0&ndash;127 entry (see
+      <em>MIDI Notes: Name, Octave and Number</em> in section 7.7, or the
+      <strong>?</strong> button next to the field).</li>
+  <li><strong>Dah Note</strong> &mdash; (Paddle mode only) The MIDI note for
+      the dah paddle.</li>
+  <li><strong>Override input WPM with local encoder WPM</strong> &mdash;
+      Characters received via Firebase RTDB carry the sender&rsquo;s original
+      WPM speed. By default MIDI output uses that input speed so the
+      playback matches the sender&rsquo;s timing. Enable this option to
+      ignore the input WPM and use your local Encoder WPM instead. Also
+      applies to Straight Key inputs</li>
+  <li><strong>Relay from MIDI Input</strong> &mdash; Multi-select list of
+      MIDI Input mappings whose forward direction matches this output
+      mapping&rsquo;s forward direction. Selected inputs are allowed to
+      relay through this output, bypassing the normal echo-prevention
+      layers. Use this when input and output are on <em>separate</em>
+      hardware paths and you want decoded MIDI input characters to be
+      replayed on MIDI output. Only compatible input mappings (matching
+      RX/TX/Both) are shown.</li>
+  <li><strong>Suppress other inputs</strong> &mdash; Appears when at least
+      one relay source is selected. When checked, this output mapping
+      <em>only</em> forwards signals from the selected relay sources;
+      all other input paths (keyer, encoder, audio decoder, etc.) are
+      suppressed for this mapping.</li>
+  <li><strong>Test</strong> &mdash; Sends a 1-second note-on/off on
+      the mapping&rsquo;s note to verify the connection.</li>
+</ul>
+
+<h3>Browser Requirements</h3>
+<ul>
+  <li>Requires a <strong>Chromium-based browser</strong> (Chrome, Edge,
+      Opera). Firefox and Safari do not support the Web MIDI API.</li>
+  <li>The browser prompts for MIDI access permission the first time.
+      The grant is remembered across sessions.</li>
+</ul>
+
+<h3>Break-In (QSK)</h3>
+<p>
+  When MIDI Input and MIDI Output share the same bus, MIDI output
+  supports automatic <strong>full break-in</strong>. When a valid
+  (non-echo) note arrives on MIDI input, MIDI output immediately:
+</p>
+<ol>
+  <li>Aborts the current element playback and flushes all queued
+      characters.</li>
+  <li>Releases any held notes so the bus is silent.</li>
+  <li>Enters a muted state &mdash; new characters from the encoder are
+      dropped silently.</li>
+</ol>
+<p>
+  The muted state persists until the remote party&rsquo;s input goes
+  silent for a full word gap (7 dit units at the current encoder WPM).
+  After the word gap expires, MIDI output resumes accepting characters
+  normally.
+</p>
+
+<h3>Decoder Output Routing</h3>
+<p>
+  In addition to the hardware-level echo suppression above, the decoder
+  prevents software feedback loops by classifying MIDI input events as
+  &ldquo;receive&rdquo; pipelines. Receive pipelines activate
+  <em>only</em> sidetone and vibration &mdash; they do <strong>not</strong>
+  activate MIDI output or serial output through the real-time
+  keyDown/keyUp path. Characters decoded from MIDI input are also
+  tagged <code>fromMidi</code> and excluded from the character forwarding
+  path to MIDI output. This dual-layer design (same as Serial Output
+  &sect;8.5) eliminates both hardware bus echoes and software routing
+  loops.
+</p>
+<h4>Per-mapping relay override</h4>
+<p>
+  When input and output use <em>separate</em> MIDI devices with no shared
+  bus, you can selectively bypass the echo prevention for specific input
+  mappings using the <strong>Relay from MIDI Input</strong> multi-select
+  in the output mapping&rsquo;s edit modal. Only the selected input
+  mappings are allowed to activate that output; all other inputs remain
+  blocked by the normal echo-prevention layers. This per-mapping
+  granularity prevents accidental loops while allowing deliberate relay
+  between physically separate hardware.
+</p>
+
+<div class="example-box">
+  <div class="example-title">Example — Arduino Pro Micro MIDI keyer</div>
+  <p>
+    Flash an Arduino Pro Micro with the v1.1.0 MIDIUSB sketch. The sketch
+    drives output pins 11&ndash;16 based on incoming MIDI notes. In
+    Outputs &rarr; MIDI Output, the default mappings already match the
+    Arduino&rsquo;s default output notes: straight key on G&sharp;5 (80)
+    and paddle on A&sharp;5/C6 (82/84), all on channel 1. Select the
+    Arduino MIDI device in each mapping and enable MIDI Output. When you
+    send text via the Encoder or key with any input, the decoded
+    characters are played back as properly timed morse elements on the
+    Arduino&rsquo;s output pins.
+  </p>
+  <p>
+    <strong>Note:</strong> The output notes (80/82/84) deliberately differ
+    from the input notes (60/62/64) used for MIDI Input (&sect;7.7).
+    This prevents a feedback loop when both MIDI Input and MIDI Output
+    are enabled on the same device simultaneously.
+  </p>
+</div>
+
+<div class="example-box">
+  <div class="example-title">Example — Bidirectional MIDI interface</div>
+  <p>
+    Enable both MIDI Input (&sect;7.7) and MIDI Output on the same
+    Arduino. The Arduino reads physical paddle switches and sends MIDI
+    notes to the app (input on notes 60/62/64), while the app decodes
+    those key events into characters and plays them back on different
+    MIDI output notes (80/82/84) to drive an LED, buzzer, or relay.
+    Using separate note numbers for input and output prevents feedback
+    loops. This creates a complete hardware interface with no serial port
+    drivers or custom protocols needed.
+  </p>
+</div>
+
+<div class="example-box">
+  <div class="example-title">Example — Straight key clean-up</div>
+  <p>
+    Connect a straight key via any input method (keyboard, MIDI input, or
+    audio). The app decodes the operator&rsquo;s hand-timed morse into characters.
+    MIDI output then replays those characters as perfectly timed dits and
+    dahs at the configured Encoder WPM speed &mdash; effectively
+    &ldquo;cleaning up&rdquo; the timing before it reaches the keying
+    hardware.
+  </p>
+</div>
+
+<h3>Speed Re-Encoding (WPM Override)</h3>
+<p>
+  MIDI output can <strong>re-encode incoming signals at a different
+  speed</strong>. Any input source &mdash; paddle, straight key, audio,
+  MIDI, or Firebase RTDB &mdash; is decoded into characters, then played
+  back on a MIDI output mapping at the <strong>Encoder WPM</strong>
+  speed instead of the original input speed. This lets you slow down
+  (or speed up) the morse before it reaches external hardware.
+</p>
+<p>
+  To set this up, create a <strong>Paddle mode</strong> MIDI output
+  mapping. Set the dit and dah notes according to the keying style you
+  need on the receiving end:
+</p>
+<ul>
+  <li><strong>Different notes for dit and dah</strong> &mdash; emulates a
+      paddle output. The Arduino (or other receiver) can distinguish
+      individual elements and drive separate paddle jacks.</li>
+  <li><strong>Same note for dit and dah</strong> &mdash; emulates a
+      straight-key output. The receiver sees a simple key-down / key-up
+      signal, just like a straight-key mapping, but the character-based
+      queue ensures proper inter-element and inter-character gaps at the
+      target speed.</li>
+</ul>
+<p>
+  Then enable <strong>Override input WPM with local encoder WPM</strong>
+  in the MIDI output settings. Set the <strong>Encoder WPM</strong> to
+  the desired output speed. Incoming characters &mdash; regardless of how
+  fast they were keyed &mdash; are re-played at the encoder speed.
+</p>
+<p>
+  When the input is faster than the output, characters are queued and
+  played back one after another with correct inter-element and
+  inter-character timing. The output runs behind the input, but every
+  character is properly formed at the target speed.
+</p>
+
+<div class="example-box">
+  <div class="example-title">Example &mdash; Slowing down for a listener</div>
+  <p>
+    An experienced operator keys at 25&thinsp;WPM with paddles, but the
+    receiving station copies at 12&thinsp;WPM. Create a Paddle-mode MIDI
+    output mapping with the same note for dit and dah (emulating straight
+    key), enable &ldquo;Override input WPM with local encoder WPM&rdquo;,
+    and set Encoder WPM to 12. The operator keys normally at full speed;
+    the MIDI output re-encodes each decoded character at 12&thinsp;WPM
+    and drives the keying hardware at the slower pace.
+  </p>
+</div>
+
+<!-- 8.5 Key via Serial Port (DTR/RTS) -->
+<h2 id="s8-5">8.5 &nbsp;Key via Serial Port (DTR/RTS)</h2>
+
 
 <p>
   This output keys your transmitter using the <strong>DTR</strong> or
@@ -39,7 +516,7 @@
 <h3>Multiple Mappings</h3>
 <p>
   Serial Output supports <strong>multiple independent mappings</strong> in a
-  table-based interface (the same pattern as MIDI Output &sect;7.3). Each
+  table-based interface (the same pattern as MIDI Output &sect;8.4). Each
   mapping defines its own serial port, output pin (DTR or RTS), invert
   setting, and <strong>forward selector</strong>. You can:
 </p>
@@ -161,7 +638,7 @@
 </div>
 <h3>Echo Suppression (when sharing port with Serial Input)</h3>
 <p>
-  When Serial Output and Serial Input (&sect;6.3) share the same adapter,
+  When Serial Output and Serial Input (&sect;7.8) share the same adapter,
   feedback is prevented at two levels. The holdoff is tracked
   <strong>per mapping</strong>, so mappings on different ports operate
   independently.
@@ -194,7 +671,7 @@
   character forwarding path to MIDI output.
 </p>
 <p>
-  This dual-layer approach (same as MIDI Output &sect;7.3) eliminates
+  This dual-layer approach (same as MIDI Output &sect;8.4) eliminates
   both hardware cross-talk loops and software routing loops.
 </p>
 <h4>Per-mapping relay override</h4>
@@ -228,8 +705,9 @@
   an application issue.
 </p>
 
-<!-- 7.2 WinKeyer -->
-<h2 id="s7-2">7.2 &nbsp;WinKeyer Output (K1EL WinKeyer)</h2>
+<!-- 8.6 WinKeyer Output (K1EL WinKeyer) -->
+<h2 id="s8-6">8.6 &nbsp;WinKeyer Output (K1EL WinKeyer)</h2>
+
 
 <p>
   This output forwards decoded text to a
@@ -357,476 +835,3 @@
   grant (e.g.&nbsp;after clearing site data), re-grant the port using the
   <em>+ Add serial port&hellip;</em> dropdown option.
 </p>
-
-<!-- 7.3 MIDI Output -->
-<h2 id="s7-3">7.3 &nbsp;MIDI Output (Key via MIDI)</h2>
-
-<p>
-  The MIDI output sends <strong>note-on</strong> and <strong>note-off</strong>
-  messages to a MIDI device for each decoded character's morse elements.
-  Unlike the serial and audio outputs which key in real time with the input,
-  MIDI output is <strong>character-based</strong> &mdash; it receives decoded
-  characters and <em>plays them back</em> as individual dits and dahs using
-  the <strong>Encoder WPM</strong> timing setting. This is similar to how
-  WinKeyer output (&sect;7.2) works: the application sends characters, and
-  the output produces properly timed morse elements.
-</p>
-
-<h3>Multiple Mappings</h3>
-<p>
-  MIDI Output supports <strong>multiple independent mappings</strong> in a
-  table-based interface (the same pattern as MIDI Input &sect;6.2). Each
-  mapping defines its own MIDI device, channel, mode (straight key or
-  paddle), note assignments, and <strong>forward selector</strong>. You can:
-</p>
-<ul>
-  <li><strong>Add</strong> a new mapping with the <strong>+&nbsp;Add</strong>
-      button.</li>
-  <li><strong>Edit</strong> any mapping via the pencil button to open the
-      edit modal.</li>
-  <li><strong>Duplicate</strong> an existing mapping as a starting point.</li>
-  <li><strong>Remove</strong> a mapping with the delete button.</li>
-  <li><strong>Enable / disable</strong> individual mappings with the
-      checkbox.</li>
-</ul>
-<p>
-  This allows you to drive multiple MIDI devices (or multiple channels on
-  the same device) simultaneously &mdash; for example, one mapping keying a
-  transmitter via an Arduino optocoupler on channel 1, while another mapping
-  drives an LED indicator on channel 2.
-</p>
-
-<h3>Per-Mapping Forward Selector</h3>
-<p>
-  Each mapping has its own <strong>Forward</strong> setting that controls
-  which signal sources drive it:
-</p>
-<ul>
-  <li><strong>TX only</strong> (default) &mdash; Fires only for transmitted
-      morse (encoder, keyer inputs tagged as TX).</li>
-  <li><strong>RX only</strong> &mdash; Fires only for received morse
-      (decoded audio inputs, Firebase RTDB).</li>
-  <li><strong>Both</strong> &mdash; Fires for all morse activity.</li>
-</ul>
-<p>
-  This per-mapping control lets you route RX and TX to different MIDI
-  devices or channels independently.
-</p>
-
-<h3>All Input Sources Supported</h3>
-<p>
-  MIDI output works with <strong>every input type</strong>:
-</p>
-<ul>
-  <li><strong>Encoder (typed text)</strong> &mdash; Characters are forwarded
-      directly from the encoder send loop for real-time TX playback.</li>
-  <li><strong>Keyer paddles</strong> (keyboard, mouse, touch) &mdash;
-      Characters are decoded first, then forwarded and played back at
-      encoder WPM timing.</li>
-  <li><strong>Straight key</strong> (keyboard, mouse, touch) &mdash;
-      The operator's raw keying is decoded into characters, which are then
-      played back as clean dits and dahs at encoder WPM &mdash; effectively
-      "cleaning up" the timing.</li>
-  <li><strong>Audio input</strong> (CW tone decoder)
-      &mdash; Decoded characters are played back at encoder WPM.</li>
-  <li><strong>MIDI input</strong> &mdash; Decoded characters from incoming
-      MIDI are played back on the MIDI output.</li>
-  <li><strong>Firebase RTDB</strong> &mdash; Characters received from a
-      remote station are played back at the sender&rsquo;s original WPM by
-      default, preserving the remote operator&rsquo;s speed. Enable
-      &ldquo;Override remote WPM&rdquo; to use your local Encoder WPM
-      instead.</li>
-</ul>
-
-<h3>Intended Use Case</h3>
-<p>
-  Connect an <strong>Arduino Pro Micro</strong> (or similar ATmega32U4
-  board) running the <strong>MIDIUSB library</strong>. The Arduino
-  appears as a native USB MIDI device &mdash; no drivers needed. The Arduino
-  sketch monitors incoming MIDI notes and maps them to digital output
-  pins, which in turn drive keying circuits, paddle jacks, or relay
-  boards. Combined with MIDI Input (&sect;6.2), the same Arduino can
-  provide bidirectional real-time interfacing with the application.
-</p>
-<p>
-  Ready-made sketches for both the classic ATmega32U4 Pro Micro (using
-  MIDIUSB) and the nRF52840 variant (Supermini / nice!nano, using
-  Adafruit TinyUSB) are included in the <code>arduino/</code> folder of
-  the source repository, along with wiring diagrams and setup instructions.
-  The v1.1.0 sketches support <strong>16 configurable pins</strong>
-  (10 inputs, 6 outputs by default) across two MIDI channels.
-</p>
-
-<h3>Output Modes</h3>
-<p>
-  Each mapping is configured as either <strong>Straight Key</strong> or
-  <strong>Paddle</strong> mode:
-</p>
-<ul>
-  <li><strong>Straight Key</strong> &mdash; A single MIDI note fires during
-      <em>every</em> element (dit or dah) and releases during the gap
-      between elements. Provides a simple &ldquo;key down / key up&rdquo;
-      signal for keying circuits.</li>
-  <li><strong>Paddle</strong> &mdash; Two MIDI notes: one for dit elements,
-      one for dah elements. The dit note fires during dit elements, the dah
-      note fires during dah elements. This allows the Arduino to distinguish
-      dit from dah for advanced control (e.g. driving separate paddle
-      jacks).</li>
-</ul>
-<p>
-  Both modes can coexist &mdash; you can have a straight-key mapping and
-  a paddle mapping enabled simultaneously. During a dit element, the
-  straight-key note and the dit paddle note fire together. During a dah
-  element, the straight-key note and the dah paddle note fire together.
-</p>
-
-<h3>Independent Lifecycle</h3>
-<p>
-  MIDI output starts independently when enabled &mdash; it is
-  <strong>not tied to the audio start/stop</strong> button. This avoids
-  issues with USB MIDI devices (which can become locked when MIDI access
-  is rapidly torn down and re-requested, such as during a browser refresh).
-  The browser remembers the MIDI access grant across sessions, so MIDI
-  output reconnects automatically on page load.
-</p>
-
-<h3>Settings (per mapping)</h3>
-<ul>
-  <li><strong>MIDI Device</strong> &mdash; Select the target MIDI output
-      device. &ldquo;Any (first available)&rdquo; uses the first connected
-      output. A mapping whose named interface was unplugged and plugged in
-      again under a new identity uses the only connected output; with several
-      outputs, select it again.</li>
-  <li><strong>MIDI Channel</strong> &mdash; Output channel (1&ndash;16).</li>
-  <li><strong>Forward</strong> &mdash; Which signal sources drive this
-      mapping: TX only, RX only, or Both.</li>
-  <li><strong>Mode</strong> &mdash; Straight key or Paddle.</li>
-  <li><strong>Note</strong> &mdash; The MIDI note for straight key or dit
-      paddle. Use the note/octave picker or raw 0&ndash;127 entry (see
-      <em>MIDI Notes: Name, Octave and Number</em> in section 6.2, or the
-      <strong>?</strong> button next to the field).</li>
-  <li><strong>Dah Note</strong> &mdash; (Paddle mode only) The MIDI note for
-      the dah paddle.</li>
-  <li><strong>Override input WPM with local encoder WPM</strong> &mdash;
-      Characters received via Firebase RTDB carry the sender&rsquo;s original
-      WPM speed. By default MIDI output uses that input speed so the
-      playback matches the sender&rsquo;s timing. Enable this option to
-      ignore the input WPM and use your local Encoder WPM instead. Also
-      applies to Straight Key inputs</li>
-  <li><strong>Relay from MIDI Input</strong> &mdash; Multi-select list of
-      MIDI Input mappings whose forward direction matches this output
-      mapping&rsquo;s forward direction. Selected inputs are allowed to
-      relay through this output, bypassing the normal echo-prevention
-      layers. Use this when input and output are on <em>separate</em>
-      hardware paths and you want decoded MIDI input characters to be
-      replayed on MIDI output. Only compatible input mappings (matching
-      RX/TX/Both) are shown.</li>
-  <li><strong>Suppress other inputs</strong> &mdash; Appears when at least
-      one relay source is selected. When checked, this output mapping
-      <em>only</em> forwards signals from the selected relay sources;
-      all other input paths (keyer, encoder, audio decoder, etc.) are
-      suppressed for this mapping.</li>
-  <li><strong>Test</strong> &mdash; Sends a 1-second note-on/off on
-      the mapping&rsquo;s note to verify the connection.</li>
-</ul>
-
-<h3>Browser Requirements</h3>
-<ul>
-  <li>Requires a <strong>Chromium-based browser</strong> (Chrome, Edge,
-      Opera). Firefox and Safari do not support the Web MIDI API.</li>
-  <li>The browser prompts for MIDI access permission the first time.
-      The grant is remembered across sessions.</li>
-</ul>
-
-<h3>Break-In (QSK)</h3>
-<p>
-  When MIDI Input and MIDI Output share the same bus, MIDI output
-  supports automatic <strong>full break-in</strong>. When a valid
-  (non-echo) note arrives on MIDI input, MIDI output immediately:
-</p>
-<ol>
-  <li>Aborts the current element playback and flushes all queued
-      characters.</li>
-  <li>Releases any held notes so the bus is silent.</li>
-  <li>Enters a muted state &mdash; new characters from the encoder are
-      dropped silently.</li>
-</ol>
-<p>
-  The muted state persists until the remote party&rsquo;s input goes
-  silent for a full word gap (7 dit units at the current encoder WPM).
-  After the word gap expires, MIDI output resumes accepting characters
-  normally.
-</p>
-
-<h3>Decoder Output Routing</h3>
-<p>
-  In addition to the hardware-level echo suppression above, the decoder
-  prevents software feedback loops by classifying MIDI input events as
-  &ldquo;receive&rdquo; pipelines. Receive pipelines activate
-  <em>only</em> sidetone and vibration &mdash; they do <strong>not</strong>
-  activate MIDI output or serial output through the real-time
-  keyDown/keyUp path. Characters decoded from MIDI input are also
-  tagged <code>fromMidi</code> and excluded from the character forwarding
-  path to MIDI output. This dual-layer design (same as Serial Output
-  &sect;7.1) eliminates both hardware bus echoes and software routing
-  loops.
-</p>
-<h4>Per-mapping relay override</h4>
-<p>
-  When input and output use <em>separate</em> MIDI devices with no shared
-  bus, you can selectively bypass the echo prevention for specific input
-  mappings using the <strong>Relay from MIDI Input</strong> multi-select
-  in the output mapping&rsquo;s edit modal. Only the selected input
-  mappings are allowed to activate that output; all other inputs remain
-  blocked by the normal echo-prevention layers. This per-mapping
-  granularity prevents accidental loops while allowing deliberate relay
-  between physically separate hardware.
-</p>
-
-<div class="example-box">
-  <div class="example-title">Example — Arduino Pro Micro MIDI keyer</div>
-  <p>
-    Flash an Arduino Pro Micro with the v1.1.0 MIDIUSB sketch. The sketch
-    drives output pins 11&ndash;16 based on incoming MIDI notes. In
-    Outputs &rarr; MIDI Output, the default mappings already match the
-    Arduino&rsquo;s default output notes: straight key on G&sharp;5 (80)
-    and paddle on A&sharp;5/C6 (82/84), all on channel 1. Select the
-    Arduino MIDI device in each mapping and enable MIDI Output. When you
-    send text via the Encoder or key with any input, the decoded
-    characters are played back as properly timed morse elements on the
-    Arduino&rsquo;s output pins.
-  </p>
-  <p>
-    <strong>Note:</strong> The output notes (80/82/84) deliberately differ
-    from the input notes (60/62/64) used for MIDI Input (&sect;6.2).
-    This prevents a feedback loop when both MIDI Input and MIDI Output
-    are enabled on the same device simultaneously.
-  </p>
-</div>
-
-<div class="example-box">
-  <div class="example-title">Example — Bidirectional MIDI interface</div>
-  <p>
-    Enable both MIDI Input (&sect;6.2) and MIDI Output on the same
-    Arduino. The Arduino reads physical paddle switches and sends MIDI
-    notes to the app (input on notes 60/62/64), while the app decodes
-    those key events into characters and plays them back on different
-    MIDI output notes (80/82/84) to drive an LED, buzzer, or relay.
-    Using separate note numbers for input and output prevents feedback
-    loops. This creates a complete hardware interface with no serial port
-    drivers or custom protocols needed.
-  </p>
-</div>
-
-<div class="example-box">
-  <div class="example-title">Example — Straight key clean-up</div>
-  <p>
-    Connect a straight key via any input method (keyboard, MIDI input, or
-    audio). The app decodes the operator&rsquo;s hand-timed morse into characters.
-    MIDI output then replays those characters as perfectly timed dits and
-    dahs at the configured Encoder WPM speed &mdash; effectively
-    &ldquo;cleaning up&rdquo; the timing before it reaches the keying
-    hardware.
-  </p>
-</div>
-
-<h3>Speed Re-Encoding (WPM Override)</h3>
-<p>
-  MIDI output can <strong>re-encode incoming signals at a different
-  speed</strong>. Any input source &mdash; paddle, straight key, audio,
-  MIDI, or Firebase RTDB &mdash; is decoded into characters, then played
-  back on a MIDI output mapping at the <strong>Encoder WPM</strong>
-  speed instead of the original input speed. This lets you slow down
-  (or speed up) the morse before it reaches external hardware.
-</p>
-<p>
-  To set this up, create a <strong>Paddle mode</strong> MIDI output
-  mapping. Set the dit and dah notes according to the keying style you
-  need on the receiving end:
-</p>
-<ul>
-  <li><strong>Different notes for dit and dah</strong> &mdash; emulates a
-      paddle output. The Arduino (or other receiver) can distinguish
-      individual elements and drive separate paddle jacks.</li>
-  <li><strong>Same note for dit and dah</strong> &mdash; emulates a
-      straight-key output. The receiver sees a simple key-down / key-up
-      signal, just like a straight-key mapping, but the character-based
-      queue ensures proper inter-element and inter-character gaps at the
-      target speed.</li>
-</ul>
-<p>
-  Then enable <strong>Override input WPM with local encoder WPM</strong>
-  in the MIDI output settings. Set the <strong>Encoder WPM</strong> to
-  the desired output speed. Incoming characters &mdash; regardless of how
-  fast they were keyed &mdash; are re-played at the encoder speed.
-</p>
-<p>
-  When the input is faster than the output, characters are queued and
-  played back one after another with correct inter-element and
-  inter-character timing. The output runs behind the input, but every
-  character is properly formed at the target speed.
-</p>
-
-<div class="example-box">
-  <div class="example-title">Example &mdash; Slowing down for a listener</div>
-  <p>
-    An experienced operator keys at 25&thinsp;WPM with paddles, but the
-    receiving station copies at 12&thinsp;WPM. Create a Paddle-mode MIDI
-    output mapping with the same note for dit and dah (emulating straight
-    key), enable &ldquo;Override input WPM with local encoder WPM&rdquo;,
-    and set Encoder WPM to 12. The operator keys normally at full speed;
-    the MIDI output re-encodes each decoded character at 12&thinsp;WPM
-    and drives the keying hardware at the slower pace.
-  </p>
-</div>
-
-<!-- 7.4 Sidetone -->
-<h2 id="s7-4">7.4 &nbsp;Sidetone (Speaker Audio)</h2>
-
-<p>
-  The sidetone is the audible tone you hear through your speakers or
-  headphones when Morse code is being sent or received. The
-  <strong>Active on</strong> selector controls which events produce a
-  sidetone:
-</p>
-<ul>
-  <li><strong>Both</strong> (default) — Plays for TX <em>and</em> RX events,
-      so you always hear what is happening.</li>
-  <li><strong>TX only</strong> — Plays only when you are sending
-      (keyer, encoder, typed text).</li>
-  <li><strong>RX only</strong> — Plays only for decoded incoming signals
-      (audio inputs, Firebase RTDB).</li>
-</ul>
-
-<h3>Settings</h3>
-<ul>
-  <li><strong>Audio Device</strong> — Which speakers or headphones to use.</li>
-  <li><strong>Channel</strong> — Left or Right.</li>
-  <li><strong>Frequency</strong> — Tone pitch in Hz, set with a slider and − / + buttons from 500 to 1000 Hz in steps of 25 Hz (500–800 Hz is typical).
-      Choose a frequency that is comfortable for long operating sessions.</li>
-  <li><strong>Amplitude</strong> — Volume level. Start at 30–50% and adjust
-      to taste.</li>
-  <li><strong>Active on</strong> — TX only, RX only, or Both (see above).</li>
-  <li><strong>Keep-alive</strong> — Some USB sound cards, and the speaker
-      amplifier of many mobile phones, switch off
-      after a second or two of silence, and then lose or fade in
-      the start of the next dot. While audio runs, the app plays an inaudible
-      signal on every output (very quiet noise, a tone below hearing and one
-      above it) so the card stays awake. It fades out when a tone starts and
-      returns about half a second after the last one. It is
-      <strong>Low</strong> by default, which is enough for most phones and cards.
-      If the first dot is still weak, choose a stronger level:
-      <strong>Normal</strong> or
-      <strong>High</strong> (a phone lowers the digital signal with its volume
-      setting, so a weak keep-alive can round to silence on the way to the
-      card; High is the strongest). Choose <strong>Off</strong> if your card or
-      headphones react to it. If the first dot is still weak, raise the level
-      or the phone's volume.</li>
-</ul>
-
-<!-- 7.5 Vibration -->
-<h2 id="s7-5">7.5 &nbsp;Vibration (Haptic Feedback)</h2>
-
-<p>
-  The vibration output mirrors the sidetone: the device vibrates while the
-  key is down and stops when it goes up. Like the sidetone, the
-  <strong>Active on</strong> selector controls which events trigger
-  vibration:
-</p>
-<ul>
-  <li><strong>Both</strong> (default) — Vibrates for TX and RX events.</li>
-  <li><strong>TX only</strong> — Vibrates only when you are sending.</li>
-  <li><strong>RX only</strong> — Vibrates only for decoded incoming signals.</li>
-</ul>
-
-<p>
-  <strong>Android only.</strong> The Vibration API
-  (<code>navigator.vibrate()</code>) is supported in most Android browsers
-  (Chrome, Firefox, Edge). iOS Safari does not support it, and desktop
-  browsers silently ignore it. Vibration is <strong>disabled by
-  default</strong> and can be enabled in the
-  <strong>Outputs</strong> tab of Settings.
-</p>
-
-<h3>Enhanced Haptic Timing</h3>
-<p>
-  Android vibration motors have a physical spin-up delay of 20&ndash;50&thinsp;ms,
-  which makes short dits imperceptible at higher speeds. When the
-  <strong>Enhanced haptic timing</strong> option is enabled (default: on),
-  the app sends a brief pre-pulse pattern that starts the motor spinning
-  before the main pulse begins, and uses a short delayed cancel on key-up.
-  This dramatically improves tactile clarity at 10+ WPM. You can disable
-  it if you notice any timing artefacts on your device.
-</p>
-
-<div class="trivia-card">
-  <div class="trivia-label"><svg class="trivia-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zM9 20h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5V20z"/></svg>Did you know?</div>
-  <div class="trivia-title">Morse by light, sound or touch</div>
-  <p>
-    Morse only needs two states, on and off, so it works with anything you
-    can switch: a lamp, a whistle, a buzz or a tap. Ships have long flashed
-    Morse with signal lamps, and a vibrating phone is the same idea felt
-    through your hand.
-  </p>
-</div>
-
-<!-- 7.6 Loop Detection -->
-<h2 id="s7-6">7.6 &nbsp;Loop Detection</h2>
-
-<p>
-  When an output is configured to activate on RX signals, and the resulting
-  morse is picked up by an input (e.g. via a microphone, CW audio input, or
-  even a network round-trip through Firebase RTDB), a <strong>feedback
-  loop</strong> can form. The same characters are decoded, sent back out,
-  re-decoded, and the cycle continues endlessly.
-</p>
-
-<p>
-  Morse Code Studio includes an automatic <strong>loop-detection
-  mechanism</strong>. It continuously compares the most recent characters
-  sent to outputs with those arriving from inputs. When <strong>six or more
-  consecutive characters</strong> match within a sliding five-second window,
-  the application concludes that a loop is occurring and temporarily
-  <strong>suppresses all output routing</strong> for an eight-second
-  cooldown period. If the loop triggers again immediately after the
-  cooldown expires, the cooldown increases linearly (up to a maximum of
-  32 seconds).
-</p>
-
-<p>
-  Only an echo that comes back through a <strong>different input</strong>
-  counts (for example characters keyed with the keyboard and then heard
-  again by the CW Tone Decoder). One input repeating itself, such as a
-  station sending its call twice or you keying &ldquo;CQ CQ CQ&rdquo;, is
-  never treated as a loop.
-</p>
-
-<p>
-  While a loop is suppressed a <strong>yellow warning banner</strong>
-  appears at the top of the page with a brief explanation. You can dismiss
-  the banner manually by clicking the &times; button, which also clears
-  the suppression immediately.
-</p>
-
-<h3>Relay Exclusion</h3>
-<p>
-  Characters arriving from a <strong>relay-allowed</strong> input path are
-  excluded from loop detection. An input path is relay-allowed when the
-  input mapping appears in at least one output mapping&rsquo;s
-  <strong>Relay from&hellip;</strong> list (&sect;7.1 for Serial, &sect;7.3
-  for MIDI). This means deliberately relayed traffic &mdash; e.g. a MIDI
-  input on one device being replayed on a MIDI output on a different
-  device &mdash; will not trigger the loop detector, even if the same
-  callsign or character sequence is sent repeatedly.
-</p>
-
-<h3>Avoiding Loops</h3>
-<ul>
-  <li>Use <strong>TX only</strong> on outputs that feed back into an input
-      you are monitoring (e.g. if your radio's sidetone goes into the CW
-      audio input, set the serial output to TX only).</li>
-  <li>When using Firebase RTDB, ensure the channel is configured so that
-      received characters are not re-published back to the same channel.</li>
-  <li>When re-keying received morse through a WinKeyer or serial port,
-      make sure the resulting signal does not reach an active input.</li>
-</ul>

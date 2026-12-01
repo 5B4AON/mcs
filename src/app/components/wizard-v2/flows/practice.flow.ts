@@ -44,14 +44,14 @@ export const PRACTICE_FLOW: WizardFlow = {
       id: 'content',
       title: 'What do you want to copy?',
       intro: 'Choose the content: random characters, words, callsigns, Koch method lessons or a book of your own, how many groups to play in a round and, for characters, which kinds to use.',
-      helpSection: 's3-5',
+      helpSection: 's10-1',
       items: [{ item: 'practice-content' }],
     },
     {
       id: 'book',
       title: 'Which book or text?',
       intro: 'Choose a file, type or paste your own text, or give a web address. A book has no rounds. It loads as soon as you choose it. You choose how to check your copy on the next page.',
-      helpSection: 's3-7',
+      helpSection: 's10-3',
       when: ebook,
       items: [{ item: 'practice-book' }],
     },
@@ -59,7 +59,7 @@ export const PRACTICE_FLOW: WizardFlow = {
       id: 'feedback',
       title: 'How do you check your copy?',
       intro: 'Type-along: type what you hear, then check it. Blurred hides the text until you peek, and Listen only shows it as it plays. The Koch method is always Type-along. More rounds give a score for each round and an average. A book has no rounds: it starts as Listen only, and Blurred and Type-along keep the text still to come blurred (Type-along also scores your typing at the end of the book).',
-      helpSection: 's3-5',
+      helpSection: 's10-1',
       items: [{ item: 'practice-feedback' }],
     },
     speedStep({ encoder: true }, {
@@ -74,7 +74,7 @@ export const PRACTICE_FLOW: WizardFlow = {
       level: 'expert',
       title: 'Where does the practice go?',
       intro: 'This device only is the safe choice: the practice is heard through the sidetone and nothing is sent to serial, MIDI, WinKeyer or online outputs. Full pipeline also sends it to the outputs you have already switched on in Settings. This guide never switches an output on.',
-      helpSection: 's3-5',
+      helpSection: 's10-1',
       items: [{ item: 'practice-pipeline' }],
     },
     {
@@ -82,7 +82,7 @@ export const PRACTICE_FLOW: WizardFlow = {
       level: 'expert',
       title: 'Who is practising?',
       intro: 'Optional. Direction says whether the practice counts as received (RX) or sent (TX) Morse. A name and colour label the practice text where names are shown.',
-      helpSection: 's3-5',
+      helpSection: 's10-1',
       items: [{ item: 'practice-identity' }],
     },
     soundStep({
