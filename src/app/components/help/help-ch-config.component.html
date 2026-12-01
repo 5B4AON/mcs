@@ -541,3 +541,23 @@ QSL VIA LOTW GL 73 88 &lt;SK&gt;</pre>
   Mic Bias Input (&sect;7.9) uses the same key as a straight key, so only one
   of the two can be on.
 </p>
+
+<div class="example-box">
+  <div class="example-title">Bluetooth headsets</div>
+  <p>
+    A Bluetooth headset button does not arrive as a key. It arrives as a
+    Pause or Play request from the browser's media session, which the browser
+    sends only to a page that is playing media. So while Media Play/Pause is
+    on, the app plays a silent sound in the background (it makes no noise and
+    sends nothing anywhere) and puts it back to &ldquo;playing&rdquo; after every
+    press. Either request counts as a press, and when a device sends both a key
+    and a media session request for the same press, the first one counts.
+  </p>
+  <p>
+    Many Bluetooth headsets alternate Pause and Play, and the browser passes on
+    only the Pause while it believes the sound is playing, so with such a
+    headset about <strong>every second press</strong> is reported (tested with
+    Chrome on Android). A wired headset or a keyboard media key reports every
+    press.
+  </p>
+</div>

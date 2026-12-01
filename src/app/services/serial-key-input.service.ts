@@ -27,8 +27,8 @@ const SERIAL_FILTERS: SerialPortFilter[] = [
   { usbVendorId: 0x2E8A },  // Raspberry Pi (Pico)
 ];
 
-/** Per-signal debounce tracking  */
-interface DebounceEntry { pending: boolean; since: number; confirmed: boolean; }
+/** Per-signal debounce tracking: `changedAt` is when the last accepted change happened (the lockout starts there) */
+interface DebounceEntry { confirmed: boolean; changedAt: number; }
 
 /** Connection state for a single physical serial port */
 interface PortConnectionState {
@@ -36,6 +36,8 @@ interface PortConnectionState {
   owned: boolean;
   sharing: boolean;
   pollTimer: ReturnType<typeof setInterval> | null;
+  /** True while a getSignals() request is waiting, so polls never overlap */
+  reading: boolean;
   disconnectHandler: (() => void) | null;
   debounce: Record<SerialInputPin, DebounceEntry>;
   signals: Record<SerialInputPin, boolean>;
@@ -79,10 +81,10 @@ function newKeyerState(): MappingKeyerState {
 /** Create a fresh debounce bank for all four input pins */
 function newDebounceBank(): Record<SerialInputPin, DebounceEntry> {
   return {
-    dsr: { pending: false, since: 0, confirmed: false },
-    cts: { pending: false, since: 0, confirmed: false },
-    dcd: { pending: false, since: 0, confirmed: false },
-    ri:  { pending: false, since: 0, confirmed: false },
+    dsr: { confirmed: false, changedAt: -Infinity },
+    cts: { confirmed: false, changedAt: -Infinity },
+    dcd: { confirmed: false, changedAt: -Infinity },
+    ri:  { confirmed: false, changedAt: -Infinity },
   };
 }
 
@@ -331,6 +333,7 @@ export class SerialKeyInputService implements OnDestroy {
       owned: false,
       sharing: false,
       pollTimer: null,
+      reading: false,
       disconnectHandler: null,
       debounce: newDebounceBank(),
       signals: { dsr: false, cts: false, dcd: false, ri: false },
@@ -428,9 +431,20 @@ export class SerialKeyInputService implements OnDestroy {
   /**
    * Read all input signals from a port, apply per-signal debounce,
    * and route debounced state changes to the keyer for each mapping.
+   *
+   * Runs outside Angular's zone; only a real change (or an error) enters it,
+   * so polling every few milliseconds causes no change detection.
+   *
+   * Debounce is a lockout, not a delay: the first edge is accepted at once and
+   * further changes of that signal are ignored for `debounceMs`. A change seen
+   * during the lockout is still compared with the accepted state on every
+   * later poll, so a bounce that settles back never produces an event.
    */
   private readSignals(portIndex: number, ps: PortConnectionState): void {
+    if (ps.reading) return;
+    ps.reading = true;
     ps.port.getSignals().then(signals => {
+      ps.reading = false;
       const now = performance.now();
 
       const raw = {
@@ -440,33 +454,35 @@ export class SerialKeyInputService implements OnDestroy {
         ri:  signals.ringIndicator,
       };
 
-      this.zone.run(() => {
-        for (const name of ['dsr', 'cts', 'dcd', 'ri'] as const) {
-          const d = ps.debounce[name];
-          const rawVal = raw[name];
-
-          if (rawVal !== d.pending) {
-            d.pending = rawVal;
-            d.since = now;
-          }
-
-          if (d.pending !== d.confirmed && (now - d.since) >= ps.debounceMs) {
-            const oldConfirmed = d.confirmed;
-            d.confirmed = d.pending;
-            ps.signals[name] = d.confirmed;
-
-            // Route state change to all mappings on this port
-            this.onPinChanged(portIndex, name, d.confirmed, oldConfirmed);
-          }
+      const changes: { name: SerialInputPin; value: boolean; old: boolean }[] = [];
+      for (const name of ['dsr', 'cts', 'dcd', 'ri'] as const) {
+        const d = ps.debounce[name];
+        if (raw[name] !== d.confirmed && (now - d.changedAt) >= ps.debounceMs) {
+          changes.push({ name, value: raw[name], old: d.confirmed });
+          d.confirmed = raw[name];
+          d.changedAt = now;
+          ps.signals[name] = d.confirmed;
         }
-        ps.lastError = null;
-        // Trigger signal update for UI reactivity
-        this.portStates.set(new Map(this.portStates()));
-      });
+      }
+
+      if (changes.length > 0 || ps.lastError !== null) {
+        this.zone.run(() => {
+          ps.lastError = null;
+          for (const c of changes) {
+            // Route state change to all mappings on this port
+            this.onPinChanged(portIndex, c.name, c.value, c.old);
+          }
+          // Trigger signal update for UI reactivity
+          this.portStates.set(new Map(this.portStates()));
+        });
+      }
     }).catch((e: any) => {
+      ps.reading = false;
+      const message = e.message ?? 'getSignals() failed';
+      if (ps.lastError === message) return;
       this.zone.run(() => {
-        ps.lastError = e.message ?? 'getSignals() failed';
-        this.lastError.set(ps.lastError);
+        ps.lastError = message;
+        this.lastError.set(message);
       });
     });
   }
@@ -563,13 +579,15 @@ export class SerialKeyInputService implements OnDestroy {
     const clamped = Math.max(SerialKeyInputService.MIN_POLL_INTERVAL,
       Math.min(SerialKeyInputService.MAX_POLL_INTERVAL, ps.pollInterval));
     this.readSignals(portIndex, ps);
-    ps.pollTimer = setInterval(() => {
-      if (ps.port) {
-        this.readSignals(portIndex, ps);
-      } else {
-        this.stopPolling(ps);
-      }
-    }, clamped);
+    this.zone.runOutsideAngular(() => {
+      ps.pollTimer = setInterval(() => {
+        if (ps.port) {
+          this.readSignals(portIndex, ps);
+        } else {
+          this.stopPolling(ps);
+        }
+      }, clamped);
+    });
   }
 
   /** Stop polling a specific port */

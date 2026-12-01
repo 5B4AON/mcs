@@ -153,7 +153,7 @@ flowchart TB
 | Parameter | Value |
 |-----------|-------|
 | Velocity | 127 |
-| Debounce | 5 ms |
+| Debounce lockout | 5 ms (a change is sent at once; the pin is then ignored for 5 ms, so no latency is added) |
 | **Input** notes (Arduino → PC): | |
 | Straight Key (Pin 1) | Ch 1, 60 (C4) |
 | Dit Paddle (Pin 2) | Ch 1, 62 (D4) |

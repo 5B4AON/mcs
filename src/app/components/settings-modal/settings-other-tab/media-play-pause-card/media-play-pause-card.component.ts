@@ -27,7 +27,8 @@ import { ItemShellComponent } from '../../../settings-items/item-shell/item-shel
   <div class="cw-hint">
     A headset button or a keyboard media key (Play/Pause) does what Enter or the Play/Pause button does on
     the screen you are on, in the main screen and in full screen. Your browser must pass media keys to the page.
-    Not expected to work on iPhone or iPad (iOS).
+    A silent sound plays in the background while this is on, because browsers send headset buttons only to a
+    page that is playing media. Not expected to work on iPhone or iPad (iOS).
     <app-help-link-button section="s11-7" label="Help: Media Play/Pause" />
   </div>
   <ul class="mpp-list">
@@ -38,7 +39,9 @@ import { ItemShellComponent } from '../../../settings-items/item-shell/item-shel
     <li><strong>Loaded audio file:</strong> plays or pauses it.</li>
   </ul>
   <div class="cw-hint">
-    It does nothing while a dialog is open or while the CW decoder is listening.
+    It does nothing while a dialog is open or while the CW decoder is listening. Some Bluetooth headsets send
+    Pause and Play alternately and the browser passes on only one of them, so about every second press may not
+    be reported; a wired headset or a keyboard media key reports every press.
   </div>
   @if (settings.settings().mediaPlayPauseEnabled && settings.settings().micBiasInputEnabled) {
     <div class="conflict-warning">

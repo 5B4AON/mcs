@@ -47,7 +47,7 @@ export class SerialInputMappingEditorComponent implements OnInit, OnChanges, OnD
   @Input() mapping: SerialInputMapping = {
     enabled: true, mode: 'straightKey', pin: 'dsr', dahPin: 'cts',
     invert: false, source: 'rx', reversePaddles: false,
-    paddleMode: 'iambic-b', portIndex: -1, pollInterval: 10,
+    paddleMode: 'iambic-b', portIndex: -1, pollInterval: 5,
     debounceMs: 5, name: '', color: '',
   };
 
@@ -68,7 +68,7 @@ export class SerialInputMappingEditorComponent implements OnInit, OnChanges, OnD
   editReversePaddles = false;
   editPaddleMode: PaddleMode = 'iambic-b';
   editPortIndex = -1;
-  editPollInterval = 10;
+  editPollInterval = 5;
   editDebounceMs = 5;
   editName = '';
   editColor = '';
@@ -175,7 +175,7 @@ export class SerialInputMappingEditorComponent implements OnInit, OnChanges, OnD
   onPollIntervalChange(event: Event): void {
     const el = event.target as HTMLInputElement;
     let val = Math.round(parseFloat(el.value));
-    if (isNaN(val)) val = 10;
+    if (isNaN(val)) val = 5;
     val = Math.max(SerialKeyInputService.MIN_POLL_INTERVAL, Math.min(SerialKeyInputService.MAX_POLL_INTERVAL, val));
     el.value = String(val);
     this.editPollInterval = val;

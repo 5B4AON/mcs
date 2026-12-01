@@ -134,12 +134,15 @@ const byte MIDI_VELOCITY = 127;
 // DEBOUNCE
 // ============================================================
 // Mechanical switches bounce for a few milliseconds when they
-// make or break contact. This delay filters out the noise.
-// Increase it if you see ghost characters; decrease for faster
-// response with high-quality switches.
+// make or break contact. A change is sent the moment it is seen
+// (no added delay); after that, the pin is ignored for this long
+// so the bounce cannot send extra messages. Increase it if you
+// see ghost characters. A press or release shorter than this
+// cannot be reported, so keep it well below one dit.
 
-/** Debounce interval in milliseconds */
+/** Lockout after each accepted change, in milliseconds */
 const unsigned long DEBOUNCE_MS = 5;
+const unsigned long DEBOUNCE_US = DEBOUNCE_MS * 1000UL;
 
 // ============================================================
 // LED INDICATORS
@@ -161,8 +164,7 @@ struct InputState {
   byte     channel;       // MIDI channel
   byte     note;          // MIDI note to send
   bool     pressed;       // current debounced state (true = closed)
-  bool     rawLast;       // last raw reading
-  unsigned long lastEdge; // millis() of last raw state change
+  unsigned long changedAt; // micros() of the last accepted change
 };
 
 /** Maps one output channel+note combination to its GPIO pin. */
@@ -231,7 +233,7 @@ void setup() {
       // Input: enable internal pull-up; when switch is open the
       // pin reads HIGH, when shorted to GND it reads LOW.
       pinMode(pins[i], INPUT_PULLUP);
-      inputs[numInputs] = { pins[i], chs[i], notes[i], false, false, 0 };
+      inputs[numInputs] = { pins[i], chs[i], notes[i], false, 0 };
       numInputs++;
     } else {
       // Output: start LOW (off).
@@ -251,28 +253,23 @@ void setup() {
 // MAIN LOOP
 // ============================================================
 void loop() {
-  unsigned long now = millis();
+  unsigned long now = micros();
   bool anyInputPressed = false;
 
   // --- 1. Scan input pins (debounced) ---
   for (int i = 0; i < numInputs; i++) {
     bool raw = (digitalRead(inputs[i].pin) == LOW);  // LOW = closed
 
-    // Detect raw state change → reset debounce timer
-    if (raw != inputs[i].rawLast) {
-      inputs[i].rawLast  = raw;
-      inputs[i].lastEdge = now;
-    }
-
-    // Accept new state only after it has been stable for DEBOUNCE_MS
-    if ((now - inputs[i].lastEdge) >= DEBOUNCE_MS) {
-      if (raw != inputs[i].pressed) {
-        inputs[i].pressed = raw;
-        if (raw) {
-          sendNoteOn(inputs[i].channel, inputs[i].note, MIDI_VELOCITY);
-        } else {
-          sendNoteOff(inputs[i].channel, inputs[i].note);
-        }
+    // Accept a change at once, unless the pin changed less than DEBOUNCE_MS ago.
+    // A bounce that settles back to the reported state sends nothing; one that
+    // settles on the other state is accepted as soon as the lockout ends.
+    if (raw != inputs[i].pressed && (now - inputs[i].changedAt) >= DEBOUNCE_US) {
+      inputs[i].pressed   = raw;
+      inputs[i].changedAt = now;
+      if (raw) {
+        sendNoteOn(inputs[i].channel, inputs[i].note, MIDI_VELOCITY);
+      } else {
+        sendNoteOff(inputs[i].channel, inputs[i].note);
       }
     }
 

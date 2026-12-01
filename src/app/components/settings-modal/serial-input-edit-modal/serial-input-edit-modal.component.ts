@@ -33,7 +33,7 @@ export class SerialInputEditModalComponent {
   @Input() mapping: SerialInputMapping = {
     enabled: true, mode: 'straightKey', pin: 'dsr', dahPin: 'cts',
     invert: false, source: 'rx', reversePaddles: false,
-    paddleMode: 'iambic-b', portIndex: -1, pollInterval: 10,
+    paddleMode: 'iambic-b', portIndex: -1, pollInterval: 5,
     debounceMs: 5, name: '', color: '',
   };
 

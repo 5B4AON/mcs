@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.27.4] - 2026-12-01
+
+### Added
+
+- **Bluetooth headset buttons for Media Play/Pause** — A Bluetooth headset button does not arrive as a key; the browser reports it as a media session Pause or Play request, and only to a page that is playing media. While Media Play/Pause is on (and the Mic Bias Input off), the app now listens for those requests as well as for the media key, and loops a generated silent sound in the background (no noise, nothing sent anywhere; if the browser refuses to start it, it starts on your next tap or key press) so the browser sends the buttons to the page. After each press the sound is put back to "playing", so the next press again arrives as a Pause. The first of the key and the media session request counts when a device sends both for one press. Tested on Chrome for Android with a Bluetooth headset: the headset alternates Pause and Play and the browser drops the Play while it believes the sound is playing, so about every second press is reported (pausing or flipping the sound, a new sound element, a paused session and delayed flips did no better overall); a wired headset or a keyboard media key reports every press. Help 11.7.
+
+### Changed
+
+- **Faster key response** — A serial (DSR/CTS/DCD/RI) key or paddle press is now reported at once, and the Debounce setting is a lockout after each change instead of a delay: a change is accepted on the first poll that sees it, and further changes of that signal are ignored for the debounce time. This removes about one poll interval (10 ms with the old default) from every press. Polling no longer runs change detection while nothing changes, and a new serial mapping polls every 5 ms (was 10 ms); existing mappings keep their saved value.
+- **Arduino sketches** — Both MIDI interface sketches (Pro Micro and nRF52840) now send a press or release the moment it is seen and then ignore that pin for the debounce time (still 5 ms), timed with `micros()`, instead of waiting 5 ms before sending. This removes 4–5 ms of delay from every key edge. Re-flash the sketches to get it; the debounce note in `arduino/README.md` is updated.
+- **Sidetone attack and release** — The sidetone for a live key now rises and falls with a 2 ms time constant instead of 5 ms (about 4–5 ms from 10 % to 90 %, still free of clicks), so the tone starts and stops a few milliseconds sooner.
+
 ## [2.27.3] - 2026-12-01
 
 ### Fixed

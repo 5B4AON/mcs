@@ -24,6 +24,8 @@ const KEEP_ALIVE_LEVELS: Record<Exclude<OutputKeepAlive, 'off'>, { noise: number
 
 /** The keep-alive fades out this long before a placed tone and this long after the last tone (seconds) */
 const KEEP_ALIVE_LEAD_S = 0.06;
+/** Time constant of the sidetone's attack and release for a live key (about 4–5 ms from 10 % to 90 %, click-free) */
+const KEY_RAMP_S = 0.002;
 const KEEP_ALIVE_HOLD_S = 0.4;
 
 const KEEP_ALIVE_SUB_HZ = 10;
@@ -156,7 +158,7 @@ export class AudioOutputService {
   keyDown(source: 'rx' | 'tx' = 'tx'): void {
     if (!this.started) return;
     const s = this.settings.settings();
-    const ramp = 0.005;
+    const ramp = KEY_RAMP_S;
     this.keyHeld = true;
     // A key-down that waited for a resume must not turn the tone on after the key-up that followed it
     this.whenRunning(() => { if (this.keyHeld) this.applyKeyDown(s, ramp, source); });
@@ -179,7 +181,7 @@ export class AudioOutputService {
   /** Key up */
   keyUp(): void {
     if (!this.started) return;
-    const ramp = 0.005;
+    const ramp = KEY_RAMP_S;
     this.keyHeld = false;
     this.whenRunning(() => this.applyKeyUp(ramp));
   }
@@ -191,7 +193,7 @@ export class AudioOutputService {
    */
   releaseIfIdle(): void {
     if (!this.started || this.keyHeld) return;
-    this.applyKeyUp(0.005);
+    this.applyKeyUp(KEY_RAMP_S);
   }
 
   private applyKeyUp(ramp: number): void {
