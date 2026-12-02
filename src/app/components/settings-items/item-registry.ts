@@ -27,6 +27,8 @@ import {
 } from './send-practice/send-practice-item.model';
 import { TextBlurItemComponent } from './text-blur/text-blur-item.component';
 import { TEXT_BLUR_DESCRIPTOR } from './text-blur/text-blur-item.model';
+import { StartCountdownItemComponent } from './start-countdown/start-countdown-item.component';
+import { START_COUNTDOWN_DESCRIPTOR } from './start-countdown/start-countdown-item.model';
 import { ShowProsignsItemComponent } from './show-prosigns/show-prosigns-item.component';
 import { SHOW_PROSIGNS_DESCRIPTOR } from './show-prosigns/show-prosigns-item.model';
 import { ProsignActionsItemComponent } from './prosign-actions/prosign-actions-item.component';
@@ -138,6 +140,7 @@ export const ITEM_REGISTRY: Record<string, RegisteredItem> = {
   'midi-input': { component: MidiInputItemComponent, descriptor: MIDI_INPUT_DESCRIPTOR },
   'keyboard-keyer': { component: KeyboardKeyerItemComponent, descriptor: KEYBOARD_KEYER_DESCRIPTOR },
   farnsworth: { component: FarnsworthItemComponent, descriptor: FARNSWORTH_DESCRIPTOR },
+  'start-countdown': { component: StartCountdownItemComponent, descriptor: START_COUNTDOWN_DESCRIPTOR },
   'encoder-speed': { component: SpeedItemComponent, descriptor: ENCODER_SPEED_DESCRIPTOR, inputs: { show: ['encoder'] } },
   'keyer-speed': { component: SpeedItemComponent, descriptor: KEYER_SPEED_DESCRIPTOR, inputs: { show: ['keyer'] } },
   'rx-speed': { component: SpeedItemComponent, descriptor: RX_SPEED_DESCRIPTOR, inputs: { show: ['rx'] } },

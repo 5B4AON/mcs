@@ -14,6 +14,7 @@ import {
   atLeast, answerAt, audienceOf, blurOn, chosenKeys, chosenRewards, rewardPicks, conversationView, describeSpeed, fontSize, inFamily, isScenario,
   participantCount, presetNameFor, rewardProblems, rewardsActive, runSheetFor, scenarioOf, scenariosFor, sendPracticeIds,
   forAudience, speedPlan, summaryFor, typingMode, usesKey, viaPhone, withWantedMappings,
+  countdownAsked, countdownOn, countdownSeconds, startsOnPress,
 } from './teach-scenarios';
 
 /*
@@ -564,6 +565,34 @@ const PAUSES_STEP: WizardStep = {
   }],
 };
 
+/** The Start Countdown: asked where the class waits for the teacher to press Start or Enter. */
+const COUNTDOWN_STEP: WizardStep = {
+  id: 'countdown',
+  level: 'intermediate',
+  title: 'Count down before it starts?',
+  intro: 'When you press Start or Enter, a big countdown can show on the screen first, so everyone has time to get ready to listen and copy. It shows again each time you go on after a pause. Pressing the button again skips it.',
+  helpSection: 's10-6',
+  when: all(inScenario, startsOnPress),
+  questions: [{
+    id: 'countdown', label: 'Countdown', kind: 'single', default: '5',
+    optionsFrom: ctx => {
+      const options: QuestionOption[] = [
+        { value: '3', label: '3 seconds', hint: 'A short warning.' },
+        { value: '5', label: '5 seconds', hint: 'Time for everyone to settle and pick up a pencil.' },
+        { value: '10', label: '10 seconds', hint: 'A long warning, for a large or noisy room.' },
+        { value: 'none', label: 'No countdown', hint: 'The Morse starts as soon as you press the button.' },
+      ];
+      if (ctx.level !== 'expert') return options;
+      return [...options, {
+        value: 'exact',
+        label: 'Exact number of seconds',
+        hint: 'Anything from 3 to 10 seconds.',
+        number: { id: 'exactCountdown', label: 'Seconds', min: 3, max: 10, start: 5 },
+      }];
+    },
+  }],
+};
+
 function rewardOptions(ctx: ConditionContext): QuestionOption[] {
   const audience = audienceOf(ctx);
   const kids = audience === 'kids';
@@ -784,6 +813,10 @@ const FORCED: ForcedSetting[] = [
   { key: 'farnsworthEffectiveWpm', value: ctx => speedPlan(ctx).effective, label: ctx => `Overall speed with the pauses: ${describeSpeed(speedPlan(ctx).effective)}`, when: all(playsMorse, stretched) },
   { key: 'farnsworthAppliesTo', value: 'both', label: 'Use the longer pauses for everything played here', when: all(playsMorse, stretched) },
 
+  // Start countdown (asked from Intermediate up, where the class waits for Start or Enter)
+  { key: 'startCountdownEnabled', value: countdownOn, label: ctx => countdownOn(ctx) ? 'Count down before it starts, so the class can get ready' : 'No countdown before it starts', when: countdownAsked },
+  { key: 'startCountdownSeconds', value: countdownSeconds, label: ctx => `Countdown of ${countdownSeconds(ctx)} seconds`, when: countdownOn },
+
   // The full screen
   { key: 'fullscreenFontSize', value: fontSize, label: ctx => `Make the full-screen text ×${(fontSize(ctx) / 24).toFixed(1)} the standard size`, when: inScenario },
   {
@@ -931,6 +964,7 @@ export const TEACH_FLOW: WizardFlow = {
     SPEED_STEP,
     KEY_SPEED_STEP,
     PAUSES_STEP,
+    COUNTDOWN_STEP,
     RUN_SHEET_STEP,
   ],
 };

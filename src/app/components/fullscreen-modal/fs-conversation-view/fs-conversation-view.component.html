@@ -140,7 +140,7 @@
   }
 </div>
 
-@if (kochHelpShown) {
+@if (kochHelpShown || kochHelp.mode() === 'countdown') {
   <app-koch-help-overlay #kochOverlay />
 }
 @if (celebrating) {

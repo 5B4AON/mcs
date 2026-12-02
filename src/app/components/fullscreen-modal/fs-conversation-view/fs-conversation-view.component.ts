@@ -23,6 +23,7 @@ import { EbookReaderComponent } from '../../ebook-reader/ebook-reader.component'
 import { ebookReaderColors } from '../../ebook-reader/ebook-colors';
 import { SendPracticeService } from '../../../services/send-practice.service';
 import { KochHelpService } from '../../../services/koch-help.service';
+import { StartCountdownService } from '../../../services/start-countdown.service';
 import { TranscriptSaveService } from '../../../services/transcript-save.service';
 import { AudioFileService } from '../../../services/audio-file.service';
 import { AudioFilePlayerComponent } from '../../audio-file-player/audio-file-player.component';
@@ -220,6 +221,7 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
     public sendPractice: SendPracticeService,
     public ebook: EbookService,
     public kochHelp: KochHelpService,
+    private startCountdown: StartCountdownService,
     public transcriptSave: TranscriptSaveService,
     public audioFile: AudioFileService,
     private clear: ClearService,
@@ -520,8 +522,23 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
 
   /** Start or stop the current encoder transmission. */
   toggleTx(): void {
-    this.encoder.toggleTx();
+    this.toggleEncoder();
     this.requestTypeInputFocus();
+  }
+
+  /** Pause or stop a send; start or resume one (a paused replay too) after the Start Countdown when it is on. */
+  private toggleEncoder(): void {
+    if (this.encoder.isSending()) {
+      this.encoder.toggleTx();
+    } else if (this.encoder.replayPending()) {
+      this.startCountdown.run(() => {
+        if (!this.encoder.isSending()) this.encoder.startTx();
+      }, { resuming: true, replay: true });
+    } else if (this.hasTextToTransmit) {
+      this.startCountdown.run(() => {
+        if (!this.encoder.isSending()) this.encoder.startTx();
+      }, { resuming: this.encoder.sentIndex() > 0 });
+    }
   }
 
   /** Start, check or advance Send practice (the single practice button). */
@@ -643,11 +660,25 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
   /** Enter in Send on Enter: queue the draft behind the unsent text with a space, or start the new text; with no draft it starts or pauses the send. */
   private enterInTypeMode(): void {
     const draft = this.clear.fullscreenDraft().trim();
-    this.clear.fullscreenDraft.set('');
     if (!draft) {
-      this.encoder.toggleTx();
+      this.clear.fullscreenDraft.set('');
+      this.toggleEncoder();
       return;
     }
+    if (this.encoder.replayPending()) this.encoder.stopReplay();
+    // Text queued behind a send that is running needs no countdown; a new start waits for it, with the draft still on screen
+    const buffer = this.encoder.buffer();
+    if (this.encoder.isSending() && buffer.length > this.encoder.sentIndex()) {
+      this.sendDraft();
+      return;
+    }
+    this.startCountdown.run(() => this.sendDraft(), { resuming: this.encoder.buffer().length > this.encoder.sentIndex() && this.encoder.sentIndex() > 0 });
+  }
+
+  private sendDraft(): void {
+    const draft = this.clear.fullscreenDraft().trim();
+    this.clear.fullscreenDraft.set('');
+    if (!draft) return;
     if (this.encoder.replayPending()) this.encoder.stopReplay();
     const buffer = this.encoder.buffer();
     if (buffer.length > this.encoder.sentIndex()) {

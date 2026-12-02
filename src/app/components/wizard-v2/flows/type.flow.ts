@@ -3,7 +3,8 @@
  */
 
 import { WizardFlow } from '../engine/flow-types';
-import { farnsworthStep, screenForced, screenStep, soundStep, speedStep } from './shared-steps';
+import { farnsworthStep, screenForced, screenStep, soundStep, speedStep, startCountdownStep } from './shared-steps';
+import { settingIs } from '../engine/conditions';
 import { farnsworthProblems, sidetoneProblems } from './direction-checks';
 
 /**
@@ -51,6 +52,10 @@ export const TYPE_FLOW: WizardFlow = {
     farnsworthStep({
       applies: 'tx', level: 'intermediate',
       validate: ctx => farnsworthProblems(ctx.settings, [ctx.settings.encoderSource], 'the text you type'),
+    }),
+    startCountdownStep({
+      when: settingIs('encoderMode', 'enter'),
+      intro: 'Optional. When you press Enter to play your text, a big countdown shows first, and again each time you go on after a pause, so people listening can get ready. Pressing Enter again skips it. Live mode has nothing to start, so it has no countdown.',
     }),
     soundStep({
       detail: 'The text you type is played through it. Radio, serial, MIDI and online outputs are not touched.',

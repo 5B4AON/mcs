@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.0] - 2026-12-02
+
+### Added
+
+- **Start Countdown** — A new card in Settings → Practice counts down on the screen (3 to 10 seconds, with a slider and round − / + buttons) before anything starts playing, so people listening can get ready. It applies to Send on Enter (main screen and full screen), Copy practice and Send practice, including a next round, a retry and an e-book. Two options, both off by default: **Apply when resuming after a pause** counts down again when you go on after a pause, and **Apply on replay** counts down before the replay button plays (a paused replay counts down again on resume only when both are ticked). Pressing Play, Start or Enter again during the countdown skips it. The numbers show over the text on the main screen and in every full-screen view. Live mode, "Hear it first", the Koch lesson help and the audio-file Play button are not counted down. Help section 10.6 describes it.
+- **Start Countdown in the guides** — The Type (Send on Enter only), Practice and Send Practice guides have a "Count down before it starts?" step from Intermediate up, and the Teach guide asks about it where the class waits for Start or Enter (3, 5 or 10 seconds, none, or an exact number for Experts), with a line in the review and in the run sheet.
+
+### Changed
+
+- **Koch lessons no longer count down by themselves** — The first Start of a Koch lesson still plays its new characters, and the next Start now begins the round at once. The 3-2-1 that used to follow is gone; turn on Start Countdown if you want one before every start.
+- **Countdown digits have a smooth outline** — The black outline around the countdown numbers (and the Koch lesson letters) is now rounded, without the sharp spikes that stuck out of digits such as 4 and 7.
+
 ## [2.27.4] - 2026-12-01
 
 ### Added

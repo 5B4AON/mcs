@@ -4,7 +4,7 @@
 
 import { settingIs } from '../engine/conditions';
 import { Condition, WizardFlow } from '../engine/flow-types';
-import { farnsworthStep, soundStep, speedStep } from './shared-steps';
+import { farnsworthStep, soundStep, speedStep, startCountdownStep } from './shared-steps';
 import { farnsworthProblems, sidetoneProblems } from './direction-checks';
 
 /** The book is the content: scoring and rounds make no sense, so that page gives way to the book's own (its feedback choice is on the book page). */
@@ -85,6 +85,9 @@ export const PRACTICE_FLOW: WizardFlow = {
       helpSection: 's10-1',
       items: [{ item: 'practice-identity' }],
     },
+    startCountdownStep({
+      intro: 'Optional. A big countdown (3 to 10 seconds) shows before each round starts, and again each time you go on after a pause, so you can get ready to copy. Pressing Start again skips it.',
+    }),
     soundStep({
       detail: 'Practice sequences are played through it. Make sure it is on and at a comfortable volume.',
       validate: ctx => sidetoneProblems(ctx.settings, [ctx.settings.practiceSource], 'the practice'),

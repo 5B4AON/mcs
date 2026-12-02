@@ -1,15 +1,15 @@
 /** Single source of truth for the application version displayed in the UI. */
-export const APP_VERSION = '2.27.4';
+export const APP_VERSION = '2.28.0';
 
 /** Release date of APP_VERSION (YYYY-MM-DD, as in CHANGELOG.md); shown in the "What's new" list. Update it on every version bump. */
-export const APP_RELEASE_DATE = '2026-12-01';
+export const APP_RELEASE_DATE = '2026-12-02';
 
 /**
  * A very short note (a phrase or one brief sentence; up to three short sentences when several very important changes ship together) about the main user-visible changes in APP_VERSION, shown once
  * after an update in "What's new in vX.X.X" and again from Settings → Other → Updates.
  * Rewrite it on every version bump (the owner confirms or edits it).
  */
-export const WHATS_NEW = 'Media Play/Pause now works with Bluetooth headset buttons, plus faster keying response.';
+export const WHATS_NEW = 'New Start Countdown in Settings → Practice: count down before Send on Enter or a practice starts.';
 
 /** One entry of the "What's new" list: a version, its date and a short plain-language note about what a user can notice. */
 export interface VersionNote {

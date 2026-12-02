@@ -48,6 +48,7 @@ import { PracticeCompareComponent } from './components/practice-compare/practice
 import { MorsePatternComponent } from './components/morse-pattern/morse-pattern.component';
 import { KochHelpOverlayComponent } from './components/koch-help-overlay/koch-help-overlay.component';
 import { KochHelpService } from './services/koch-help.service';
+import { StartCountdownService } from './services/start-countdown.service';
 import { isTouchDevice } from './services/settings-common';
 import { FireworksComponent, MAIN_LAUNCH_DELAY_MS } from './components/fireworks/fireworks.component';
 import { CollapseDirective } from './components/collapse.directive';
@@ -310,6 +311,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     public ebook: EbookService,
     public sendPractice: SendPracticeService,
     public kochHelp: KochHelpService,
+    private startCountdown: StartCountdownService,
     private sendPracticeGate: SendPracticeGateService,
     public viewport: ViewportService,
     public installHint: InstallHintService,
@@ -1954,7 +1956,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     this.confirmedDestinations = destinations;
     if (action === 'replay') {
-      this.encoder.startReplay(this.pendingReplay.text, false, null, this.pendingReplay.shown);
+      this.startReplayNow(this.pendingReplay);
       return;
     }
     if (action === 'live-send') {
@@ -2033,27 +2035,39 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       if (this.encoder.replayMode()) this.encoder.pauseTx();
       else this.encoder.stopTx();
     } else if (this.encoder.replayPending()) {
-      this.encoder.startTx();
+      // A paused replay goes on
+      this.startCountdown.run(() => {
+        if (!this.encoder.isSending()) this.encoder.startTx();
+      }, { resuming: true, replay: true });
     } else {
-      if (this.settings.settings().encoderMode === 'live' && textarea.value.trim()) {
+      const mode = this.settings.settings().encoderMode;
+      if (mode === 'live' && textarea.value.trim()) {
         this.sendLiveText(textarea);
         return;
       }
-      // A paused send continues; text typed meanwhile is queued behind it
-      if (this.settings.settings().encoderMode === 'enter' && this.encoder.buffer().length > this.encoder.sentIndex()) {
-        this.appendEncoderText(textarea);
-        this.encoder.startTx();
-        return;
-      }
-      // In 'enter' mode, submit textarea text if there are characters to send
-      if (this.settings.settings().encoderMode === 'enter' && textarea.value.trim()) {
-        this.encoder.submitText(textarea.value);
-        textarea.value = '';
-        this.encoderInputHasText = false;
-      } else if (this.encoder.buffer().length > this.encoder.sentIndex()) {
-        // Resume sending remaining characters in buffer
-        this.encoder.startTx();
-      }
+      const unsent = this.encoder.buffer().length > this.encoder.sentIndex();
+      if (!unsent && !(mode === 'enter' && textarea.value.trim())) return;
+      // Starting, and resuming after a pause, wait for the Start Countdown when it is on
+      this.startCountdown.run(() => this.startEncoderTx(textarea), { resuming: unsent && this.encoder.sentIndex() > 0 });
+    }
+  }
+
+  private startEncoderTx(textarea: HTMLTextAreaElement): void {
+    if (this.encoder.isSending()) return;
+    // A paused send continues; text typed meanwhile is queued behind it
+    if (this.settings.settings().encoderMode === 'enter' && this.encoder.buffer().length > this.encoder.sentIndex()) {
+      this.appendEncoderText(textarea);
+      this.encoder.startTx();
+      return;
+    }
+    // In 'enter' mode, submit textarea text if there are characters to send
+    if (this.settings.settings().encoderMode === 'enter' && textarea.value.trim()) {
+      this.encoder.submitText(textarea.value);
+      textarea.value = '';
+      this.encoderInputHasText = false;
+    } else if (this.encoder.buffer().length > this.encoder.sentIndex()) {
+      // Resume sending remaining characters in buffer
+      this.encoder.startTx();
     }
   }
 
@@ -2476,7 +2490,12 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       this.openExternalConfirmation('replay', destinations);
       return;
     }
-    this.encoder.startReplay(request.text, false, null, request.shown);
+    this.startReplayNow(request);
+  }
+
+  /** Play the replay, after the Start Countdown when it is on for replays. */
+  private startReplayNow(request: ReplayRequest): void {
+    this.startCountdown.run(() => this.encoder.startReplay(request.text, false, null, request.shown), { replay: true });
   }
 
   toggleControlsKebab(): void {

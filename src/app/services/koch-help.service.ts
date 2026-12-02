@@ -2,7 +2,7 @@
  * Morse Code Studio
  */
 
-import { Injectable, computed, effect, signal } from '@angular/core';
+import { Injectable, computed, effect, signal, untracked } from '@angular/core';
 import { SettingsService } from './settings.service';
 import { MorseEncoderService } from './morse-encoder.service';
 import { MORSE_TABLE } from '../morse-table';
@@ -24,9 +24,6 @@ export interface KochHelpCell {
 /** How long the overlay stays after the sound ends. */
 const OVERLAY_LINGER_MS = 600;
 
-/** How long each number of the countdown is shown. */
-const COUNTDOWN_STEP_MS = 800;
-
 /** What the overlay is showing. */
 type KochHelpMode = 'help' | 'countdown' | null;
 
@@ -37,8 +34,10 @@ type KochHelpMode = 'help' | 'countdown' | null;
  * The sound is a local-only encoder replay (sidetone and vibration, never an external route);
  * the overlay follows the encoder's `replayProgress`. The first Start of each lesson in a page
  * session plays it automatically (`beforeRound`); the learner then presses Start again, which
- * shows a 3, 2, 1 countdown in the same overlay before the round begins. The help button plays
- * it again on request (`toggle`), also while a lesson is paused.
+ * begins the round. The help button plays it again on request (`toggle`), also while a lesson is paused.
+ *
+ * The same overlay shows the Start Countdown (`showCountdown`, driven by `StartCountdownService`);
+ * the lesson has no countdown of its own.
  */
 @Injectable({ providedIn: 'root' })
 export class KochHelpService {
@@ -77,9 +76,9 @@ export class KochHelpService {
 
   /** Lessons already introduced in this page session ("copy:3") */
   private readonly introduced = new Set<string>();
-  /** Lessons whose next Start shows the countdown (the help has just played) */
-  private readonly countdownDue = new Set<string>();
   private countdownTimer: ReturnType<typeof setInterval> | null = null;
+  /** What to do when the countdown on screen reaches its end */
+  private countdownProceed: (() => void) | null = null;
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
@@ -90,6 +89,12 @@ export class KochHelpService {
     // A replay that ends without completing was stopped or cleared: close the overlay
     effect(() => {
       if (this.playing() && !this.encoder.replayPending()) this.dismiss();
+    });
+    // A countdown belongs to the mode it was started in: leaving the mode drops it
+    const encoderMode = computed(() => this.settings.settings().encoderMode);
+    effect(() => {
+      encoderMode();
+      untracked(() => this.cancelPending());
     });
   }
 
@@ -112,40 +117,49 @@ export class KochHelpService {
     const kind = this.kind();
     if (kind && this.play(this.lesson(kind), kind) && !this.introduced.has(this.key(kind))) {
       this.introduced.add(this.key(kind));
-      this.countdownDue.add(this.key(kind));
     }
   }
 
   /**
    * Called by a practice before it begins a round. The first start of a Koch lesson plays the
-   * introduction and the learner presses Start again; that start shows the countdown and then
-   * calls `proceed`. Returns true when it took over (the caller does nothing), false when the
-   * caller should begin the round itself.
+   * introduction and the learner presses Start again. Returns true when it took over (the caller
+   * does nothing), false when the caller should begin the round itself.
    */
-  beforeRound(kind: KochHelpKind, proceed: () => void): boolean {
-    // Start pressed during the countdown: the round begins at once
-    if (this.mode() === 'countdown') {
-      this.cancelPending();
-      return false;
-    }
+  beforeRound(kind: KochHelpKind): boolean {
     if (this.kind() !== kind) return false;
     const key = this.key(kind);
     if (!this.introduced.has(key)) {
       this.introduced.add(key);
-      if (!this.play(this.lesson(kind), kind)) return false;
-      this.countdownDue.add(key);
-      return true;
+      return this.play(this.lesson(kind), kind);
     }
     // Start pressed during the introduction: skip the rest of it
     if (this.playing()) {
       this.encoder.stopReplay();
       this.dismiss();
     }
-    if (this.countdownDue.delete(key)) {
-      this.startCountdown(proceed);
-      return true;
-    }
     return false;
+  }
+
+  /** Count down `seconds` numbers (one per `stepMs`) in the overlay, then call `proceed`. */
+  showCountdown(seconds: number, stepMs: number, proceed: () => void): void {
+    this.clearTimers();
+    this.count.set(seconds);
+    this.countdownProceed = proceed;
+    this.mode.set('countdown');
+    this.countdownTimer = setInterval(() => {
+      if (this.count() > 1) {
+        this.count.update(n => n - 1);
+        return;
+      }
+      this.skipCountdown();
+    }, stepMs);
+  }
+
+  /** End the countdown on screen now and do what it was counting down to. */
+  skipCountdown(): void {
+    const proceed = this.countdownProceed;
+    this.dismiss();
+    proceed?.();
   }
 
   /** Drop a countdown that is running (the practice was aborted or started at once). */
@@ -174,20 +188,6 @@ export class KochHelpService {
     return true;
   }
 
-  private startCountdown(proceed: () => void): void {
-    this.clearTimers();
-    this.count.set(3);
-    this.mode.set('countdown');
-    this.countdownTimer = setInterval(() => {
-      if (this.count() > 1) {
-        this.count.update(n => n - 1);
-        return;
-      }
-      this.dismiss();
-      proceed();
-    }, COUNTDOWN_STEP_MS);
-  }
-
   private onCompleted(): void {
     if (!this.playing()) return;
     this.finished.set(true);
@@ -197,6 +197,7 @@ export class KochHelpService {
 
   private dismiss(): void {
     this.clearTimers();
+    this.countdownProceed = null;
     this.mode.set(null);
     this.finished.set(false);
   }

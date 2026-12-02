@@ -44,10 +44,45 @@
   font-size: min(42cqh, calc(60cqw / var(--n, 1)));
   line-height: 0.9;
   color: #fff;
-  /* Black outline so the letter reads on any text behind it */
-  -webkit-text-stroke: 0.07em #000;
-  paint-order: stroke fill;
-  text-shadow: 0 1px 4px #000;
+  /* Black outline so the letter reads on any text behind it: rings of shadows, because a text stroke has mitred corners that stick out as spikes on digits such as 4 and 7 */
+  text-shadow:
+    0.0360em 0.0000em 0 #000,
+    0.0348em 0.0093em 0 #000,
+    0.0312em 0.0180em 0 #000,
+    0.0255em 0.0255em 0 #000,
+    0.0180em 0.0312em 0 #000,
+    0.0093em 0.0348em 0 #000,
+    0.0000em 0.0360em 0 #000,
+    -0.0093em 0.0348em 0 #000,
+    -0.0180em 0.0312em 0 #000,
+    -0.0255em 0.0255em 0 #000,
+    -0.0312em 0.0180em 0 #000,
+    -0.0348em 0.0093em 0 #000,
+    -0.0360em 0.0000em 0 #000,
+    -0.0348em -0.0093em 0 #000,
+    -0.0312em -0.0180em 0 #000,
+    -0.0255em -0.0255em 0 #000,
+    -0.0180em -0.0312em 0 #000,
+    -0.0093em -0.0348em 0 #000,
+    -0.0000em -0.0360em 0 #000,
+    0.0093em -0.0348em 0 #000,
+    0.0180em -0.0312em 0 #000,
+    0.0255em -0.0255em 0 #000,
+    0.0312em -0.0180em 0 #000,
+    0.0348em -0.0093em 0 #000,
+    0.0180em 0.0000em 0 #000,
+    0.0156em 0.0090em 0 #000,
+    0.0090em 0.0156em 0 #000,
+    0.0000em 0.0180em 0 #000,
+    -0.0090em 0.0156em 0 #000,
+    -0.0156em 0.0090em 0 #000,
+    -0.0180em 0.0000em 0 #000,
+    -0.0156em -0.0090em 0 #000,
+    -0.0090em -0.0156em 0 #000,
+    -0.0000em -0.0180em 0 #000,
+    0.0090em -0.0156em 0 #000,
+    0.0156em -0.0090em 0 #000,
+    0 0.02em 0.06em #000;
 }
 .kh-symbols {
   display: block;

@@ -6,6 +6,7 @@ import { Injectable, computed, effect, signal, untracked } from '@angular/core';
 import { SettingsService } from './settings.service';
 import { MorseEncoderService } from './morse-encoder.service';
 import { KochHelpService } from './koch-help.service';
+import { StartCountdownService } from './start-countdown.service';
 import { MorseDecoderService, TaggedEntry } from './morse-decoder.service';
 import { DisplayBufferService } from './display-buffer.service';
 import { EbookService } from './ebook.service';
@@ -272,6 +273,7 @@ export class SendPracticeService {
     private decoder: MorseDecoderService,
     private displayBuffers: DisplayBufferService,
     private kochHelp: KochHelpService,
+    private countdown: StartCountdownService,
     private ebook: EbookService,
   ) {
     // Collect the keying of the picked keys while a prompt waits to be keyed
@@ -334,7 +336,7 @@ export class SendPracticeService {
   advance(): void {
     if (!this.inputsReady() && this.state() === 'idle') return;
     if (this.ebookMode()) {
-      this.beginEbook();
+      this.countdown.run(() => this.beginEbook());
       return;
     }
     if (!this.isMultiRound()) {
@@ -375,11 +377,11 @@ export class SendPracticeService {
 
   /**
    * Generate a new prompt and wait for the keying. In a Koch lesson the first start plays the new
-   * characters, and the start after that counts down first (see `KochHelpService.beforeRound`).
+   * characters, and the start after that begins the round (see `KochHelpService.beforeRound`).
    */
   start(): void {
-    if (this.kochHelp.beforeRound('send', () => this.start())) return;
-    this.begin();
+    if (this.kochHelp.beforeRound('send')) return;
+    this.countdown.run(() => this.begin());
   }
 
   private begin(): void {
@@ -487,9 +489,11 @@ export class SendPracticeService {
   }
 
   private startRound(): void {
-    if (this.kochHelp.beforeRound('send', () => this.startRound())) return;
-    this.sessionStage.set('in-progress');
-    this.start();
+    if (this.kochHelp.beforeRound('send')) return;
+    this.countdown.run(() => {
+      this.sessionStage.set('in-progress');
+      this.begin();
+    });
   }
 
   private contentOptions(): PracticeContentOptions {
@@ -508,6 +512,8 @@ export class SendPracticeService {
 
   /** Take one decoded entry into the round if it comes from a picked key. */
   private accept(entry: TaggedEntry): void {
+    // Keying while the Start Countdown runs would skip it
+    if (this.countdown.counting()) return;
     if (entry.fromRtdb) return;
     const id = sendPracticeInputId(entry.inputPath);
     if (!id || !this.settings.settings().sendPracticeInputs.includes(id)) return;

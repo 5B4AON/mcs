@@ -5,7 +5,7 @@
 import { all, answerIs, any, noSendPracticeInput, not, sendPracticeUsesPaddle, settingIs } from '../engine/conditions';
 import { Condition, ForcedSetting, WizardFlow } from '../engine/flow-types';
 import { isTouchDevice } from '../../../services/settings-common';
-import { screenStep, soundStep, speedStep } from './shared-steps';
+import { screenStep, soundStep, speedStep, startCountdownStep } from './shared-steps';
 import { sendPracticeSources, sidetoneProblems } from './direction-checks';
 
 const SWITCH_MODE = 'switch-mode';
@@ -174,6 +174,9 @@ export const SEND_PRACTICE_FLOW: WizardFlow = {
       helpSection: 's10-2',
       items: [{ item: 'send-practice-pipeline' }],
     },
+    startCountdownStep({
+      intro: 'Optional. A big countdown (3 to 10 seconds) shows before each prompt starts, so you can get ready to key. Pressing Start again skips it.',
+    }),
     soundStep({
       detail: 'Your keying is heard through it. Make sure it is on and at a comfortable volume.',
       validate: ctx => sidetoneProblems(ctx.settings, sendPracticeSources(ctx.settings), 'what you key'),

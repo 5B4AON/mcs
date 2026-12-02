@@ -28,6 +28,7 @@ import { SHOW_PROSIGNS_DEFAULTS, ShowProsignsSettings } from '../components/sett
 import { SIDETONE_DEFAULTS, SIDETONE_FIELD_RULES, SidetoneSettings } from '../components/settings-items/sidetone/sidetone-item.model';
 import { SPRITE_KEY_DEFAULTS, SPRITE_KEY_FIELD_RULES, SpriteKeySettings } from '../components/settings-items/sprite-key/sprite-key-item.model';
 import { TEXT_BLUR_DEFAULTS, TEXT_BLUR_FIELD_RULES, TextBlurSettings } from '../components/settings-items/text-blur/text-blur-item.model';
+import { START_COUNTDOWN_DEFAULTS, START_COUNTDOWN_FIELD_RULES, StartCountdownSettings } from '../components/settings-items/start-countdown/start-countdown-item.model';
 import { TOUCH_KEYER_DEFAULTS, TOUCH_KEYER_FIELD_RULES, TouchKeyerSettings } from '../components/settings-items/touch-keyer/touch-keyer-item.model';
 import { VIBRATION_DEFAULTS, VIBRATION_FIELD_RULES, VibrationSettings } from '../components/settings-items/vibration/vibration-item.model';
 import { WINKEYER_DEFAULTS, WINKEYER_FIELD_RULES, WinkeyerSettings } from '../components/settings-items/winkeyer/winkeyer-item.model';
@@ -168,7 +169,7 @@ export interface AppSettings extends
   WinkeyerSettings, RtdbOutputSettings, SidetoneSettings, VibrationSettings, EncoderSettings,
   KeyboardKeyerSettings, MouseKeyerSettings, TouchKeyerSettings, MidiInputSettings, MidiOutputSettings,
   RtdbInputSettings, SpriteKeySettings, TextBlurSettings, ShowProsignsSettings, ProsignActionsSettings,
-  FarnsworthSettings, PracticeSettings, SendPracticeSettings, EmojisSettings, MicBiasInputSettings, CommonSettings {}
+  FarnsworthSettings, StartCountdownSettings, PracticeSettings, SendPracticeSettings, EmojisSettings, MicBiasInputSettings, CommonSettings {}
 
 export const DEFAULT_SETTINGS: AppSettings = {
   ...CW_DETECTOR_DEFAULTS,
@@ -190,6 +191,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   ...SHOW_PROSIGNS_DEFAULTS,
   ...PROSIGN_ACTIONS_DEFAULTS,
   ...FARNSWORTH_DEFAULTS,
+  ...START_COUNTDOWN_DEFAULTS,
   ...PRACTICE_DEFAULTS,
   ...SEND_PRACTICE_DEFAULTS,
   ...EMOJIS_DEFAULTS,
@@ -204,7 +206,7 @@ export const SETTINGS_FIELD_RULES = mergeFieldRules(
   VIBRATION_FIELD_RULES, ENCODER_FIELD_RULES, KEYBOARD_KEYER_FIELD_RULES, MOUSE_KEYER_FIELD_RULES,
   TOUCH_KEYER_FIELD_RULES, MIDI_INPUT_FIELD_RULES, MIDI_OUTPUT_FIELD_RULES, RTDB_INPUT_FIELD_RULES,
   SPRITE_KEY_FIELD_RULES, TEXT_BLUR_FIELD_RULES, PROSIGN_ACTIONS_FIELD_RULES, FARNSWORTH_FIELD_RULES,
-  PRACTICE_FIELD_RULES, SEND_PRACTICE_FIELD_RULES, EMOJIS_FIELD_RULES, MIC_BIAS_INPUT_FIELD_RULES, COMMON_FIELD_RULES,
+  START_COUNTDOWN_FIELD_RULES, PRACTICE_FIELD_RULES, SEND_PRACTICE_FIELD_RULES, EMOJIS_FIELD_RULES, MIC_BIAS_INPUT_FIELD_RULES, COMMON_FIELD_RULES,
 );
 
 /**

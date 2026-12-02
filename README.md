@@ -30,7 +30,7 @@ A browser-based Morse code (CW) encoder, decoder and keyer built with Angular 19
 **Learn and teach**
 - **Copy Practice and Send Practice** — random characters, words, callsigns or Koch lessons, scored with instant feedback.
 - **E-book practice** — read or key a book (text, Markdown, web page or EPUB).
-- **Learning aids** — Farnsworth timing, text blurring, replay and lesson help.
+- **Learning aids** — Farnsworth timing, text blurring, replay, lesson help and an optional start countdown.
 - **Teach wizard** — a ready-to-run setup for classes, demonstrations and stands.
 
 **Setup**

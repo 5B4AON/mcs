@@ -81,6 +81,32 @@ export function farnsworthStep(options: FarnsworthStepOptions = {}): WizardStep 
   };
 }
 
+/** Options of the start countdown step. */
+export interface StartCountdownStepOptions {
+  /** Goal-specific wording that replaces the standard intro */
+  intro?: string;
+  /** Hide the step, e.g. when the mode has nothing to start (Live) */
+  when?: Condition;
+  /** Lowest level that sees the step */
+  level?: WizardLevel;
+}
+
+/**
+ * Standard "count down before it starts" step for the goals that play Morse when a Start, Play or
+ * Enter is pressed (Send on Enter, Copy practice, Send practice), so the people listening can get ready.
+ */
+export function startCountdownStep(options: StartCountdownStepOptions = {}): WizardStep {
+  return {
+    id: 'start-countdown',
+    title: 'Count down before it starts?',
+    intro: options.intro ?? 'Optional. A big countdown (3 to 10 seconds) shows on the screen before the Morse starts, and again each time you go on after a pause, so everyone can get ready. Pressing the button again skips it.',
+    helpSection: 's10-6',
+    when: options.when,
+    level: options.level ?? 'intermediate',
+    items: [{ item: 'start-countdown' }],
+  };
+}
+
 /** Options of the sound step. */
 export interface SoundStepOptions {
   /** One sentence about what this goal plays through the sidetone */

@@ -398,6 +398,28 @@ export function typingMode(ctx: ConditionContext): 'live' | 'enter' {
   return scenarioOf(ctx)?.typing === 'live' ? 'live' : 'enter';
 }
 
+/** True when the session starts at a press of Start or Enter (typed text sent on Enter, Copy practice, Send practice), so a countdown can ready the class. */
+export function startsOnPress(ctx: ConditionContext): boolean {
+  const family = scenarioOf(ctx)?.family;
+  if (family === 'practice-copy' || family === 'practice-send') return true;
+  return (family === 'typed' || family === 'online') && typingMode(ctx) === 'enter';
+}
+
+/** The Start Countdown the teacher chose, in seconds (0 for none; Novice sessions leave it alone). */
+export function countdownSeconds(ctx: ConditionContext): number {
+  if (!atLeast(ctx.level, 'intermediate')) return 0;
+  const chosen = text(ctx.answers, 'countdown', '5');
+  if (chosen === 'exact') return ctx.level === 'expert' ? clamp(Math.round(Number(ctx.answers['exactCountdown'])) || 5, 3, 10) : 5;
+  const seconds = Number(chosen);
+  return Number.isFinite(seconds) ? clamp(Math.round(seconds), 3, 10) : 0;
+}
+
+/** True when the teacher is asked about the countdown, and so the guide decides it. */
+export const countdownAsked = (ctx: ConditionContext): boolean => atLeast(ctx.level, 'intermediate') && startsOnPress(ctx);
+
+/** True when the session starts at a press and the teacher chose a countdown. */
+export const countdownOn = (ctx: ConditionContext): boolean => countdownAsked(ctx) && countdownSeconds(ctx) > 0;
+
 /** True when the typed text is hidden until the teacher reveals it. */
 export function blurOn(ctx: ConditionContext): boolean {
   return !!scenarioOf(ctx)?.blur && text(ctx.answers, 'reveal', 'hide') !== 'show';
@@ -908,6 +930,14 @@ function rxTxLines(scenario: ScenarioInfo): string[] {
   return lines;
 }
 
+/** What the countdown does when the teacher presses Start or Enter. */
+function countdownLines(ctx: ConditionContext): string[] {
+  const press = scenarioOf(ctx)?.family === 'typed' || scenarioOf(ctx)?.family === 'online' ? 'Enter' : 'Start';
+  return countdownOn(ctx)
+    ? [`When you press ${press}, a ${countdownSeconds(ctx)}-second countdown shows on the big screen so everyone can get ready. It shows again each time you go on after a pause, and pressing the button again skips it.`]
+    : [];
+}
+
 /** The run sheet: plain, numbered instructions for the teacher. */
 export function runSheetFor(ctx: ConditionContext): RunSheetSection[] {
   const scenario = scenarioOf(ctx);
@@ -924,7 +954,7 @@ export function runSheetFor(ctx: ConditionContext): RunSheetSection[] {
         ...before,
       ],
     },
-    { heading: 'During the session', lines: [...during, ...rewardLines(ctx), ...(scenario.family === 'keyed' || scenario.family === 'online' ? signalLines(ctx) : [])] },
+    { heading: 'During the session', lines: [...countdownLines(ctx), ...during, ...rewardLines(ctx), ...(scenario.family === 'keyed' || scenario.family === 'online' ? signalLines(ctx) : [])] },
   ];
   if (scenario.family === 'online') sections.push({ heading: 'What people do on their own device', lines: joinLines(ctx) });
   if (scenario.phone) {
@@ -958,6 +988,7 @@ export function summaryFor(ctx: ConditionContext): string[] {
       ? `, with longer pauses between letters (${describeSpeed(speed.effective)} overall)`
       : ', with no extra pauses'
     : ''}.`);
+  if (countdownOn(ctx)) lines.push(`Counts down ${countdownSeconds(ctx)} seconds before it starts, and after each pause.`);
   for (const reward of chosenRewards(ctx)) lines.push(`Adds a reward: ${reward.word} shows ${reward.text}.`);
   if (surpriseOn(ctx)) lines.push('Adds a celebration signal.');
   if (blurOn(ctx)) lines.push('Typed text stays hidden until you reveal it.');

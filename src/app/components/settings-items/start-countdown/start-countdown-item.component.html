@@ -1,0 +1,31 @@
+<!-- Start Countdown -->
+<app-item-shell cardId="start-countdown-card" title="Start Countdown" [mode]="mode"
+                [enabled]="s().startCountdownEnabled"
+                (enabledChange)="scope.update({ startCountdownEnabled: $event })">
+  <div class="cw-hint">
+    Counts down on the screen before Send on Enter or a practice starts, and optionally when you resume after a pause, so everyone can get ready.
+    <app-help-link-button section="s10-6" label="Help: start countdown" />
+  </div>
+
+  @if (mode === 'embedded') {
+    <label class="checkbox-label">
+      <input type="checkbox" [checked]="s().startCountdownEnabled" (change)="onCheckChange($event)">
+      Count down before starting
+    </label>
+  }
+
+  @if (mode === 'card' || s().startCountdownEnabled) {
+    <div class="countdown-value">Countdown: {{ s().startCountdownSeconds }}&thinsp;s</div>
+    <app-stepper [value]="s().startCountdownSeconds" [min]="min" [max]="max"
+                 label="Countdown seconds" (valueChange)="scope.update({ startCountdownSeconds: $event })" />
+    <label class="checkbox-label">
+      <input type="checkbox" [checked]="s().startCountdownOnResume" (change)="onResumeChange($event)">
+      Apply when resuming after a pause
+    </label>
+    <label class="checkbox-label">
+      <input type="checkbox" [checked]="s().startCountdownOnReplay" (change)="onReplayChange($event)">
+      Apply on replay
+    </label>
+    <div class="cw-hint">A replay that is paused counts down again when you resume it only if both boxes are ticked.</div>
+  }
+</app-item-shell>

@@ -6,6 +6,7 @@ import { Injectable, signal, computed, effect, untracked } from '@angular/core';
 import { SettingsService } from './settings.service';
 import { DecoderSource } from './settings-common';
 import { MorseEncoderService } from './morse-encoder.service';
+import { StartCountdownService } from './start-countdown.service';
 import { KochHelpService } from './koch-help.service';
 import { DisplayBufferService } from './display-buffer.service';
 import { EbookService } from './ebook.service';
@@ -145,6 +146,7 @@ export class PracticeService {
     private encoder: MorseEncoderService,
     private displayBuffers: DisplayBufferService,
     private kochHelp: KochHelpService,
+    private countdown: StartCountdownService,
     private ebook: EbookService,
   ) {
     // The reader follows the character that is sounding, and the encoder is topped up as it plays
@@ -168,11 +170,12 @@ export class PracticeService {
 
   /**
    * Generate a new sequence and start playback. In a Koch lesson the first start plays the new
-   * characters, and the start after that counts down first (see `KochHelpService.beforeRound`).
+   * characters, and the start after that begins the round (see `KochHelpService.beforeRound`).
+   * With the Start Countdown on, every start counts down first.
    */
   start(): void {
-    if (this.kochHelp.beforeRound('copy', () => this.start())) return;
-    this.begin();
+    if (this.kochHelp.beforeRound('copy')) return;
+    this.countdown.run(() => this.begin());
   }
 
   private begin(): void {
@@ -251,7 +254,7 @@ export class PracticeService {
     const text = this.referenceText();
     if (!text) return;
     this.feedback.set([]);
-    this.playSequence(text);
+    this.countdown.run(() => this.playSequence(text));
   }
 
   /** True when a paused sequence stopped in the middle of a group, word or callsign. */
@@ -274,13 +277,18 @@ export class PracticeService {
     if (state !== 'paused' && state !== 'finished') return;
     const text = lastReplayPart(this.replayableText(), unit, this.pausedMidWord());
     if (!text) return;
+    this.countdown.run(() => this.startReplayNow(text, state), { replay: true });
+  }
+
+  private startReplayNow(text: string, state: PracticeState): void {
+    if (this.state() !== state) return;
     // A book's replay is marked in the book: remember which buffer character each character of the played text is
     this.ebookReplayBase = this.ebookActive() ? this.ebookPlayedText(state) : null;
     if (!this.encoder.startReplay(text, false, null, { source: this.settings.settings().practiceSource })) {
       this.ebookReplayBase = null;
       return;
     }
-    this.replayReturnState = state;
+    this.replayReturnState = state as 'paused' | 'finished';
     this.awaitingResume.set(false);
     this.state.set('playing');
   }
@@ -334,8 +342,12 @@ export class PracticeService {
     }
   }
 
-  /** Resume playback from where we left off */
+  /** Resume playback from where we left off (after the Start Countdown, when it is on) */
   resume(): void {
+    if (this.state() === 'paused') this.countdown.run(() => this.resumeNow(), { resuming: true, replay: this.replayReturnState !== null });
+  }
+
+  private resumeNow(): void {
     if (this.state() === 'paused') {
       this.awaitingResume.set(false);
       // The score of a book is of what has played so far: playing on starts a new look
@@ -463,9 +475,11 @@ export class PracticeService {
 
   /** Start the next playback round in the current multi-round session. */
   private startMultiRound(): void {
-    if (this.kochHelp.beforeRound('copy', () => this.startMultiRound())) return;
-    this.sessionStage.set('in-progress');
-    this.start();
+    if (this.kochHelp.beforeRound('copy')) return;
+    this.countdown.run(() => {
+      this.sessionStage.set('in-progress');
+      this.begin();
+    });
   }
 
   /**
