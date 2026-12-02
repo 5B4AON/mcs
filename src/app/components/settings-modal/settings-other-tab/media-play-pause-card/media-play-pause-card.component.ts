@@ -39,9 +39,9 @@ import { ItemShellComponent } from '../../../settings-items/item-shell/item-shel
     <li><strong>Loaded audio file:</strong> plays or pauses it.</li>
   </ul>
   <div class="cw-hint">
-    It does nothing while a dialog is open or while the CW decoder is listening. Some Bluetooth headsets send
-    Pause and Play alternately and the browser passes on only one of them, so about every second press may not
-    be reported; a wired headset or a keyboard media key reports every press.
+    It does nothing while a dialog is open or while the CW decoder is listening. On Chrome for Android a
+    Bluetooth headset may need two presses to resume after a pause, because the browser drops one of its
+    alternating Pause and Play requests; a wired headset or a keyboard media key reports every press.
   </div>
   @if (settings.settings().mediaPlayPauseEnabled && settings.settings().micBiasInputEnabled) {
     <div class="conflict-warning">

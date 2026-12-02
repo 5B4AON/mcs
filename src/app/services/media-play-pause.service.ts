@@ -15,6 +15,9 @@ export function isMediaPlayPauseKey(e: KeyboardEvent): boolean {
     || e.code === 'MediaPlayPause' || e.keyCode === 179;
 }
 
+/** iPhone and iPad (capability check, never the user agent, as in `ViewportService`). */
+const IOS_LIKE = typeof CSS !== 'undefined' && CSS.supports('-webkit-touch-callout', 'none');
+
 /** Presses from two sources closer together than this are one physical press (whichever came first counts). */
 const SAME_PRESS_MS = 400;
 
@@ -45,11 +48,12 @@ function silentWavUrl(): string {
  * press, the first one wins and the other, arriving within `SAME_PRESS_MS`, is ignored.
  *
  * Browsers hand headset buttons to a page only while it is playing media, so a silent sound is
- * looped while the setting is on, and put back to "playing" after every press so the next press
- * still counts as a `pause`. A Bluetooth headset alternates between `pause` and `play`, and the
- * browser drops the `play` that arrives while it believes the sound is playing, so with such a
- * headset about every second press is reported (tested on Chrome for Android with a Bluetooth
- * headset: 3 of 6 presses; strategies that pause or flip the sound did no better overall).
+ * looped while the setting is on and the app is on screen. A Bluetooth headset alternates between
+ * `pause` and `play`, and Chrome for Android drops the press that does not match what it believes the
+ * sound is doing. Following the headset like a player (pause pauses the sound, play resumes it) was the
+ * best of the strategies tried there: a pause takes one press, a play two (4 of 6 presses reported);
+ * forcing the sound back to "playing" after each press reported every second press. iPhone reports every
+ * press when the session is kept playing, so it keeps that behaviour.
  */
 @Injectable({ providedIn: 'root' })
 export class MediaPlayPauseService {
@@ -61,6 +65,9 @@ export class MediaPlayPauseService {
   private readonly keyHandler = (e: KeyboardEvent) => this.onKey(e);
   /** A browser starts media only after a user gesture, so a start that was refused is retried on the next one. */
   private readonly gestureHandler = () => this.startLoop();
+  /** Leaving the screen gives the audio session back at once (see `sync()`). */
+  private readonly visibilityHandler = () => this.sync();
+  private active = false;
   private lastSource: 'key' | 'mediaSession' | null = null;
   private lastAt = 0;
   private loopEl: HTMLAudioElement | null = null;
@@ -72,13 +79,32 @@ export class MediaPlayPauseService {
       this.overridden.set(s.mediaPlayPauseEnabled && s.micBiasInputEnabled);
       const active = s.mediaPlayPauseEnabled && !s.micBiasInputEnabled;
       untracked(() => {
+        this.active = active;
         window.removeEventListener('keydown', this.keyHandler, true);
         if (active) window.addEventListener('keydown', this.keyHandler, true);
-        this.setSessionHandlers(active);
-        if (active) this.startLoop();
-        else this.stopLoop();
+        document.removeEventListener('visibilitychange', this.visibilityHandler);
+        window.removeEventListener('pagehide', this.visibilityHandler);
+        if (active) {
+          document.addEventListener('visibilitychange', this.visibilityHandler);
+          window.addEventListener('pagehide', this.visibilityHandler);
+        }
+        this.sync();
       });
     });
+  }
+
+  /**
+   * The media session and the silent sound exist only while the setting is on AND the app is on screen.
+   * A page that stays in the background with a playing sound keeps the phone's audio session (on iPhone the
+   * installed app is only suspended when it is left, not closed), so when another app such as Spotify started,
+   * the system interrupted the silent sound and the page took the session back, which cut that app's music.
+   * Headset buttons only act on the screen shown, so nothing is lost by letting go while hidden.
+   */
+  private sync(): void {
+    const hold = this.active && document.visibilityState === 'visible';
+    this.setSessionHandlers(hold);
+    if (hold) this.startLoop();
+    else this.stopLoop();
   }
 
   private onKey(e: KeyboardEvent): void {
@@ -87,16 +113,26 @@ export class MediaPlayPauseService {
     if (!e.repeat) this.zone.run(() => this.accept('key'));
   }
 
-  private onSessionAction(): void {
+  private onSessionAction(action: 'play' | 'pause'): void {
     this.zone.run(() => this.accept('mediaSession'));
-    // The next headset press must find the session playing, so it arrives as a "pause" again
     const el = this.loopEl;
-    if (el) this.keepPlaying(el);
+    if (!el || document.visibilityState !== 'visible') return;
+    if (IOS_LIKE) {
+      // iPhone reports every press when the session is kept playing
+      this.keepPlaying(el);
+      return;
+    }
+    // Elsewhere follow the headset like a player: it alternates pause and play, and answering with the matching
+    // state loses fewer presses (pause then play arrive 2 times in 3) than forcing "playing" (every second press)
+    const pause = action === 'pause';
+    if (pause) el.pause();
+    else void el.play().catch(() => {});
+    navigator.mediaSession.playbackState = pause ? 'paused' : 'playing';
   }
 
   private keepPlaying(el: HTMLAudioElement): void {
     const resume = () => {
-      if (this.loopEl !== el) return;
+      if (this.loopEl !== el || document.visibilityState !== 'visible') return;
       if (el.paused) void el.play().catch(() => {});
       navigator.mediaSession.playbackState = 'playing';
     };
@@ -116,7 +152,7 @@ export class MediaPlayPauseService {
     if (!('mediaSession' in navigator)) return;
     for (const action of ['play', 'pause'] as const) {
       try {
-        navigator.mediaSession.setActionHandler(action, on ? () => this.onSessionAction() : null);
+        navigator.mediaSession.setActionHandler(action, on ? () => this.onSessionAction(action) : null);
       } catch { /* the action is not supported by this browser */ }
     }
   }
@@ -131,12 +167,17 @@ export class MediaPlayPauseService {
     }
     const el = this.loopEl;
     el.play().then(() => {
+      // The page may have been left while the browser was starting the sound
+      if (this.loopEl !== el || document.visibilityState !== 'visible') {
+        if (this.loopEl === el) this.stopLoop();
+        return;
+      }
       document.removeEventListener('pointerdown', this.gestureHandler, true);
       document.removeEventListener('keydown', this.gestureHandler, true);
       navigator.mediaSession.metadata = new MediaMetadata({ title: 'Morse Code Studio' });
       navigator.mediaSession.playbackState = 'playing';
     }).catch(() => {
-      if (this.loopEl !== el) return;
+      if (this.loopEl !== el || document.visibilityState !== 'visible') return;
       document.addEventListener('pointerdown', this.gestureHandler, true);
       document.addEventListener('keydown', this.gestureHandler, true);
     });

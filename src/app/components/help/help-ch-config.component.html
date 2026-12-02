@@ -549,15 +549,16 @@ QSL VIA LOTW GL 73 88 &lt;SK&gt;</pre>
     Pause or Play request from the browser's media session, which the browser
     sends only to a page that is playing media. So while Media Play/Pause is
     on, the app plays a silent sound in the background (it makes no noise and
-    sends nothing anywhere) and puts it back to &ldquo;playing&rdquo; after every
-    press. Either request counts as a press, and when a device sends both a key
-    and a media session request for the same press, the first one counts.
+    sends nothing anywhere) only while the app is on screen: it is stopped as soon
+    as you leave the app, so it never competes with music or other apps. Either
+    request counts as a press, and when a device sends both a key and a media
+    session request for the same press, the first one counts.
   </p>
   <p>
-    Many Bluetooth headsets alternate Pause and Play, and the browser passes on
-    only the Pause while it believes the sound is playing, so with such a
-    headset about <strong>every second press</strong> is reported (tested with
-    Chrome on Android). A wired headset or a keyboard media key reports every
-    press.
+    On <strong>Chrome for Android</strong>, a Bluetooth headset alternates Pause
+    and Play and the browser drops the one that does not match what it thinks the
+    sound is doing, so a press to pause works at once while a press to resume
+    may need a second press (tested with Chrome on Android). iPhone reports
+    every press, and so does a wired headset or a keyboard media key.
   </p>
 </div>
