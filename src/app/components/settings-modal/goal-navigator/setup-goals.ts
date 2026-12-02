@@ -6,7 +6,7 @@
 export type GoalTab = 'inputs' | 'outputs' | 'practice' | 'other';
 
 /** Goals that also have a guided setup wizard. */
-export type WizardGoalId = 'send' | 'send-practice' | 'type' | 'practice' | 'relay' | 'hardware' | 'decode' | 'teach';
+export type WizardGoalId = 'send' | 'send-practice' | 'type' | 'practice' | 'relay' | 'hardware' | 'decode' | 'teach' | 'light';
 
 /** Where a goal lands: an existing settings card, with the guidance shown while it is open. */
 export interface GoalLanding {
@@ -22,7 +22,7 @@ export interface GoalTarget {
   cardId?: string;
 }
 
-export type GoalIcon = 'keyboard' | 'key' | 'keyCheck' | 'headphones' | 'globe' | 'radio' | 'waveform' | 'graduationCap';
+export type GoalIcon = 'keyboard' | 'key' | 'keyCheck' | 'headphones' | 'globe' | 'radio' | 'waveform' | 'graduationCap' | 'bulb';
 
 /** One entry of the shared goal list used by the navigator and the setup wizard. */
 export interface SetupGoal {
@@ -76,6 +76,9 @@ export const LANDINGS: Record<string, GoalLanding> = {
   'cw-detector': {
     tab: 'inputs', cardId: 'settings-card-cw-detector-card',
   },
+  'camera-input': {
+    tab: 'inputs', cardId: 'settings-card-camera-input-card',
+  },
   'prosign-actions': {
     tab: 'other', cardId: 'settings-card-prosign-actions-card',
   },
@@ -96,6 +99,7 @@ export const MORE_GOALS: SetupGoal[] = [
   { label: 'Talk over the internet', landing: 'rtdb-input', icon: 'globe', wizard: 'relay' },
   { label: 'Connect output hardware', landing: 'midi-output', icon: 'radio', wizard: 'hardware' },
   { label: 'Decode Morse from sound', landing: 'cw-detector', icon: 'waveform', wizard: 'decode' },
+  { label: 'Communicate using light', landing: 'camera-input', icon: 'bulb', wizard: 'light' },
 ];
 
 /** Convert a shared landing into a target for the settings modal. */

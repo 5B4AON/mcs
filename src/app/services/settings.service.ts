@@ -8,6 +8,7 @@ import { DEFAULT_FULLSCREEN_FONT, FULLSCREEN_FONTS, FullscreenFontId } from '../
 import {
   mergeFieldRules, PADDLE_MODES, PaddleMode, SettingsFieldRules,
 } from './settings-common';
+import { CAMERA_INPUT_DEFAULTS, CAMERA_INPUT_FIELD_RULES, CameraInputSettings } from '../components/settings-items/camera-input/camera-input-item.model';
 import { CW_DETECTOR_DEFAULTS, CW_DETECTOR_FIELD_RULES, CwDetectorSettings } from '../components/settings-items/cw-detector/cw-detector-item.model';
 import { EMOJIS_DEFAULTS, EMOJIS_FIELD_RULES, EmojisSettings } from '../components/settings-items/emojis/emojis-item.model';
 import { ENCODER_DEFAULTS, ENCODER_FIELD_RULES, EncoderSettings } from '../components/settings-items/encoder/encoder-item.model';
@@ -30,6 +31,7 @@ import { SPRITE_KEY_DEFAULTS, SPRITE_KEY_FIELD_RULES, SpriteKeySettings } from '
 import { TEXT_BLUR_DEFAULTS, TEXT_BLUR_FIELD_RULES, TextBlurSettings } from '../components/settings-items/text-blur/text-blur-item.model';
 import { START_COUNTDOWN_DEFAULTS, START_COUNTDOWN_FIELD_RULES, StartCountdownSettings } from '../components/settings-items/start-countdown/start-countdown-item.model';
 import { TOUCH_KEYER_DEFAULTS, TOUCH_KEYER_FIELD_RULES, TouchKeyerSettings } from '../components/settings-items/touch-keyer/touch-keyer-item.model';
+import { FLASHLIGHT_DEFAULTS, FLASHLIGHT_FIELD_RULES, FlashlightSettings } from '../components/settings-items/flashlight/flashlight-item.model';
 import { VIBRATION_DEFAULTS, VIBRATION_FIELD_RULES, VibrationSettings } from '../components/settings-items/vibration/vibration-item.model';
 import { WINKEYER_DEFAULTS, WINKEYER_FIELD_RULES, WinkeyerSettings } from '../components/settings-items/winkeyer/winkeyer-item.model';
 
@@ -45,6 +47,7 @@ export type SettingsSaveResult = 'saved' | 'no-profile' | 'storage-error';
  */
 export type InputPath =
   | 'cwAudio'               // CW tone detection (straight key via audio channel)
+  | 'camera'                // Camera Input (a blinking light seen by the camera)
   | 'keyboardStraightKey'   // Keyboard straight key
   | 'keyboardPaddle'        // Keyboard iambic/ultimatic paddle (external callers)
   | `keyboardPaddle:${number}` // Per-mapping keyboard paddle pipeline
@@ -165,20 +168,22 @@ const COMMON_FIELD_RULES: SettingsFieldRules = {
  * All settings are persisted per-device-configuration (see StoredProfile).
  */
 export interface AppSettings extends
-  CwDetectorSettings, SerialOutputSettings, SerialInputSettings,
-  WinkeyerSettings, RtdbOutputSettings, SidetoneSettings, VibrationSettings, EncoderSettings,
+  CwDetectorSettings, CameraInputSettings, SerialOutputSettings, SerialInputSettings,
+  WinkeyerSettings, RtdbOutputSettings, SidetoneSettings, VibrationSettings, FlashlightSettings, EncoderSettings,
   KeyboardKeyerSettings, MouseKeyerSettings, TouchKeyerSettings, MidiInputSettings, MidiOutputSettings,
   RtdbInputSettings, SpriteKeySettings, TextBlurSettings, ShowProsignsSettings, ProsignActionsSettings,
   FarnsworthSettings, StartCountdownSettings, PracticeSettings, SendPracticeSettings, EmojisSettings, MicBiasInputSettings, CommonSettings {}
 
 export const DEFAULT_SETTINGS: AppSettings = {
   ...CW_DETECTOR_DEFAULTS,
+  ...CAMERA_INPUT_DEFAULTS,
   ...SERIAL_OUTPUT_DEFAULTS,
   ...SERIAL_INPUT_DEFAULTS,
   ...WINKEYER_DEFAULTS,
   ...RTDB_OUTPUT_DEFAULTS,
   ...SIDETONE_DEFAULTS,
   ...VIBRATION_DEFAULTS,
+  ...FLASHLIGHT_DEFAULTS,
   ...ENCODER_DEFAULTS,
   ...KEYBOARD_KEYER_DEFAULTS,
   ...MOUSE_KEYER_DEFAULTS,
@@ -201,9 +206,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 /** How preset and settings-file values are checked, combined from every item. */
 export const SETTINGS_FIELD_RULES = mergeFieldRules(
-  CW_DETECTOR_FIELD_RULES, SERIAL_OUTPUT_FIELD_RULES,
+  CW_DETECTOR_FIELD_RULES, CAMERA_INPUT_FIELD_RULES, SERIAL_OUTPUT_FIELD_RULES,
   SERIAL_INPUT_FIELD_RULES, WINKEYER_FIELD_RULES, RTDB_OUTPUT_FIELD_RULES, SIDETONE_FIELD_RULES,
-  VIBRATION_FIELD_RULES, ENCODER_FIELD_RULES, KEYBOARD_KEYER_FIELD_RULES, MOUSE_KEYER_FIELD_RULES,
+  VIBRATION_FIELD_RULES, FLASHLIGHT_FIELD_RULES, ENCODER_FIELD_RULES, KEYBOARD_KEYER_FIELD_RULES, MOUSE_KEYER_FIELD_RULES,
   TOUCH_KEYER_FIELD_RULES, MIDI_INPUT_FIELD_RULES, MIDI_OUTPUT_FIELD_RULES, RTDB_INPUT_FIELD_RULES,
   SPRITE_KEY_FIELD_RULES, TEXT_BLUR_FIELD_RULES, PROSIGN_ACTIONS_FIELD_RULES, FARNSWORTH_FIELD_RULES,
   START_COUNTDOWN_FIELD_RULES, PRACTICE_FIELD_RULES, SEND_PRACTICE_FIELD_RULES, EMOJIS_FIELD_RULES, MIC_BIAS_INPUT_FIELD_RULES, COMMON_FIELD_RULES,

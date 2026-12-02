@@ -39,7 +39,7 @@
       @if (sendPromptShown) {
         <app-send-prompt class="fs-send-prompt" />
       } @else if (cwScopeShown) {
-        <app-cw-scope class="fs-cw-scope" />
+        <app-cw-scope class="fs-cw-scope" [kind]="cameraOn ? 'camera' : 'audio'" />
       }
 
       <!-- The text size is auto-fitted to the body box; the slider value is a multiplier (24 = 1x) -->

@@ -359,14 +359,14 @@ function cloneMidiOutputMapping(mapping: MidiOutputMapping): MidiOutputMapping {
 }
 
 function settingGroup(field: keyof PortableAppSettings): SettingChange['group'] {
-  if (field.startsWith('cwInput') || field.startsWith('serialInput')
+  if (field.startsWith('cwInput') || field.startsWith('camera') || field.startsWith('serialInput')
     || field.startsWith('midiInput') || field.startsWith('rtdbInput')) {
     return 'Inputs';
   }
   if (field === 'serialEnabled' || field === 'midiOutputEnabled'
     || field.startsWith('serialOutput') || field.startsWith('winkeyer')
     || field.startsWith('rtdbOutput') || field.startsWith('rtdbAllow') || field.startsWith('rtdbRelay')
-    || field.startsWith('sidetone') || field.startsWith('vibrate')) {
+    || field.startsWith('sidetone') || field.startsWith('vibrate') || field.startsWith('flashlight')) {
     return 'Outputs';
   }
   if (field.startsWith('encoder') || field.startsWith('keyboard') || field.startsWith('keyer')

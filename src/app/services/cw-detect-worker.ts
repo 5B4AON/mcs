@@ -84,9 +84,36 @@ async function __run(readable) {
 }
 `;
 
+/**
+ * The light (Camera Input) runner: the same processor source, with its detector in light mode. It gets
+ * `{ __frame: true, t, v, rebase? }` messages (capture time in ms, the mean luma 0..1 of the detection area, and `rebase`
+ * when the area was moved so its level is the new background) and
+ * passes every other message (`{ wpm }`) to the detector.
+ */
+const LIGHT_RUNNER = `
+let __det = null;
+const __early = [];
+function __make() {
+  __det = new CwDetector({ onmessage: null, postMessage: (m) => self.postMessage(m) }, false, true);
+  for (const d of __early) __det._onMessage(d);
+  __early.length = 0;
+  self.postMessage({ type: '__ready' });
+}
+self.onmessage = (e) => {
+  const d = e.data;
+  if (d && d.__frame) { if (!__det) __make(); __det.feedLight(d.t, d.v, d.rebase); return; }
+  if (__det) __det._onMessage(d); else __early.push(d);
+};
+`;
+
 /** The whole worker script around the processor's source */
 export function cwDetectWorkerSource(processorSource: string): string {
   return PRELUDE + '\n' + processorSource + '\n' + RUNNER;
+}
+
+/** The worker script of the light detector (Camera Input): the processor's source with the light runner */
+export function cwLightWorkerSource(processorSource: string): string {
+  return PRELUDE + '\n' + processorSource + '\n' + LIGHT_RUNNER;
 }
 
 /** True where the detector can run without an AudioContext (Chromium browsers) */

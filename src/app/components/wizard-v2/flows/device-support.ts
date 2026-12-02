@@ -24,5 +24,24 @@ export const WAKE_LOCK_SUPPORTED = typeof navigator !== 'undefined' && 'wakeLock
 /** A phone or tablet, which pauses a page when the screen locks */
 export const MOBILE_DEVICE = typeof matchMedia !== 'undefined' && isMobileDevice();
 
+/** The browser can open a camera at all */
+export const CAMERA_SUPPORTED = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+
+let cameraFound = false;
+if (typeof navigator !== 'undefined' && navigator.mediaDevices?.enumerateDevices) {
+  const refresh = (): void => {
+    navigator.mediaDevices.enumerateDevices()
+      .then(devices => { cameraFound = devices.some(d => d.kind === 'videoinput'); })
+      .catch(() => { cameraFound = false; });
+  };
+  refresh();
+  navigator.mediaDevices.addEventListener?.('devicechange', refresh);
+}
+
+/** This device has a camera (read from the device list at start-up and whenever a camera is plugged or removed) */
+export function cameraPresent(): boolean {
+  return CAMERA_SUPPORTED && cameraFound;
+}
+
 /** Shown next to a choice that this device cannot support */
 export const NOT_AVAILABLE_HINT = 'Not available on this device.';

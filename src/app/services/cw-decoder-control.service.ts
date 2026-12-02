@@ -6,7 +6,7 @@ import { Injectable, inject } from '@angular/core';
 import { ClearService } from './clear.service';
 import { ConfirmService } from './confirm.service';
 import { CwInputService } from './cw-input.service';
-import { cwDecoderOn } from './cw-decoder-state';
+import { cameraDecoderOn, cwDecoderOn } from './cw-decoder-state';
 import { erasingProsigns, joinPhrases } from './prosign-erase';
 import { isMobileDevice } from './settings-common';
 import { SettingsService } from './settings.service';
@@ -94,7 +94,7 @@ export class CwDecoderControlService {
    * muted sidetone back on (`offerSidetone` is false when entering a practice mode, which asks its own sidetone
    * question) and, on a phone or tablet, to stop keeping the screen on when nothing else needs it.
    */
-  async deactivate(audioRunning: boolean, offerSidetone = true): Promise<void> {
+  async deactivate(audioRunning: boolean, offerSidetone = true, offerScreen = true): Promise<void> {
     if (!cwDecoderOn(this.settings.settings())) return;
     this.settings.updateAndPersist({ cwDecoderActive: false });
     if (audioRunning) await this.cwInput.stop();
@@ -108,7 +108,7 @@ export class CwDecoderControlService {
       });
       if (unmute) this.settings.updateAndPersist({ sidetoneEnabled: true });
     }
-    await this.offerScreenOff();
+    if (offerScreen) await this.offerScreenOff();
   }
 
   /**
@@ -119,7 +119,7 @@ export class CwDecoderControlService {
   async offerScreenOff(): Promise<void> {
     const s = this.settings.settings();
     if (!this.wakeLock.supported || !s.wakeLockEnabled || !isMobileDevice()) return;
-    if (cwDecoderOn(s) || s.rtdbInputEnabled || s.rtdbOutputEnabled) return;
+    if (cwDecoderOn(s) || cameraDecoderOn(s) || s.rtdbInputEnabled || s.rtdbOutputEnabled) return;
     const release = await this.confirm.ask({
       title: 'Stop keeping the screen on?',
       message: 'The screen was kept on so the CW decoder could keep listening. The decoder has stopped, so the screen can '

@@ -7,7 +7,10 @@ import { AudioOutputService } from './services/audio-output.service';
 import { AUDIO_RUNNING_KEY } from './services/audio-primer';
 import { CwInputService } from './services/cw-input.service';
 import { CwDecoderControlService } from './services/cw-decoder-control.service';
-import { cwDecoderOn } from './services/cw-decoder-state';
+import { cameraDecoderOn, cwDecoderOn } from './services/cw-decoder-state';
+import { CameraDecoderControlService } from './services/camera-decoder-control.service';
+import { CameraInputService } from './services/camera-input.service';
+import { CameraService } from './services/camera.service';
 import { MediaPlayPauseService } from './services/media-play-pause.service';
 import { MicBiasInputService } from './services/mic-bias-input.service';
 import { MorseDecoderService, TaggedEntry } from './services/morse-decoder.service';
@@ -60,6 +63,7 @@ import { MorseSpeedsComponent } from './components/morse-speeds/morse-speeds.com
 import { HelpComponent } from './components/help/help.component';
 import { SettingsModalComponent } from './components/settings-modal/settings-modal.component';
 import { FullscreenModalComponent } from './components/fullscreen-modal/fullscreen-modal.component';
+import { FlashlightScreenComponent } from './components/flashlight-screen/flashlight-screen.component';
 import { SymbolsRefComponent } from './components/symbols-ref/symbols-ref.component';
 import { SetupWizardV2Component } from './components/wizard-v2/setup-wizard-v2.component';
 import { WizardGoalId } from './components/settings-modal/goal-navigator/setup-goals';
@@ -93,13 +97,16 @@ import * as sendPracticeUi from './components/settings-items/send-practice/send-
  */
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, CollapseDirective, MorsePatternComponent, KochHelpOverlayComponent, SendPromptComponent, EbookReaderComponent, BookDialogComponent, CwScopeComponent, AudioFilePlayerComponent, PracticeNextLessonComponent, PracticeCompareComponent, FireworksComponent, MorseSpeedsComponent, ConfirmDialogComponent, HelpComponent, SettingsModalComponent, FullscreenModalComponent, SymbolsRefComponent, SetupWizardV2Component, GoalNavigatorModalComponent],
+  imports: [FormsModule, CollapseDirective, MorsePatternComponent, KochHelpOverlayComponent, SendPromptComponent, EbookReaderComponent, BookDialogComponent, CwScopeComponent, AudioFilePlayerComponent, PracticeNextLessonComponent, PracticeCompareComponent, FireworksComponent, MorseSpeedsComponent, ConfirmDialogComponent, FlashlightScreenComponent, HelpComponent, SettingsModalComponent, FullscreenModalComponent, SymbolsRefComponent, SetupWizardV2Component, GoalNavigatorModalComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   /** Shared labels for the Practice guidance shown in the main view. */
   private readonly cwControl = inject(CwDecoderControlService);
+  private readonly cameraControl = inject(CameraDecoderControlService);
+  private readonly cameraInput = inject(CameraInputService);
+  readonly cameraService = inject(CameraService);
   readonly practiceUi = practiceUi;
   readonly sendPracticeUi = sendPracticeUi;
 
@@ -353,14 +360,34 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       if (!practice) return;
       untracked(() => {
         // Stopping a running decoder here (for example a reload that lands in practice) gives back what it asked for
-        const stopped = cwDecoderOn(s);
-        if (stopped) {
+        const stopped = cwDecoderOn(s) || cameraDecoderOn(s);
+        if (cwDecoderOn(s)) {
           this.settings.updateAndPersist({ cwDecoderActive: false });
           void this.cwInput.stop();
+        }
+        if (cameraDecoderOn(s)) {
+          this.settings.updateAndPersist({ cameraDecoderActive: false });
+          void this.cameraInput.stop();
         }
         if (switched || stopped || offerKeyer) {
           void this.offerAfterPracticeEntry((switched || stopped) && !sidetonePlaysEncoder(s), stopped, offerKeyer);
         }
+      });
+    });
+
+    // The camera decoder follows the Mode list, a loaded profile, a preset or a wizard: it opens the camera only when the
+    // browser already holds the permission (a Mode-list choice asks for it itself, right after the click); otherwise it goes back off
+    effect(() => {
+      const s = this.settings.settings();
+      const on = cameraDecoderOn(s) && s.encoderMode !== 'practice' && s.encoderMode !== 'send-practice';
+      const loaded = this.settings.profileLoaded();
+      untracked(() => {
+        if (!on) {
+          if (this.cameraInput.running()) void this.cameraInput.stop();
+          return;
+        }
+        if (!loaded || this.cameraInput.running() || this.cameraInput.isStarting) return;
+        void this.startCameraIfAllowed();
       });
     });
 
@@ -402,7 +429,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
           }
           if (sendPracticeLocal && !entry.fromRtdb) continue;
           // Text decoded by the CW detector (microphone or audio file) stays on this device unless the full pipeline was chosen
-          if ((entry.fromFile || entry.inputPath === 'cwAudio') && decoderLocal) continue;
+          if ((entry.fromFile || entry.inputPath === 'cwAudio' || entry.inputPath === 'camera') && decoderLocal) continue;
 
           // Compute whether this entry is from a relay-allowed input path.
           // Used both for loop detection exclusion and for output forwarding.
@@ -719,6 +746,29 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         else if (evt.type === 'char') this.decoder.externalCharacter('cwAudio', source, evt.pattern, cwOpts(), evt.wpm);
         else if (evt.type === 'newline') this.decoder.externalNewLine('cwAudio', source, cwOpts());
         else this.decoder.externalWord('cwAudio', source, cwOpts());
+      }),
+    );
+
+    // Camera input → decoder (source RX or TX as set), the same way: the detector times everything itself. Its key edges
+    // are posted only while its squelch gate is open (it has judged the light to be valid Morse), so brightness alone
+    // never makes a sound; they drive the sidetone, vibration and flashlight live (no delay), the text comes from the decoder
+    const camOpts = () => {
+      const s = this.settings.settings();
+      return { name: s.cameraInputName || undefined, color: s.cameraInputColor || undefined, externalTiming: true };
+    };
+    this.subs.push(
+      this.cameraInput.keyEvent$.subscribe(evt => {
+        const source = this.settings.settings().cameraInputSource;
+        if (evt.down) this.decoder.onKeyDown('camera', source, camOpts());
+        else this.decoder.onKeyUp('camera', source, camOpts());
+      }),
+      this.cameraInput.decode$.subscribe(evt => {
+        const source = this.settings.settings().cameraInputSource;
+        if (evt.type === 'pattern' && !evt.pattern) this.decoder.clearPattern('camera');
+        else if (evt.type === 'pattern') this.decoder.externalPattern('camera', source, evt.pattern, camOpts(), evt.unitMs);
+        else if (evt.type === 'char') this.decoder.externalCharacter('camera', source, evt.pattern, camOpts(), evt.wpm);
+        else if (evt.type === 'newline') this.decoder.externalNewLine('camera', source, camOpts());
+        else this.decoder.externalWord('camera', source, camOpts());
       }),
     );
 
@@ -1193,7 +1243,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     const s = this.settings.settings();
     if (!s.prosignActionsEnabled || s.prosignActions[prosign]?.enabled) return false;
     if (s.encoderMode !== 'enter' && s.encoderMode !== 'live') return false;
-    return !cwDecoderOn(s) && !entry.fromFile && entry.inputPath !== 'cwAudio';
+    return !cwDecoderOn(s) && !cameraDecoderOn(s) && !entry.fromFile && entry.inputPath !== 'cwAudio' && entry.inputPath !== 'camera';
   }
 
   private async askEnableProsign(prosign: '<HH>' | '<SK>'): Promise<void> {
@@ -2102,10 +2152,26 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   // ---- Send practice mode ----
 
   /** Send practice shows its prompt and keyed text; keying works as usual. */
+  /** The camera decoder was switched on by a profile, preset or wizard (not by the Mode list): start it only if no question is needed */
+  private async startCameraIfAllowed(): Promise<void> {
+    if (await this.cameraControl.permissionGranted() && await this.cameraInput.start()) return;
+    this.settings.updateAndPersist({ cameraDecoderActive: false });
+  }
+
   /** The CW scope shows above the text while the CW decoder is on or a file is decoded (not in practice modes) */
   get cwScopeShown(): boolean {
     const s = this.settings.settings();
-    return (cwDecoderOn(s) || this.cwInput.fileActive()) && s.encoderMode !== 'practice' && s.encoderMode !== 'send-practice';
+    return (cwDecoderOn(s) || this.cameraOn || this.cwInput.fileActive()) && s.encoderMode !== 'practice' && s.encoderMode !== 'send-practice';
+  }
+
+  /** The camera decoder is watching (chosen in the Mode list; only while a camera exists) */
+  get cameraOn(): boolean {
+    return cameraDecoderOn(this.settings.settings()) && this.cameraService.present();
+  }
+
+  /** The camera decoder is offered in the Mode list: set up in Settings and a camera is present */
+  get cameraOffered(): boolean {
+    return this.settings.settings().cameraInputEnabled && this.cameraService.present();
   }
 
   /** The CW tone decoder is listening (chosen in the Mode list) */
@@ -2115,7 +2181,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
 
   /** What the Mode list shows: the decoder while it listens (the typing mode stays underneath), else the mode */
   get modeSelectValue(): string {
-    return this.cwOn ? 'cw' : this.settings.settings().encoderMode;
+    return this.cwOn ? 'cw' : this.cameraOn ? 'camera' : this.settings.settings().encoderMode;
   }
 
   /**
@@ -2126,7 +2192,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     const el = event.target as HTMLSelectElement;
     const value = el.value;
     if (value === 'cw') {
+      if (this.cameraOn) await this.cameraControl.deactivate(false);
       const ok = await this.cwControl.activate(this.audioRunning);
+      if (!ok) el.value = this.modeSelectValue;
+      return;
+    }
+    if (value === 'camera') {
+      if (this.cwOn) await this.cwControl.deactivate(this.audioRunning, false, false);
+      const ok = await this.cameraControl.activate();
       if (!ok) el.value = this.modeSelectValue;
       return;
     }
@@ -2134,6 +2207,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       // Entering a practice mode asks its own sidetone question (see the practice effect); the screen question is asked here
       await this.cwControl.deactivate(this.audioRunning, value !== 'practice' && value !== 'send-practice');
     }
+    if (this.cameraOn) await this.cameraControl.deactivate();
     this.keyerOfferPending = value === 'send-practice';
     // The value chosen, not the select's: it was reset to the old mode while the decoder stopped
     this.applySetting('encoderMode', value);

@@ -1,0 +1,17 @@
+<div #box class="cv" [class.interactive]="interactive" (click)="onClick()"
+     (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
+     (pointerup)="onPointerUp($event)" (pointercancel)="onPointerUp($event)" (wheel)="onWheel($event)">
+  <video #video class="cv-video" autoplay muted playsinline disablepictureinpicture
+         [style.transform]="'scale(' + camera.digitalZoom() + ')'" [style.filter]="brightness()"
+         (loadedmetadata)="onVideoSize()" (resize)="onVideoSize()"></video>
+  @if (camera.liveStream()) {
+    <span class="cv-line cv-h" aria-hidden="true"></span>
+    <span class="cv-line cv-v" aria-hidden="true"></span>
+    @if (diameter() > 0) {
+      <span class="cv-circle" aria-hidden="true"
+            [style.width.px]="diameter()" [style.height.px]="diameter()"></span>
+    }
+  } @else {
+    <span class="cv-empty">No picture</span>
+  }
+</div>

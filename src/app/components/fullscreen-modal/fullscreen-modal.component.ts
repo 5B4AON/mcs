@@ -7,7 +7,8 @@ import {
   ViewChild, effect, signal, untracked
 } from '@angular/core';
 import { AppSettings, SettingsService } from '../../services/settings.service';
-import { cwDecoderOn } from '../../services/cw-decoder-state';
+import { cameraDecoderOn, cwDecoderOn } from '../../services/cw-decoder-state';
+import { CameraService } from '../../services/camera.service';
 import { MorseEncoderService } from '../../services/morse-encoder.service';
 import { KeyerService } from '../../services/keyer.service';
 import { FsToolbarComponent } from './fs-toolbar/fs-toolbar.component';
@@ -108,8 +109,13 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
   /** The CW scope sits where the Send practice prompt would, while the CW detector is on (not in practice modes). */
   get cwScopeShown(): boolean {
     const s = this.settings.settings();
-    return !this.vintage() && (cwDecoderOn(s) || this.cwInput.fileActive())
+    return !this.vintage() && (cwDecoderOn(s) || this.cameraOn || this.cwInput.fileActive())
       && s.encoderMode !== 'practice' && s.encoderMode !== 'send-practice';
+  }
+
+  /** The camera decoder is watching: the scope then shows the camera's viewfinder */
+  get cameraOn(): boolean {
+    return cameraDecoderOn(this.settings.settings()) && this.cameraService.present();
   }
 
   /** The font in use: the one chosen in the fullscreen menu, or Special Elite while Vintage Look is on. */
@@ -166,6 +172,7 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
     private sendPractice: SendPracticeService,
     private practice: PracticeService,
     private cwInput: CwInputService,
+    private cameraService: CameraService,
     public audioFile: AudioFileService,
     public loopDetection: LoopDetectionService,
     private confirm: ConfirmService,

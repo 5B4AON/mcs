@@ -12,6 +12,8 @@ import { FarnsworthItemComponent } from './farnsworth/farnsworth-item.component'
 import { FARNSWORTH_DESCRIPTOR } from './farnsworth/farnsworth-item.model';
 import { SpeedItemComponent } from './speed/speed-item.component';
 import { ENCODER_SPEED_DESCRIPTOR, KEYER_SPEED_DESCRIPTOR, RX_SPEED_DESCRIPTOR, TX_SPEED_DESCRIPTOR, SPEEDS_DESCRIPTOR } from './speed/speed-item.model';
+import { FlashlightItemComponent } from './flashlight/flashlight-item.component';
+import { FLASHLIGHT_DESCRIPTOR } from './flashlight/flashlight-item.model';
 import { VibrationItemComponent } from './vibration/vibration-item.component';
 import { VIBRATION_DESCRIPTOR } from './vibration/vibration-item.model';
 import { EncoderItemComponent } from './encoder/encoder-item.component';
@@ -55,6 +57,8 @@ import { RtdbOutputItemComponent } from './rtdb-output/rtdb-output-item.componen
 import {
   RTDB_OUTPUT_CONNECT_DESCRIPTOR, RTDB_OUTPUT_DESCRIPTOR, RTDB_OUTPUT_IDENTITY_DESCRIPTOR, RTDB_OUTPUT_RELAY_DESCRIPTOR, RTDB_OUTPUT_SEND_DESCRIPTOR,
 } from './rtdb-output/rtdb-output-item.model';
+import { CameraInputItemComponent } from './camera-input/camera-input-item.component';
+import { CAMERA_INPUT_DESCRIPTOR } from './camera-input/camera-input-item.model';
 import { CwDetectorItemComponent } from './cw-detector/cw-detector-item.component';
 import { CW_DETECTOR_DESCRIPTOR } from './cw-detector/cw-detector-item.model';
 import { MidiOutputItemComponent } from './midi-output/midi-output-item.component';
@@ -78,6 +82,7 @@ export interface RegisteredItem {
 export const ITEM_REGISTRY: Record<string, RegisteredItem> = {
   sidetone: { component: SidetoneItemComponent, descriptor: SIDETONE_DESCRIPTOR, needsAudio: true },
   vibration: { component: VibrationItemComponent, descriptor: VIBRATION_DESCRIPTOR },
+  flashlight: { component: FlashlightItemComponent, descriptor: FLASHLIGHT_DESCRIPTOR },
   encoder: { component: EncoderItemComponent, descriptor: ENCODER_DESCRIPTOR },
   'encoder-source': { component: EncoderItemComponent, descriptor: ENCODER_SOURCE_DESCRIPTOR, inputs: { part: 'source' } },
   'encoder-identity': { component: EncoderItemComponent, descriptor: ENCODER_IDENTITY_DESCRIPTOR, inputs: { part: 'identity' } },
@@ -125,6 +130,7 @@ export const ITEM_REGISTRY: Record<string, RegisteredItem> = {
   'winkeyer-port': { component: WinkeyerItemComponent, descriptor: WINKEYER_PORT_DESCRIPTOR, inputs: { part: 'port' } },
   'winkeyer-send': { component: WinkeyerItemComponent, descriptor: WINKEYER_SEND_DESCRIPTOR, inputs: { part: 'send' } },
   'winkeyer-speed': { component: WinkeyerItemComponent, descriptor: WINKEYER_SPEED_DESCRIPTOR, inputs: { part: 'speed' } },
+  'camera-input': { component: CameraInputItemComponent, descriptor: CAMERA_INPUT_DESCRIPTOR },
   'cw-detector': { component: CwDetectorItemComponent, descriptor: CW_DETECTOR_DESCRIPTOR, needsAudio: true },
   'cw-detector-tune': { component: CwDetectorItemComponent, descriptor: CW_DETECTOR_DESCRIPTOR, inputs: { tuneOnly: true }, needsAudio: true },
   'audio-feedback-guard': { component: AudioFeedbackGuardItemComponent, descriptor: AUDIO_FEEDBACK_GUARD_DESCRIPTOR },

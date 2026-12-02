@@ -9,6 +9,7 @@ import { MORSE_TABLE, timingsFromWpm, adjustGapTimings, pauseQuarters } from '..
 import { AudioOutputService } from './audio-output.service';
 import { SerialKeyOutputService } from './serial-key-output.service';
 import { VibrationOutputService } from './vibration-output.service';
+import { FlashlightOutputService } from './flashlight-output.service';
 import { WinkeyerOutputService } from './winkeyer-output.service';
 import { MidiOutputService } from './midi-output.service';
 import { FirebaseRtdbService } from './firebase-rtdb.service';
@@ -223,6 +224,7 @@ export class MorseEncoderService {
     private audioOutput: AudioOutputService,
     private serialOutput: SerialKeyOutputService,
     private vibrationOutput: VibrationOutputService,
+    private flashlightOutput: FlashlightOutputService,
     private midiOutput: MidiOutputService,
     private winkeyerOutput: WinkeyerOutputService,
     private rtdbOutput: FirebaseRtdbService,
@@ -606,7 +608,8 @@ export class MorseEncoderService {
   }
 
   /**
-   * Place the dits and dahs of a character at `at`: the sidetone on the audio clock, and, when `serial`
+   * Place the dits and dahs of a character at `at`: the sidetone on the audio clock, the flashlight at the
+   * page-clock time the tone is heard and, when `serial`
    * is set, the serial pulses at the matching page-clock times. Returns each element's start offset and length.
    */
   private placeElements(
@@ -620,6 +623,7 @@ export class MorseEncoderService {
       const t = at + offset / 1000;
       this.audioOutput.scheduleToneAt(t, dur, source, last || timings.intraChar > SNAP_GAP_MS);
       if (serial) this.serialOutput.schedulePulseAt(this.perfOf(t), dur, source);
+      this.flashlightOutput.scheduleFlashAt(this.audioOutput.heardPerfTimeOf(t) ?? this.perfOf(t), dur, source);
       elements.push({ offset, dur });
       offset += dur + (last ? 0 : timings.intraChar);
     }
@@ -779,6 +783,7 @@ export class MorseEncoderService {
     this.audioOutput.cancelScheduledTones();
     this.serialOutput.cancelPulses();
     this.vibrationOutput.cancelPattern('tx');
+    this.flashlightOutput.cancelPattern('tx');
     this.visualQueue = this.visualQueue.filter(v => v.own === 'rx');
     if (this.timelineKeyDown) {
       this.timelineKeyDown = false;

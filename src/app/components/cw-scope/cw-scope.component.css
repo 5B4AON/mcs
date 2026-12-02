@@ -49,6 +49,15 @@
 .cw-scope-load app-audio-file-player {
   pointer-events: auto;
 }
+/* Over the right box: the camera's viewfinder (its width is the canvas's for the camera: 30% of the width, 96–200 px) */
+.cw-scope-view {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: clamp(96px, 30%, 200px);
+  box-sizing: border-box;
+}
 .cw-scope-canvas {
   display: block;
   flex: 1 1 0;
