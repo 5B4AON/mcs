@@ -25,24 +25,18 @@ import { ItemShellComponent } from '../../../settings-items/item-shell/item-shel
                 [enabled]="settings.settings().mediaPlayPauseEnabled"
                 (enabledChange)="onEnabledChange($event)">
   <div class="cw-hint">
-    A headset button or a keyboard media key (Play/Pause) does what Enter or the Play/Pause button does on
-    the screen you are on, in the main screen and in full screen. Your browser must pass media keys to the page.
-    A silent sound plays in the background while this is on, because browsers send headset buttons only to a
-    page that is playing media. Not expected to work on iPhone or iPad (iOS).
+    A headset button or a keyboard media key (Play/Pause) does what Enter or the on-screen Play/Pause button
+    does, in the main screen and in full screen: it sends or stops, or starts, pauses and continues a practice
+    or a loaded audio file. It does nothing while a dialog is open or the CW decoder is listening.
     <app-help-link-button section="s11-7" label="Help: Media Play/Pause" />
   </div>
   <ul class="mpp-list">
-    <li><strong>Send on Enter:</strong> sends the typed text, or pauses and resumes a send in progress.</li>
-    <li><strong>Live:</strong> starts or stops sending.</li>
-    <li><strong>Copy practice:</strong> starts, pauses, resumes, or goes to the next exercise.</li>
-    <li><strong>Send practice:</strong> starts, checks, or goes to the next round.</li>
-    <li><strong>Loaded audio file:</strong> plays or pauses it.</li>
+    <li><strong>Android, Bluetooth headset:</strong> pause takes one press. Starting may need two separate presses
+      with a pause between them (not a double click).</li>
+    <li><strong>Silent sound:</strong> the app plays one so the browser sends the headset buttons to it. It can
+      pause music in another app when you open the app, and the app steps aside when another app starts playing.</li>
+    <li><strong>iPhone:</strong> one press each, but the headset does not answer once the app leaves the screen.</li>
   </ul>
-  <div class="cw-hint">
-    It does nothing while a dialog is open or while the CW decoder is listening. On Chrome for Android a
-    Bluetooth headset may need two presses to resume after a pause, because the browser drops one of its
-    alternating Pause and Play requests; a wired headset or a keyboard media key reports every press.
-  </div>
   @if (settings.settings().mediaPlayPauseEnabled && settings.settings().micBiasInputEnabled) {
     <div class="conflict-warning">
       The Mic Bias Input (Settings &rarr; Inputs) is also on and has the key, so this does nothing until it is off.
@@ -58,6 +52,7 @@ import { ItemShellComponent } from '../../../settings-items/item-shell/item-shel
 export class MediaPlayPauseCardComponent {
   readonly settings = inject(SettingsService);
   private readonly confirm = inject(ConfirmService);
+
 
   /** Both settings use the Play/Pause key, so switching this on asks before it turns the Mic Bias Input off. */
   async onEnabledChange(checked: boolean): Promise<void> {

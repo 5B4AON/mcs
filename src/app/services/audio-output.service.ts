@@ -78,6 +78,8 @@ export class AudioOutputService {
   private visibilityHandler: (() => void) | null = null;
 
   private started = false;
+  /** True after the app yielded the audio to another app: output is suspended and nothing resumes it until `reclaimAudio()`. */
+  private yielded = false;
 
   constructor(private settings: SettingsService) {
     effect(() => {
@@ -91,6 +93,7 @@ export class AudioOutputService {
   /** Start the sidetone output context and oscillator on the chosen sound card. */
   async start(): Promise<void> {
     if (this.started) return;
+    this.yielded = false;
     const s = this.settings.settings();
     const deviceId = s.sidetoneOutputDeviceId || 'default';
 
@@ -156,7 +159,7 @@ export class AudioOutputService {
 
   /** Key down */
   keyDown(source: 'rx' | 'tx' = 'tx'): void {
-    if (!this.started) return;
+    if (!this.started || this.yielded) return;
     const s = this.settings.settings();
     const ramp = KEY_RAMP_S;
     this.keyHeld = true;
@@ -208,7 +211,7 @@ export class AudioOutputService {
 
   /** Timed tone for the encoder: the sidetone, filtered by forward mode */
   scheduleTone(durationMs: number, source: 'rx' | 'tx' = 'tx'): Promise<void> {
-    if (!this.started) return Promise.resolve();
+    if (!this.started || this.yielded) return Promise.resolve();
     const begun = performance.now();
 
     const doSchedule = () => {
@@ -235,7 +238,7 @@ export class AudioOutputService {
 
   /** The master audio context: the clock that `scheduleToneAt` times are on. */
   private masterCtx(): AudioContext | null {
-    return this.started ? this.sharedCtx : null;
+    return this.started && !this.yielded ? this.sharedCtx : null;
   }
 
   /** The audio clock in seconds, or null when audio is not running (the caller then keeps time on the page clock). */
@@ -325,7 +328,7 @@ export class AudioOutputService {
    * @deprecated Use scheduleTone(duration, source) instead — forward settings now control routing.
    */
   scheduleSidetoneOnly(durationMs: number, source: 'rx' | 'tx' = 'rx'): Promise<void> {
-    if (!this.started) return Promise.resolve();
+    if (!this.started || this.yielded) return Promise.resolve();
     const begun = performance.now();
 
     const doSchedule = () => {
@@ -408,11 +411,35 @@ export class AudioOutputService {
   }
 
   /**
+   * Another app took the audio: stop making any sound, the inaudible keep-alive included, so the browser no longer
+   * counts this app as playing, and keep it that way (nothing resumes the output, tones requested meanwhile are
+   * dropped) until `reclaimAudio()`.
+   */
+  yieldAudio(): void {
+    if (!this.started || this.yielded) return;
+    this.yielded = true;
+    this.keyHeld = false;
+    for (const ctx of this.allContexts()) void ctx?.suspend().catch(() => {});
+    this.soundReady.set(false);
+    this.updatePaused();
+  }
+
+  /** The user is back in the app: resume the output. */
+  reclaimAudio(): void {
+    if (!this.yielded) return;
+    this.yielded = false;
+    this.ensureResumed();
+    this.updatePaused();
+    this.watchReady();
+  }
+
+  /**
    * Ensure all AudioContexts are in 'running' state.
    * Browsers suspend contexts after idle periods to save resources.
    * Calling resume() is near-instant if already running.
    */
   private ensureResumed(): void {
+    if (this.yielded) return;
     for (const ctx of this.allContexts()) {
       if (ctx && isContextPaused(ctx)) {
         ctx.resume();
@@ -422,6 +449,7 @@ export class AudioOutputService {
 
   /** Awaitable version of ensureResumed for test/diagnostic methods */
   private async ensureResumedAsync(): Promise<void> {
+    if (this.yielded) return;
     for (const ctx of this.allContexts()) {
       if (ctx && isContextPaused(ctx)) {
         await ctx.resume();
@@ -431,6 +459,7 @@ export class AudioOutputService {
 
   /** Resume every paused context. Call it from a user gesture: iOS refuses otherwise. */
   async resumeFromGesture(): Promise<void> {
+    this.yielded = false;
     try {
       await this.ensureResumedAsync();
     } finally {
@@ -478,6 +507,11 @@ export class AudioOutputService {
   }
 
   private updatePaused(): void {
+    if (this.yielded) {
+      this.paused.set(false);
+      this.stalled.set(false);
+      return;
+    }
     const paused = this.allContexts().some(ctx => isContextPaused(ctx));
     this.paused.set(paused);
     if (paused) {
@@ -507,6 +541,7 @@ export class AudioOutputService {
    * user gesture stays suspended; callers use this so "running" is not shown while it is silent.
    */
   async waitUntilRunning(timeoutMs = 2500): Promise<void> {
+    if (this.yielded) return;
     this.ensureResumed();
     const deadline = Date.now() + timeoutMs;
     while (this.allContexts().some(ctx => isContextPaused(ctx)) && Date.now() < deadline) {
@@ -521,6 +556,7 @@ export class AudioOutputService {
    * has not started yet, which would silence them.
    */
   private whenRunning(fn: () => void): void {
+    if (this.yielded) return;
     const paused = this.allContexts().filter((ctx): ctx is AudioContext => !!ctx && isContextPaused(ctx));
     if (paused.length === 0) {
       fn();
@@ -554,13 +590,14 @@ export class AudioOutputService {
     for (const ctx of this.allContexts()) {
       if (!ctx) continue;
       ctx.onstatechange = () => {
-        if (isContextPaused(ctx)) ctx.resume().catch(() => {});
+        if (!this.yielded && isContextPaused(ctx)) ctx.resume().catch(() => {});
         this.updatePaused();
       };
     }
 
     // More aggressive polling — 500 ms catches suspension faster
     this.keepAliveTimer = setInterval(() => {
+      if (this.yielded) return;
       for (const ctx of this.allContexts()) {
         if (isContextPaused(ctx)) ctx!.resume().catch(() => {});
       }
@@ -569,7 +606,7 @@ export class AudioOutputService {
 
     // Resume immediately when tab becomes visible again
     this.visibilityHandler = () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && !this.yielded) {
         for (const ctx of this.allContexts()) {
           if (isContextPaused(ctx)) ctx!.resume().catch(() => {});
         }

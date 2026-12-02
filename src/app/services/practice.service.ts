@@ -326,7 +326,7 @@ export class PracticeService {
     this.start();
   }
 
-  /** Pause playback; the character that is sounding finishes first, so resume goes on with the next one. */
+  /** Pause playback at once; a character that is sounding is cut and plays again from its start on resume. */
   pause(): void {
     if (this.state() === 'playing') {
       this.encoder.pauseTx();

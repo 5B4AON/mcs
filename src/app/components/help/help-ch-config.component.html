@@ -519,14 +519,6 @@ QSL VIA LOTW GL 73 88 &lt;SK&gt;</pre>
   touching the screen.
 </p>
 
-<div class="example-box">
-  <div class="example-title">iPhone and iPad</div>
-  <p>
-    Not expected to work on iPhone or iPad (iOS), where headset buttons are not
-    passed to web pages.
-  </p>
-</div>
-
 <table>
   <tr><th>Where</th><th>One press</th></tr>
   <tr><td>Send on Enter</td><td>Exactly what Enter does in the box: sends the typed text, queues new text behind a send in progress, or pauses and resumes. The question about sending to external outputs is still asked.</td></tr>
@@ -545,20 +537,35 @@ QSL VIA LOTW GL 73 88 &lt;SK&gt;</pre>
 <div class="example-box">
   <div class="example-title">Bluetooth headsets</div>
   <p>
-    A Bluetooth headset button does not arrive as a key. It arrives as a
-    Pause or Play request from the browser's media session, which the browser
+    A Bluetooth headset button does not arrive as a key. It arrives as a Pause
+    or Play request from the browser&rsquo;s media session, which the browser
     sends only to a page that is playing media. So while Media Play/Pause is
-    on, the app plays a silent sound in the background (it makes no noise and
-    sends nothing anywhere) only while the app is on screen: it is stopped as soon
-    as you leave the app, so it never competes with music or other apps. Either
+    on, the app plays a silent sound (no noise, nothing sent anywhere). Either
     request counts as a press, and when a device sends both a key and a media
     session request for the same press, the first one counts.
   </p>
+  <ul>
+    <li><strong>Android (Chrome):</strong> a press to pause works at once.
+      Starting may need <strong>two separate presses with a pause between
+      them</strong> (not a double click): the headset alternates Pause and Play
+      and the browser drops the one that does not match what it thinks the sound
+      is doing. This is the same in Send on Enter, Live and Copy Practice.</li>
+    <li><strong>iPhone and iPad:</strong> one press for each action, tested with
+      a Bluetooth headset on an iPhone. The silent sound is released as soon as
+      the app leaves the screen, so a locked iPhone does not answer the
+      headset.</li>
+    <li><strong>Wired headset or keyboard media key:</strong> every press is
+      reported.</li>
+  </ul>
   <p>
-    On <strong>Chrome for Android</strong>, a Bluetooth headset alternates Pause
-    and Play and the browser drops the one that does not match what it thinks the
-    sound is doing, so a press to pause works at once while a press to resume
-    may need a second press (tested with Chrome on Android). iPhone reports
-    every press, and so does a wired headset or a keyboard media key.
+    <strong>Other apps.</strong> While the app is on screen the silent sound
+    counts as playing media, so music playing in another app may be paused when
+    you open the app or first tap it. On Android a locked screen keeps working:
+    the headset still starts and pauses the app from your pocket. When another
+    app starts playing (Spotify, a call), the app lets go at once: it pauses its
+    own sound (a character that was sounding plays again from its start when you
+    resume), switches off its inaudible background signal, releases the silent
+    sound and gives that app the headset buttons. It takes them back when you tap
+    or press a key in the app or return to it.
   </p>
 </div>

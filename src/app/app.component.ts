@@ -2029,7 +2029,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
 
   toggleEncoderTx(textarea: HTMLTextAreaElement): void {
     if (this.encoder.isSending()) {
-      // A replay pauses at the end of its character; typed text stops at once
+      // A replay pauses at once (a cut character plays again on resume); typed text stops at once
       if (this.encoder.replayMode()) this.encoder.pauseTx();
       else this.encoder.stopTx();
     } else if (this.encoder.replayPending()) {
