@@ -209,7 +209,7 @@
 
     <!-- The CW decoder's scope sits above the text (not drawn behind the full screen); the typing box stays where it was -->
     @if (cwScopeShown && !activeModal) {
-      <app-cw-scope class="main-cw-scope" />
+      <app-cw-scope class="main-cw-scope" [kind]="cameraOn ? 'camera' : 'audio'" />
     }
 
     <div class="decoded-parchment" [class.night]="celebrating" (click)="focusPracticeInput()">
@@ -475,9 +475,14 @@
               <option value="enter" [selected]="modeSelectValue === 'enter'">Send on Enter</option>
               <option value="live" [selected]="modeSelectValue === 'live'">Live</option>
             </optgroup>
-            @if (settings.settings().cwInputEnabled) {
+            @if (settings.settings().cwInputEnabled || cameraOffered) {
               <optgroup label="Decoding">
-                <option value="cw" [selected]="modeSelectValue === 'cw'">CW Decoder</option>
+                @if (settings.settings().cwInputEnabled) {
+                  <option value="cw" [selected]="modeSelectValue === 'cw'">CW Decoder</option>
+                }
+                @if (cameraOffered) {
+                  <option value="camera" [selected]="modeSelectValue === 'camera'">Camera Decoder</option>
+                }
               </optgroup>
             }
             @if (settings.settings().practiceEnabled || settings.settings().sendPracticeEnabled) {
@@ -697,3 +702,5 @@
     (confirmed)="onTryMorseConfirmation($event)">
   </app-confirm-dialog>
 }
+
+<app-flashlight-screen />

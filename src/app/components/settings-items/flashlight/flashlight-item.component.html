@@ -1,0 +1,62 @@
+<!-- Flashlight output -->
+<app-item-shell cardId="flashlight-card" title="Flashlight Output" [mode]="mode"
+              [enabled]="s().flashlightEnabled"
+              (enabledChange)="onEnabledChange($event)">
+  <span item-badges class="source-badge" [class.source-rx]="s().flashlightForward === 'rx'" [class.source-tx]="s().flashlightForward === 'tx'" [class.source-both]="s().flashlightForward === 'both'">{{ s().flashlightForward === 'rx' ? 'RX' : s().flashlightForward === 'tx' ? 'TX' : 'RX/TX' }}</span>
+
+  <div class="cw-hint">
+    A light flashes while the key is down: the phone's rear flashlight or the whole screen turning white.
+    The whole screen flashes best in the full screen view, whose background is black.
+    <app-help-link-button section="s8-7" label="Help: flashlight output" />
+  </div>
+
+  <label>Light:
+    <select [value]="s().flashlightMethod" (change)="onMethodChange($event)">
+      @if (torchOffered) {
+        <option value="torch" [selected]="s().flashlightMethod === 'torch'">Rear flashlight</option>
+      }
+      <option value="screen" [selected]="s().flashlightMethod === 'screen'">Whole screen</option>
+    </select>
+  </label>
+  @if (s().flashlightMethod === 'torch' && s().encoderWpm > torchMaxWpm) {
+    <div class="conflict-warning">
+      The encoder speed is {{ s().encoderWpm }} WPM. The rear flashlight cannot follow reliably above about
+      {{ torchMaxWpm }} WPM: short dots merge. Lower the speed or choose the whole-screen flash.
+    </div>
+  }
+  @if (s().flashlightMethod === 'torch' && torchStatus()) {
+    <div class="cw-hint">{{ torchStatus() }}</div>
+  }
+  @if (!torchOffered) {
+    <div class="cw-hint">The rear flashlight is only offered on phones and tablets with a camera.</div>
+  }
+
+  @if (s().flashlightMethod === 'torch') {
+    <div class="cw-hint">
+      Advance: <strong>{{ s().flashlightLeadMs }} ms</strong>. The camera switches the LED a little after it is told to, so the LED is
+      told that much earlier. If it lags behind the sound, raise it; if it comes first, lower it.
+    </div>
+    <app-stepper [value]="s().flashlightLeadMs" [min]="0" [max]="300" [step]="5"
+                 label="Rear flashlight advance in milliseconds"
+                 (valueChange)="scope.update({ flashlightLeadMs: $event })" />
+  }
+
+  <label>Active on:
+    <select [value]="s().flashlightForward"
+            (change)="onSettingChange('flashlightForward', $event)">
+      <option value="both" [selected]="s().flashlightForward === 'both'">Both RX and TX</option>
+      <option value="tx" [selected]="s().flashlightForward === 'tx'">TX only &mdash; transmitted morse</option>
+      <option value="rx" [selected]="s().flashlightForward === 'rx'">RX only &mdash; received morse</option>
+    </select>
+    <app-help-link-button section="s6-1" label="Help: RX and TX" />
+  </label>
+
+  @if (scope.isLive) {
+    <button type="button" class="pill-btn pill-block" [disabled]="testing()" (click)="test()">
+      Test flashlight
+    </button>
+  }
+  @if (note()) {
+    <div class="conflict-warning">{{ note() }}</div>
+  }
+</app-item-shell>

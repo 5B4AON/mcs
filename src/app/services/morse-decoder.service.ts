@@ -10,6 +10,7 @@ import { MORSE_REVERSE, timingsFromWpm } from '../morse-table';
 import { AudioOutputService } from './audio-output.service';
 import { SerialKeyOutputService } from './serial-key-output.service';
 import { VibrationOutputService } from './vibration-output.service';
+import { FlashlightOutputService } from './flashlight-output.service';
 import { MidiOutputService } from './midi-output.service';
 import { LoopDetectionService } from './loop-detection.service';
 import { LensService } from './lens.service';
@@ -72,7 +73,7 @@ export interface TaggedEntry {
  * prevents simultaneous inputs from corrupting each other's decode state.
  */
 /** Output categories tracked per-pipeline for independent ref counting. */
-type PipelineOutput = 'audio' | 'serial' | 'vibration' | 'midi';
+type PipelineOutput = 'audio' | 'serial' | 'vibration' | 'flashlight' | 'midi';
 
 interface DecoderPipeline {
   source: 'rx' | 'tx';
@@ -233,6 +234,7 @@ export class MorseDecoderService {
    * **Activation rules** (defined in onKeyDown):
    *
    * | Pipeline type                       | audio | serial | vibration | midi |
+   * (the flashlight follows the vibration column)
    * |-------------------------------------|-------|--------|-----------|------|
    * | Receive (mic, cwAudio, MIDI, Serial)|   ✓   |   ✗    |     ✓     |  ✗   |
    * | Local keyer (keyboard/mouse/touch)  |   ✓   |   ✓    |     ✓     |  ✓   |
@@ -251,6 +253,7 @@ export class MorseDecoderService {
   private audioOutputRefCount = 0;
   private serialOutputRefCount = 0;
   private vibrationOutputRefCount = 0;
+  private flashlightOutputRefCount = 0;
   private midiOutputRefCount = 0;
 
   constructor(
@@ -258,6 +261,7 @@ export class MorseDecoderService {
     private audioOutput: AudioOutputService,
     private serialOutput: SerialKeyOutputService,
     private vibrationOutput: VibrationOutputService,
+    private flashlightOutput: FlashlightOutputService,
     private midiOutput: MidiOutputService,
     private loopDetection: LoopDetectionService,
     private lens: LensService,
@@ -330,7 +334,7 @@ export class MorseDecoderService {
     // Local keyer pipelines (keyboard, mouse, touch) represent operator
     // intent to transmit and activate ALL outputs.
     if (!this.loopDetection.isSuppressed) {
-      const isReceive = path === 'cwAudio' || pipeline.fromMidi || pipeline.fromSerial;
+      const isReceive = path === 'cwAudio' || path === 'camera' || pipeline.fromMidi || pipeline.fromSerial;
 
       // Sidetone / audio: all pipelines (monitoring), except a file that is heard by itself
       if (!pipeline.fromFile) {
@@ -342,6 +346,11 @@ export class MorseDecoderService {
         pipeline.activatedOutputs.add('vibration');
         this.vibrationOutputRefCount++;
         this.vibrationOutput.keyDown(source);
+
+        // Flashlight: all pipelines (visual monitoring, like the vibration)
+        pipeline.activatedOutputs.add('flashlight');
+        this.flashlightOutputRefCount++;
+        this.flashlightOutput.keyDown(source);
       }
 
       // Serial output: local keyer pipelines only.
@@ -415,6 +424,9 @@ export class MorseDecoderService {
           break;
         case 'vibration':
           if (--this.vibrationOutputRefCount <= 0) { this.vibrationOutputRefCount = 0; this.vibrationOutput.keyUp(); }
+          break;
+        case 'flashlight':
+          if (--this.flashlightOutputRefCount <= 0) { this.flashlightOutputRefCount = 0; this.flashlightOutput.keyUp(); }
           break;
         case 'midi':
           if (--this.midiOutputRefCount <= 0) { this.midiOutputRefCount = 0; this.midiOutput.keyUp(); }
@@ -514,15 +526,17 @@ export class MorseDecoderService {
     }
     this.pipelines.clear();
     const anyOutputActive = this.audioOutputRefCount > 0 || this.serialOutputRefCount > 0
-      || this.vibrationOutputRefCount > 0 || this.midiOutputRefCount > 0;
+      || this.vibrationOutputRefCount > 0 || this.flashlightOutputRefCount > 0 || this.midiOutputRefCount > 0;
     if (anyOutputActive) {
       this.audioOutputRefCount = 0;
       this.serialOutputRefCount = 0;
       this.vibrationOutputRefCount = 0;
+      this.flashlightOutputRefCount = 0;
       this.midiOutputRefCount = 0;
       this.audioOutput.keyUp();
       this.serialOutput.keyUp();
       this.vibrationOutput.keyUp();
+      this.flashlightOutput.keyUp();
       this.midiOutput.keyUp();
     }
     this.rxCurrentPattern.set('');

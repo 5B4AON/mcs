@@ -8,6 +8,7 @@ import { WinkeyerItemComponent } from '../../settings-items/winkeyer/winkeyer-it
 import { RtdbOutputItemComponent } from '../../settings-items/rtdb-output/rtdb-output-item.component';
 import { MidiOutputItemComponent } from '../../settings-items/midi-output/midi-output-item.component';
 import { SidetoneItemComponent } from '../../settings-items/sidetone/sidetone-item.component';
+import { FlashlightItemComponent } from '../../settings-items/flashlight/flashlight-item.component';
 import { VibrationItemComponent } from '../../settings-items/vibration/vibration-item.component';
 
 /**
@@ -27,6 +28,7 @@ import { VibrationItemComponent } from '../../settings-items/vibration/vibration
     MidiOutputItemComponent,
     SidetoneItemComponent,
     VibrationItemComponent,
+    FlashlightItemComponent,
   ],
   templateUrl: './settings-outputs-tab.component.html',
 })

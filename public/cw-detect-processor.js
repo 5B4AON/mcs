@@ -109,6 +109,14 @@ const SQ_WEAK_OPEN = 0.5; // a stretch this much weaker than the last station he
 const SQ_WEAK_M = 6;      // ...needs this many marks to open (noise after a station ends is weak)
 const LOCK_REPLAY_MS = 600;
 const OPEN_REPLAY_MS = 5000;
+const LIGHT_FLOOR = 0.004; // light mode: envelope of "no signal" (luma 0..1), so the levels' log histogram has a noise class
+const LIGHT_BASE_MS = 1000; // light mode: the background is the lowest luma of this long, or of 10 units if longer (a step in brightness is followed within it)
+const LIGHT_HOLD_MS = 60000; // light mode: the last clear levels are kept this long through a pause (as long as the noise has not grown much)
+const LIGHT_HI_SIGMAS = 6; // light mode: key-down is never below this many noise deviations above the floor (key-up 2/3 of it)
+const LIGHT_MIN_STEP = 5;   // light mode: the signal class must be this many noise deviations above the noise class, or it is noise
+const LIGHT_PROV_STEP = 20; // light mode: with no clear levels yet, a mark is expected to be at least this many noise deviations high
+const LIGHT_LONG_MARK = 5.5; // light mode: a mark longer than this many units (400 ms at least) is a change of the picture, not Morse: the level is taken as the new background
+const LIGHT_GAP_MS = 150;   // light mode: a longer pause between frames holds the last value instead of ramping across it
 const DIT_RUN_MAX = 24;   // dits in a row (no dah) after which an open gate stops trusting the marks
 const LV_LIN = new Float64Array(LV_BINS);
 for (let b = 0; b < LV_BINS; b++) LV_LIN[b] = Math.pow(10, ((b + 0.5) / 2 - 120) / 20);
@@ -136,10 +144,17 @@ class Biquad {
 }
 
 class CwDetector {
-  constructor(port, recovering = false) {
+  /**
+   * `light`: Camera Input. The detector then gets frames of mean luma through `feedLight()` instead of audio:
+   * there is no tone search or mixer, the "envelope" is the luma above the slowly following background, one
+   * value per millisecond (so `sr` is 1000), and the carrier checks (pitch, phase coherence) are skipped.
+   * Levels, keying, speed fit, squelch gate and opening recovery are the same code as for audio.
+   */
+  constructor(port, recovering = false, light = false) {
     this.port = port;
     this.recovering = recovering;
-    this.sr = sampleRate;
+    this.light = light;
+    this.sr = light ? 1000 : sampleRate;
 
     // Settings
     this.unitMs = 60;
@@ -149,7 +164,7 @@ class CwDetector {
     this.ring = new Float32Array(recovering ? 0 : Math.round(this.sr * OPEN_REPLAY_MS / 1000));
     this.ringPos = 0; this.ringFill = 0;
     this.ringEndIdx = 0;
-    this.sampleIdx = -1;
+    this.sampleIdx = light ? 0 : -1;
 
     // Tone search
     this.searchN = Math.round(this.sr * 0.02133);
@@ -176,7 +191,7 @@ class CwDetector {
 
     // Lock state
     this.newLinePending = true; // set by every lock: the first letter after it starts a new line
-    this.state = 'search';
+    this.state = light ? 'locked' : 'search';
     this.freq = 600;
     this.cand = 0; this.candHits = 0; this.candLastMs = 0;
     this.swCand = 0; this.swHits = 0;
@@ -251,6 +266,65 @@ class CwDetector {
       this.wordGapMs = 5 * this.unitMs;
       this._updateFilter(false);
     }
+  }
+
+  // ---------------------------------------------------------------- light (camera)
+
+  /**
+   * One camera frame: `t` is its capture time (ms, any origin) and `v` the mean luma of the detection area, 0..1.
+   * The signal is the luma above a background, on top of a small floor; it is interpolated to one value per
+   * millisecond, so edges are timed inside a frame. The background is the lowest luma of the last second (10 units
+   * when slower): a lit room is not a signal, and a step in brightness (the camera's exposure adapting, or the
+   * detection circle moving onto something brighter) is the background again within that time. A mark that lasts
+   * longer than any Morse element rebases at once, and so does `rebase` (the caller moved the circle).
+   * A long pause between frames (a stalled page) holds the last value rather than ramping across it.
+   */
+  feedLight(t, v, rebase) {
+    if (this.lightT0 === undefined) {
+      this.lightT0 = t; this.lightPrevT = 0; this.lightBase = v; this.lightPrevEnv = LIGHT_FLOOR;
+      this.lightMin = [{ t: 0, v }];
+      this.lightPrevV = v; this.lightNoise = 0.004; this.lightFrames = 0;
+      return;
+    }
+    const tt = t - this.lightT0;
+    const dt = tt - this.lightPrevT;
+    if (dt <= 0) return;
+    const min = this.lightMin;
+    if (rebase || (this.keyDown && this.nowMs - this.downMs > Math.max(LIGHT_LONG_MARK * this.unitMs, 400))) min.length = 0;
+    while (min.length && min[min.length - 1].v >= v) min.pop();
+    min.push({ t: tt, v });
+    const span = Math.max(LIGHT_BASE_MS, 10 * this.unitMs);
+    while (min[0].t < tt - span) min.shift();
+    this.lightBase = min[0].v;
+    // Noise deviation from the frame-to-frame differences, only while nothing is keyed (marks would inflate it);
+    // quickly at the start, then over about a second
+    // Big steps (the edges of a mark) are not noise and are left out
+    const step = Math.abs(v - this.lightPrevV);
+    if (!rebase && step <= Math.max(0.015, 5 * this.lightNoise) && ((!this.gateOpen && !this.keyDown && this.pendDown < 0) || this.lightFrames < 30)) {
+      const rate = this.lightFrames++ < 30 ? 0.15 : 0.03;
+      this.lightNoise += rate * (0.886 * step - this.lightNoise);
+    }
+    this.lightPrevV = v;
+    const env = LIGHT_FLOOR + Math.max(0, v - this.lightBase);
+    this.rawPeakTick = Math.max(0, v - this.lightBase);
+    const prevT = this.lightPrevT, prevEnv = this.lightPrevEnv, hold = dt > LIGHT_GAP_MS;
+    const last = Math.floor(tt);
+    for (let k = Math.floor(prevT) + 1; k <= last; k++) {
+      this._lightTick(hold ? prevEnv : prevEnv + (env - prevEnv) * (k - prevT) / dt);
+    }
+    this.lightPrevT = tt; this.lightPrevEnv = env;
+  }
+
+  _lightTick(env) {
+    const idx = this.sampleIdx++;
+    const ring = this.ring, len = ring.length;
+    if (len) {
+      ring[this.ringPos] = env;
+      this.ringPos = this.ringPos + 1 === len ? 0 : this.ringPos + 1;
+      if (this.ringFill < len) this.ringFill++;
+    }
+    this.ringEndIdx = idx + 1;
+    this._tick(env, idx + 1, 0, 0, 0);
   }
 
   // ---------------------------------------------------------------- audio
@@ -498,7 +572,7 @@ class CwDetector {
     this.lvPos = 0; this.lvFill = 0; this.lvCount = 0;
     this.lvAdd = true;
     this.mu = 0; this.sdev = 0; this.sig = 0;
-    this.goodMu = 0; this.goodSig = 0; this.goodSdev = 0; this.goodMs = -1e9;
+    this.goodMu = 0; this.goodSig = 0; this.goodSdev = 0; this.goodMs = -1e9; this.goodNoise = 0;
     this.pk = 0;
     this.hi = 0; this.lo = 0;
     this.valid = false;
@@ -551,6 +625,8 @@ class CwDetector {
     this.lvSep = (m1 - m0) / sd;
     const w1 = c1 / n;
     this.levelOk = w1 >= 0.02 && w1 <= 0.9 && sig >= LV_MIN_RATIO * mu && this.lvSep >= LV_MIN_SEP && sig > 1e-5;
+    // Light: noise alone also splits into a low and a high class; a real signal stands well above the noise's own deviation
+    if (this.light && this.levelOk && sig - mu < LIGHT_MIN_STEP * this.lightNoise) this.levelOk = false;
   }
 
   _tick(env, ms, zi, zq, wb) {
@@ -562,12 +638,20 @@ class CwDetector {
     if (!this.recovering && ++this.lvCount >= (this.levelOk ? 20 : 5)) {
       this.lvCount = 0;
       this._levelsFromHist();
-      if (this.levelOk) { this.goodMu = this.mu; this.goodSig = this.sig; this.goodSdev = this.sdev; this.goodMs = ms; }
+      if (this.levelOk) { this.goodMu = this.mu; this.goodSig = this.sig; this.goodSdev = this.sdev; this.goodMs = ms; this.goodNoise = this.lightNoise || 0; }
     }
     let mu = this.mu, sig = this.sig, sdev = this.sdev, ok = this.levelOk;
     // A station being decoded proves the levels: hold them while its marks keep coming
     // (between marks a radio's AGC lifts the noise, which can blur the histogram)
-    if (!ok && (ms - this.goodMs < LV_HOLD_MS || (this.gateOpen && ms - this.lastGoodMs < LV_HOLD_MS))) { mu = this.goodMu; sig = this.goodSig; sdev = this.goodSdev; ok = true; }
+    // Light keeps them much longer (the light is simply off between transmissions), unless the noise has grown a lot meanwhile
+    const holdMs = this.light && this.lightNoise < 2.5 * this.goodNoise ? LIGHT_HOLD_MS : LV_HOLD_MS;
+    if (!ok && (ms - this.goodMs < holdMs || (this.gateOpen && ms - this.lastGoodMs < holdMs))) { mu = this.goodMu; sig = this.goodSig; sdev = this.goodSdev; ok = true; }
+    // Light with no clear levels (silence, or just after it): thresholds a safe distance above the noise itself, so
+    // the first strong marks of a transmission are caught without waiting for the histogram to show two classes
+    if (this.light && !ok) {
+      const n = this.lightNoise;
+      mu = LIGHT_FLOOR + n; sdev = 3 * n; sig = mu + LIGHT_PROV_STEP * n; ok = true;
+    }
     this.curMu = mu; this.curSig = sig;
 
     // Fast signal follower for fading (QSB): rises within a few ms, sinks toward
@@ -579,6 +663,13 @@ class CwDetector {
     const range = sigEff - mu;
     this.hi = mu + 0.5 * range;
     this.lo = mu + 0.33 * range;
+    // Light: the noise (measured, and raised by the background being the lowest of a second) must never reach the thresholds,
+    // whatever levels were held from an earlier, quieter time
+    if (this.light) {
+      const floor = LIGHT_FLOOR + this.lightNoise * LIGHT_HI_SIGMAS;
+      if (this.hi < floor) this.hi = floor;
+      if (this.lo < floor * 0.67) this.lo = floor * 0.67;
+    }
     this.valid = ok && this.state !== 'search';
 
     // Key state with glitch rejection (~30 % of a dit, 3–10 ms); edges back-dated to the crossing
@@ -808,6 +899,12 @@ class CwDetector {
    * lifts the whole spectrum is a click or static crash.
    */
   _markQuality(n, markMs, endMs) {
+    if (this.light) {
+      // No carrier to check: a mark is as good as its strength above the background
+      let e2 = 0;
+      for (let k = 0; k < n; k++) e2 += this.mkE[k] * this.mkE[k];
+      return { ok: true, score: 1, offHz: 0, amp: Math.max(0, Math.sqrt(e2 / n) - this.curMu) };
+    }
     const I = this.mkI, Q = this.mkQ;
     let ar = 0, ai = 0;
     for (let k = 1; k < n; k++) {
@@ -1020,7 +1117,7 @@ class CwDetector {
     const start = Math.max(this.ringEndIdx - this.ringFill, Math.ceil(this.recoveryAfterMs * this.sr / 1000));
     if (end <= start) return null;
 
-    const detector = new CwDetector({ postMessage() {} }, true);
+    const detector = new CwDetector({ postMessage() {} }, true, this.light);
     detector.bb = this.bb;
     detector.state = 'locked';
     detector.unitMs = this.unitMs;
@@ -1036,7 +1133,8 @@ class CwDetector {
     const len = this.ring.length;
     let pos = (this.ringPos - (this.ringEndIdx - start) + len) % len;
     for (let idx = start; idx < end; idx++) {
-      detector._demod(this.ring[pos], idx);
+      if (this.light) detector._tick(this.ring[pos], idx + 1, 0, 0, 0);
+      else detector._demod(this.ring[pos], idx);
       pos = pos + 1 === len ? 0 : pos + 1;
     }
     // The live mark that opened the gate has just ended; the replay stops on its edge
@@ -1190,6 +1288,8 @@ class CwDetector {
     this.run = [];
     // Back to the wide filter while listening for the next station
     this._updateFilter(false);
+    // Light has no lock to start a new line: what is decoded after a transmission ended starts one
+    if (this.light) this.newLinePending = true;
   }
 
   /** Forget a burst that was not Morse, and the speed it suggested */
@@ -1288,7 +1388,7 @@ class CwDetector {
         hi: this.hi, lo: this.lo, noise: this.curMu, signal: this.curSig,
       };
       const transfer = [envA.buffer, rawA.buffer, keyA.buffer];
-      if (++this.scopeCount % 3 === 0) {
+      if (++this.scopeCount % 3 === 0 && !this.light) {
         const spec = new Float32Array(this.nBins);
         for (let b = 0; b < this.nBins; b++) spec[b] = 10 * Math.log10(Math.max(this.score[b], 1e-3));
         msg.spectrum = spec;

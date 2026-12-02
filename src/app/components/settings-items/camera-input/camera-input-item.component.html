@@ -1,0 +1,98 @@
+<!-- Camera Input -->
+<app-item-shell cardId="camera-input-card" title="Camera Input" [mode]="mode"
+                [enabled]="s().cameraInputEnabled"
+                [toggleDisabled]="!camera.present() && !s().cameraInputEnabled"
+                (enabledChange)="onEnabledChange($event)">
+  <span item-badges>
+    <span class="source-badge" [class.source-rx]="s().cameraInputSource === 'rx'" [class.source-tx]="s().cameraInputSource === 'tx'">{{ s().cameraInputSource === 'rx' ? 'RX' : 'TX' }}</span>
+  </span>
+
+  <div class="cw-hint">
+    Reads Morse from a blinking light the camera sees, such as a signal lamp or a flashlight.
+    Switching it on adds it to the Mode list on the main screen: choose it there to start watching.
+    <app-help-link-button section="s7-11" label="Help: camera input" />
+  </div>
+
+  @if (!camera.present()) {
+    <div class="conflict-warning">
+      <strong>Not available on this device.</strong> No camera was found.
+    </div>
+  }
+
+  <label>Used for:
+    <select [value]="s().cameraInputSource" (change)="onSettingChange('cameraInputSource', $event)">
+      <option value="rx">RX &mdash; received morse</option>
+      <option value="tx">TX &mdash; transmitted morse</option>
+    </select>
+    <app-help-link-button section="s6-1" label="Help: RX and TX" />
+  </label>
+
+  <label>Camera:
+    <select [value]="s().cameraInputDeviceId" (change)="onDeviceChange($event)">
+      <option value="" [selected]="s().cameraInputDeviceId === ''">Default (rear camera)</option>
+      @for (dev of camera.devices(); track dev.deviceId; let i = $index) {
+        @if (dev.deviceId) {
+          <option [value]="dev.deviceId" [selected]="dev.deviceId === s().cameraInputDeviceId">{{ deviceLabel(dev, i) }}</option>
+        }
+      }
+    </select>
+  </label>
+  @if (namesHidden && scope.isLive) {
+    <button type="button" class="pill-btn pill-block" (click)="showNames()">Show camera names</button>
+  }
+
+  <label>Exposure:
+    <select [value]="s().cameraInputExposure" (change)="onSettingChange('cameraInputExposure', $event)">
+      <option value="fast" [selected]="s().cameraInputExposure === 'fast'">Fast &mdash; sharp edges</option>
+      <option value="auto" [selected]="s().cameraInputExposure === 'auto'">Automatic &mdash; for a dim scene</option>
+    </select>
+  </label>
+  <div class="cw-hint">
+    Fast fixes a short exposure (where the camera allows it), so each flash is not smeared over a picture and the camera does
+    not adapt to it. Use Automatic if the light is weak and the picture goes too dark.
+  </div>
+
+  <div class="cw-hint">Detection circle: <strong>{{ s().cameraInputSize }}%</strong> of the picture's shorter side.
+    Aim the camera and zoom in the full-screen view: tap the picture in the scope on the main screen.
+    <app-help-link-button section="s7-11-aim" label="Help: aiming the camera" /></div>
+  <app-stepper [value]="s().cameraInputSize" [min]="sizeMin" [max]="sizeMax" [step]="1"
+               label="Detection circle size in percent" (valueChange)="scope.update({ cameraInputSize: $event })" />
+
+  @if (mode === 'card' && scope.isLive) {
+    <label>Decoder output:
+      <select (change)="onPipelineChange($event)">
+        <option value="local" [selected]="s().cwOutputPipeline === 'local'">This device only</option>
+        <option value="full" [selected]="s().cwOutputPipeline === 'full'">Full pipeline</option>
+      </select>
+    </label>
+    <div class="cw-hint">
+      @if (s().cwOutputPipeline === 'local') {
+        Text decoded from the camera is only shown on this screen. Nothing is sent to WinKeyer, MIDI or Firebase RTDB.
+      } @else {
+        Text decoded from the camera also goes to your switched-on WinKeyer, MIDI and Firebase RTDB outputs.
+      }
+      This is the same setting as the CW Tone Decoder's.
+    </div>
+  }
+
+  <div class="card-section-divider"></div>
+
+  <label>Name:
+    <input type="text" [value]="s().cameraInputName"
+           (input)="onSettingChange('cameraInputName', $event)"
+           placeholder="e.g. callsign (optional)"
+           maxlength="20">
+  </label>
+
+  <label>Colour:
+    <div class="card-color-row">
+      <input type="color" class="color-pill"
+             [ngModel]="s().cameraInputColor || '#ffffff'"
+             (ngModelChange)="scope.update({ cameraInputColor: $event })">
+      @if (s().cameraInputColor) {
+        <button type="button" class="card-color-clear"
+                (click)="scope.update({ cameraInputColor: '' })" title="Clear colour">&#10005;</button>
+      }
+    </div>
+  </label>
+</app-item-shell>

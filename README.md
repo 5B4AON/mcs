@@ -16,12 +16,13 @@ A browser-based Morse code (CW) encoder, decoder and keyer built with Angular 19
 
 **Receive**
 - **CW Tone Decoder** — decodes Morse from a radio's audio, a microphone or a recorded audio file. It finds tone and speed by itself and shows a live scope.
+- **Camera Decoder** — decodes Morse from a blinking light the camera sees (a signal lamp or flashlight), with the same self-learning decoder, a viewfinder, zoom and an adjustable detection circle.
 - **Separate RX and TX speed tracking** — your sending speed and the other station's never interfere.
 - **Full-screen conversation and Lens** — received and sent text in one view with your choice of font, size and colours. Lens shows one large character at a time with its dots and dashes.
 - **Save text** — save the on-screen text to a file.
 
 **Key your radio and give feedback**
-- **Outputs** — Arduino MIDI optocoupler, USB-serial (DTR/RTS) or K1EL WinKeyer keying, plus a speaker sidetone and phone vibration.
+- **Outputs** — Arduino MIDI optocoupler, USB-serial (DTR/RTS) or K1EL WinKeyer keying, plus a speaker sidetone, phone vibration and a flashlight (rear LED or whole-screen flash).
 - **Signal routing** — every input and output can be assigned to RX, TX or both, and loop detection prevents feedback.
 
 **Online relay**

@@ -1,17 +1,25 @@
-<div class="cw-scope" role="group" aria-label="CW decoder scope">
+<div class="cw-scope" role="group" [attr.aria-label]="kind === 'camera' ? 'Camera decoder scope' : 'CW decoder scope'">
   <div class="cw-scope-plot">
     <canvas #canvas class="cw-scope-canvas" aria-hidden="true"></canvas>
     <!-- The Load button for an audio file sits in the spectrum box (same width as the spectrum the canvas draws) -->
-    <div class="cw-scope-load">
-      <app-audio-file-player part="load" variant="fs" />
-    </div>
+    @if (kind === 'camera') {
+      <div class="cw-scope-view">
+        <app-camera-view (activated)="openCameraView()" />
+      </div>
+    } @else {
+      <div class="cw-scope-load">
+        <app-audio-file-player part="load" variant="fs" />
+      </div>
+    }
   </div>
   <div class="cw-scope-status">
     <span class="cw-scope-text">{{ statusText() }}</span>
     <span class="cw-scope-legend" aria-hidden="true">
       <span class="lg lg-hi"></span>on
       <span class="lg lg-lo"></span>off
-      <span class="lg lg-win"></span>window
+      @if (kind !== 'camera') {
+        <span class="lg lg-win"></span>window
+      }
     </span>
   </div>
 </div>

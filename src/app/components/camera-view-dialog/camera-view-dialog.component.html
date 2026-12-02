@@ -1,0 +1,32 @@
+<div class="cvd-overlay" [appBackClose]="backClose">
+  <div #dialog class="cvd-dialog" role="dialog" aria-modal="true" tabindex="-1" aria-label="Camera view"
+       (keydown)="onKeydown($event)">
+
+    <div class="cvd-header">
+      <h3>Camera</h3>
+      <span class="cvd-status" role="status">{{ statusText() }}<span class="cvd-info">{{ cameraInput.info() }}</span></span>
+      <button type="button" class="cvd-close-btn" (click)="closed.emit()" title="Close" aria-label="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="cvd-view">
+      <app-camera-view [interactive]="true" />
+    </div>
+
+    <div class="cvd-controls">
+      <div class="cvd-row">
+        <span class="cvd-label">Detection circle <strong>{{ settings.settings().cameraInputSize }}%</strong></span>
+        <app-stepper [value]="settings.settings().cameraInputSize" [min]="sizeMin" [max]="sizeMax" [step]="1"
+                     label="Detection circle size in percent" (valueChange)="setSize($event)" />
+      </div>
+      <div class="cvd-row">
+        <span class="cvd-label">Zoom <strong>×{{ settings.settings().cameraInputZoom.toFixed(1) }}</strong>
+          <span class="cvd-hint">pinch the picture too</span></span>
+        <app-stepper [value]="settings.settings().cameraInputZoom" [min]="zoomMin" [max]="zoomMax" [step]="0.1"
+                     label="Zoom" (valueChange)="setZoom($event)" />
+      </div>
+      <div class="cvd-hint">Aim so the blinking light is inside the circle. A smaller circle ignores more of what surrounds the light.</div>
+    </div>
+  </div>
+</div>

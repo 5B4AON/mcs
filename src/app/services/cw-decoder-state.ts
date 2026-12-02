@@ -11,3 +11,11 @@ import type { AppSettings } from './settings.service';
 export function cwDecoderOn(s: Pick<AppSettings, 'cwInputEnabled' | 'cwDecoderActive'>): boolean {
   return s.cwInputEnabled && s.cwDecoderActive;
 }
+
+/**
+ * Whether the camera decoder is watching: it is set up (`cameraInputEnabled`, Settings) and chosen in the
+ * main screen's Mode list (`cameraDecoderActive`).
+ */
+export function cameraDecoderOn(s: Pick<AppSettings, 'cameraInputEnabled' | 'cameraDecoderActive'>): boolean {
+  return s.cameraInputEnabled && s.cameraDecoderActive;
+}

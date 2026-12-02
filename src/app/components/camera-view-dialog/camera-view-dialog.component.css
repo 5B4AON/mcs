@@ -1,0 +1,119 @@
+.cvd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 8900;
+  background: #000;
+  display: flex;
+  animation: cvdFade .15s ease-out;
+}
+@keyframes cvdFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.cvd-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  color: #ddd;
+  font-family: system-ui, sans-serif;
+  outline: none;
+}
+
+.cvd-header {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .5rem .75rem;
+  background: #1a1a2a;
+  border-bottom: 1px solid #333;
+}
+.cvd-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #ffcc00;
+  font-weight: 600;
+}
+.cvd-status {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .8rem;
+  color: #cde;
+}
+
+.cvd-info {
+  display: block;
+  font-size: .7rem;
+  color: #789;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cvd-close-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #556;
+  background: #282c34;
+  color: #8cf;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+}
+.cvd-close-btn:hover { background: #3a4050; }
+.cvd-close-btn:active { background: #5577aa; color: #fff; transform: scale(0.88); }
+
+.cvd-view {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.cvd-controls {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  padding: .75rem;
+  background: #1a1a2a;
+  border-top: 1px solid #333;
+  max-height: 45dvh;
+  overflow-y: auto;
+}
+.cvd-row {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+}
+.cvd-label {
+  font-size: .85rem;
+}
+.cvd-label strong {
+  color: #fb3;
+  font-variant-numeric: tabular-nums;
+}
+.cvd-hint {
+  font-size: .75rem;
+  color: #9ab;
+}
+.cvd-label .cvd-hint {
+  margin-left: .5rem;
+}
+.cvd-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem .75rem;
+}
+.cvd-check {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .85rem;
+}

@@ -6,6 +6,7 @@ import { WizardGoalId } from '../../settings-modal/goal-navigator/setup-goals';
 import { WizardFlow } from '../engine/flow-types';
 import { DECODE_FLOW } from './decode.flow';
 import { HARDWARE_FLOW } from './hardware.flow';
+import { LIGHT_FLOW } from './light.flow';
 import { PRACTICE_FLOW } from './practice.flow';
 import { RELAY_FLOW } from './relay.flow';
 import { SEND_FLOW } from './send.flow';
@@ -23,6 +24,7 @@ const FLOWS: Record<WizardGoalId, WizardFlow> = {
   relay: RELAY_FLOW,
   hardware: HARDWARE_FLOW,
   teach: TEACH_FLOW,
+  light: LIGHT_FLOW,
 };
 
 /** The flow for a goal. */

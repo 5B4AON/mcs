@@ -2,9 +2,12 @@
  * Morse Code Studio
  */
 
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, NgZone, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, Input, NgZone, OnDestroy, ViewChild } from '@angular/core';
+import { CameraInputService, cameraStatusText } from '../../services/camera-input.service';
 import { CwInputService, CwScopeBuffer, cwStatusText } from '../../services/cw-input.service';
 import { AudioFilePlayerComponent } from '../audio-file-player/audio-file-player.component';
+import { CameraViewService } from '../../services/camera-view.service';
+import { CameraViewComponent } from '../camera-view/camera-view.component';
 
 /** Seconds of history across the trace */
 const SPAN_MS = 2500;
@@ -24,17 +27,23 @@ const SPAN_MS = 2500;
  * Right: the spectrum of the search band (400–1500 Hz) with a marker at the
  * locked tone, and, while no audio file is loaded, the Load button for one.
  *
+ * With `kind` camera (the Camera Decoder) the trace is the light the camera sees and the right box is the camera's
+ * viewfinder with the detection circle (`app-camera-view`); a tap on it opens the full-screen camera view.
+ *
  * Drawing runs on animation frames outside Angular's zone.
  */
 @Component({
   selector: 'app-cw-scope',
   standalone: true,
-  imports: [AudioFilePlayerComponent],
+  imports: [AudioFilePlayerComponent, CameraViewComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cw-scope.component.html',
   styleUrls: ['./cw-scope.component.css'],
 })
 export class CwScopeComponent implements AfterViewInit, OnDestroy {
+  /** Where the trace comes from: the CW tone decoder or the camera decoder */
+  @Input() kind: 'audio' | 'camera' = 'audio';
+
   @ViewChild('canvas') private canvasRef?: ElementRef<HTMLCanvasElement>;
 
   private frame = 0;
@@ -47,10 +56,16 @@ export class CwScopeComponent implements AfterViewInit, OnDestroy {
   /** Smoothed vertical full scale (auto gain of the display) */
   private scale = 0.01;
 
-  constructor(public cwInput: CwInputService, private zone: NgZone) {}
+  constructor(public cwInput: CwInputService, public cameraInput: CameraInputService, private cameraView: CameraViewService, private zone: NgZone) {}
+
+  /** A tap on the viewfinder opens the full-screen camera view */
+  openCameraView(): void {
+    this.cameraView.show();
+  }
 
   /** Status line under the trace */
   statusText(): string {
+    if (this.kind === 'camera') return cameraStatusText(this.cameraInput.status(), this.cameraInput.fps(), this.cameraInput.error());
     const st = this.cwInput.status();
     if (st) return cwStatusText(st);
     // AudioWorklet path only (non-Chromium): after a reload the browser holds the detector until a click
@@ -93,9 +108,10 @@ export class CwScopeComponent implements AfterViewInit, OnDestroy {
     const canvas = this.canvasRef?.nativeElement;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx || this.width < 10 || this.height < 10) return;
-    const buf = this.cwInput.scope;
-    const st = this.cwInput.status();
-    const statusKey = st ? `${st.state}${st.gate}${st.windowMs}` : 'off';
+    const camera = this.kind === 'camera';
+    const buf = camera ? this.cameraInput.scope : this.cwInput.scope;
+    const st = camera ? this.cameraInput.status() : this.cwInput.status();
+    const statusKey = `${this.kind}${st ? `${st.state}${st.gate}${st.windowMs}` : 'off'}`;
     if (buf.count === this.lastCount && statusKey === this.lastStatusKey) return;
     this.lastCount = buf.count;
     this.lastStatusKey = statusKey;
@@ -105,7 +121,8 @@ export class CwScopeComponent implements AfterViewInit, OnDestroy {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const specW = Math.round(Math.min(160, Math.max(72, w * 0.22)));
+    // The box on the right: the spectrum, or the camera's viewfinder (the same width as `.cw-scope-view` in the stylesheet)
+    const specW = camera ? Math.round(Math.min(200, Math.max(96, w * 0.3))) : Math.round(Math.min(160, Math.max(72, w * 0.22)));
     const gap = 8;
     const traceW = w - specW - gap;
     const top = 4;
@@ -183,7 +200,7 @@ export class CwScopeComponent implements AfterViewInit, OnDestroy {
     ctx.fillStyle = '#12161b';
     ctx.fillRect(sx, 0, specW, h);
     const spec = buf.spectrum;
-    if (st && spec && spec.length > 1) {
+    if (!camera && st && spec && spec.length > 1) {
       const bw = specW / spec.length;
       // The trace leaves room under its baseline for the key-down strip; the spectrum has none and starts at the very bottom
       const specH = h - top;

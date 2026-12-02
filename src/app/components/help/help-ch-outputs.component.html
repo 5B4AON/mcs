@@ -836,3 +836,57 @@
   grant (e.g.&nbsp;after clearing site data), re-grant the port using the
   <em>+ Add serial port&hellip;</em> dropdown option.
 </p>
+
+<!-- 8.7 Flashlight Output -->
+<h2 id="s8-7">8.7 &nbsp;Flashlight Output</h2>
+
+<p>
+  The flashlight output is the visual twin of the sidetone and the vibration:
+  a light is on while the key is down and off while it is up. It is
+  <strong>off by default</strong> and is switched on in the
+  <strong>Outputs</strong> tab of Settings. Like the other monitoring outputs,
+  <strong>Active on</strong> chooses whether it follows TX, RX or both, and it
+  never keys a radio, so it also works in the local-only practice modes.
+</p>
+
+<h3>Two lights, one at a time</h3>
+<ul>
+  <li><strong>Whole screen</strong> (default) — the entire screen turns white
+    while the key is down. It works on every device with a screen, desktops
+    included. The strongest flash is in the full screen view, whose default
+    background is black.</li>
+  <li><strong>Rear flashlight</strong> — the phone's camera LED. It is offered
+    only on phones and tablets with a camera, and only works where the browser
+    lets a page switch the flashlight (Chrome on most Android phones; not on
+    iPhone). The camera is kept open while the output is on, so the LED reacts
+    at once, and the camera picture is never shown, recorded or sent anywhere.</li>
+</ul>
+<p>
+  Only one light is active at a time. Press <strong>Test flashlight</strong>
+  to see three flashes; for the rear flashlight this is also where the browser
+  asks for the camera. After a page reload the flashlight is only reopened when
+  the camera permission was already granted, so no permission question appears
+  out of nowhere; otherwise press <strong>Test flashlight</strong> again.
+</p>
+
+<h3>Photosensitivity</h3>
+<p>
+  Flashing light can trigger seizures in people with photosensitive epilepsy.
+  The app asks you to confirm before it first flashes the whole screen. The
+  screen flashes at the speed of your Morse, so a slower speed is gentler.
+</p>
+
+<h3>Timing</h3>
+<p>
+  Played characters (typed text, practice, replays, relayed text) flash on the
+  same audio clock as the sidetone: every on and off is placed ahead of time at
+  the instant its sound is heard, so the light follows the sound however busy
+  the page is. The phone's flashlight is switched through the camera hardware,
+  which reacts a little late, so the app switches it earlier by the
+  <strong>Advance</strong> set in the card (150&nbsp;ms to start with). Raise it
+  if the LED lags behind the sound, lower it if it comes first. The camera
+  hardware also adds a small and uneven delay of its own: above about 20&nbsp;WPM short dots merge, and
+  the card warns when the encoder speed is higher. Use the whole-screen flash for
+  faster Morse.
+</p>
+

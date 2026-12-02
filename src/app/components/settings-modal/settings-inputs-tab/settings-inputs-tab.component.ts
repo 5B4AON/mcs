@@ -3,6 +3,7 @@
  */
 
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { CameraInputItemComponent } from '../../settings-items/camera-input/camera-input-item.component';
 import { CwDetectorItemComponent } from '../../settings-items/cw-detector/cw-detector-item.component';
 import { KeyboardKeyerItemComponent } from '../../settings-items/keyboard-keyer/keyboard-keyer-item.component';
 import { EncoderItemComponent } from '../../settings-items/encoder/encoder-item.component';
@@ -26,6 +27,7 @@ import { RtdbInputItemComponent } from '../../settings-items/rtdb-input/rtdb-inp
   standalone: true,
   imports: [
     CwDetectorItemComponent,
+    CameraInputItemComponent,
     KeyboardKeyerItemComponent,
     EncoderItemComponent,
     MouseKeyerItemComponent,
