@@ -23,6 +23,9 @@ import { ModalBackService } from '../../../services/modal-back.service';
 import { ClearService } from '../../../services/clear.service';
 import { EbookService } from '../../../services/ebook.service';
 import { FULLSCREEN_FONTS, FullscreenFont, FullscreenFontId } from '../../../fullscreen-fonts';
+import {
+  FONT_LEVEL_MAX, FONT_LEVEL_MIN, FONT_LEVEL_STEP, FontFit, fontLevelDescription, fontLevelOf, fontScaleUsable, fontSizeAtLevel
+} from '../font-scale';
 
 /**
  * Fullscreen modal toolbar component.
@@ -58,6 +61,9 @@ export class FsToolbarComponent implements OnInit, OnDestroy {
 
   /** False in the practice modes and with a book, which need their buttons (Vintage Look hides them). */
   @Input() vintageAllowed = true;
+
+  /** Measured base size, largest size that fits and line width of the text view, which set the font size scale. */
+  @Input() fontFit: FontFit = { base: 24, cap: 24, line: 0 };
 
   /** Emitted when the user chooses Vintage Look; the full screen asks for confirmation. */
   @Output() vintageRequested = new EventEmitter<void>();
@@ -310,8 +316,8 @@ export class FsToolbarComponent implements OnInit, OnDestroy {
     this.saveSettings();
   }
 
-  readonly FONT_MULT_MIN = 1;
-  readonly FONT_MULT_MAX = 10;
+  readonly FONT_LEVEL_MIN = FONT_LEVEL_MIN;
+  readonly FONT_LEVEL_MAX = FONT_LEVEL_MAX;
   readonly ROW_MULT_MIN = 1;
   readonly ROW_MULT_MAX = 10;
 
@@ -319,9 +325,17 @@ export class FsToolbarComponent implements OnInit, OnDestroy {
   private static readonly ROW_SPACING_AT_MIN = -0.04;
   private static readonly ROW_SPACING_PER_LEVEL = 0.06;
 
-  /** Font size as the ×1.0–×10.0 multiplier of the fitted size (stored as 24 units per ×1) */
-  get fontSizeMultiplier(): number {
-    return this.fontTenths() / 10;
+  /** Font size as a level from 1 (the fitted size) to 10 (the largest that fits this screen and view), in steps of 0.5 */
+  get fontLevel(): number {
+    return fontLevelOf(this.settings.modalDisplay().fontSize, this.fontFit);
+  }
+
+  get fontScaleUsable(): boolean {
+    return fontScaleUsable(this.fontFit);
+  }
+
+  get fontLevelTitle(): string {
+    return fontLevelDescription(this.fontLevel, this.fontFit);
   }
 
   /** Row spacing as a whole level from ×1 to ×10, whatever the stored value is */
@@ -342,19 +356,20 @@ export class FsToolbarComponent implements OnInit, OnDestroy {
 
   private fontHoldTimer: ReturnType<typeof setTimeout> | null = null;
 
-  private fontTenths(): number {
-    return Math.round(this.settings.modalDisplay().fontSize / 2.4);
+  /** Move the font size by `steps` levels of 0.5, stopping at level 1 and level 10 */
+  private stepFontSize(direction: -1 | 1, steps: number): void {
+    if (!this.fontScaleUsable) return;
+    const level = this.fontLevel + direction * steps * FONT_LEVEL_STEP;
+    this.settings.updateModalDisplay({ fontSize: fontSizeAtLevel(level, this.fontFit) });
   }
 
-  /** Move the font size by `tenths` tenths of a multiplier, stopping at ×1.0 and ×10.0 */
-  private stepFontSize(direction: -1 | 1, tenths: number): void {
-    const next = Math.min(this.FONT_MULT_MAX * 10, Math.max(this.FONT_MULT_MIN * 10, this.fontTenths() + direction * tenths));
-    this.settings.updateModalDisplay({ fontSize: Math.round(next * 2.4) });
+  private fontAtLimit(direction: -1 | 1): boolean {
+    return !this.fontScaleUsable || (direction < 0 ? this.fontLevel <= FONT_LEVEL_MIN : this.fontLevel >= FONT_LEVEL_MAX);
   }
 
   /**
    * One step at once, then after a short pause the size keeps moving while the button is held,
-   * faster the longer it is held (the delay shrinks and the step grows), so the whole ×1–×10
+   * a little faster the longer it is held (the delay shrinks and, later, the step grows), so the whole
    * range takes about two seconds. The setting is saved once, on release.
    */
   startFontHold(direction: -1 | 1, event: PointerEvent): void {
@@ -362,17 +377,16 @@ export class FsToolbarComponent implements OnInit, OnDestroy {
     this.stopFontHold();
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
     this.stepFontSize(direction, 1);
-    let delay = 150;
+    let delay = 240;
     let ticks = 0;
     const tick = () => {
       ticks++;
-      this.stepFontSize(direction, ticks > 20 ? 5 : ticks > 8 ? 2 : 1);
-      const atLimit = direction < 0 ? this.fontTenths() <= this.FONT_MULT_MIN * 10 : this.fontTenths() >= this.FONT_MULT_MAX * 10;
-      if (atLimit) {
+      this.stepFontSize(direction, ticks > 10 ? 2 : 1);
+      if (this.fontAtLimit(direction)) {
         this.stopFontHold();
         return;
       }
-      delay = Math.max(40, delay * 0.85);
+      delay = Math.max(70, delay * 0.88);
       this.fontHoldTimer = setTimeout(tick, delay);
     };
     this.fontHoldTimer = setTimeout(tick, 400);

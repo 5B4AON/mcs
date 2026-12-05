@@ -78,25 +78,43 @@
 
 /*
  * Auto-fit text size: the base follows the smaller side of the body box, and the
- * font-size slider multiplies it. Small screens shrink it (24px at the 360 x 800
+ * font-size setting multiplies it. Small screens shrink it (24px at the 360 x 800
  * phone, never below 14px); it stays 24px up to a 1366 x 768 monitor (box 701px
- * high) so the 184px maximum looks as it always did there; bigger monitors grow
+ * high) so older saved sizes look as they always did there; bigger monitors grow
  * it in proportion (3.424cqmin = 24px / 701px). Carries the inheritable text styles.
  *
- * Rows: the row spacing slider (--fs-space, em) sets the line height (1.45 + space) and the gap
- * between rows (0.3 + space; 1.15 is the natural line height). When the text is large, three rows must stay visible above the bottom
- * reserve (the touch keys in Key mode), so first the spacing shrinks (never below 1.07em between
- * rows, so lines never touch) and then the font size itself is limited. All values are lengths:
- *   avail = body height - top padding - reserve; three rows (3 line heights + 2 gaps) must fit in it.
+ * The largest size (--fs-cap, the "10" of the toolbar's scale) is the smaller of two limits:
+ *   height: --fs-rows rows (set by the view, counting the keyed-symbols row) must fit in
+ *           avail = body height - top padding - reserve (the touch keys in Key mode, a prompt, ...);
+ *           a row is at least 1.11 em, with 0.04 em overlap between rows, so R rows take 1.07 R + 0.04 em;
+ *   width:  --fs-min-chars wide capitals (about 0.65 em each) must fit on one line, and so must the keyed symbols of
+ *           five dashes (--fs-pattern-em, 4.63 em: 5 bars of 0.75 em and 4 gaps of 0.22 em, see app-morse-pattern;
+ *           0 where no symbols can show: the e-book reader and Copy practice).
+ * Rows: the row spacing (--fs-space, em) sets the line height (1.45 + space) and the gap between rows
+ * (0.3 + space; 1.15 is the natural line height). When the text is large, first the spacing shrinks
+ * (never below 1.07em between rows, so lines never touch) and then the font size itself is limited.
+ * The three probes at the end of .fs-fit (hidden) let the toolbar read the base, the cap and the line width in px.
  */
 .fs-fit {
+  --fs-rows: 3;
+  --fs-min-chars: 3;
+  --fs-pattern-em: 4.63;
   --fs-base: clamp(14px, 6.8cqmin, max(24px, 3.424cqmin));
   --fs-reserve: 60px;
   --fs-avail: calc(100cqh - 0.5rem - var(--fs-reserve) - var(--fs-audio, 0px));
-  --fs-f: max(10px, min(calc(var(--fs-base) * var(--fs-mult, 1)), calc(var(--fs-avail) / 3.25)));
+  --fs-line: calc(100cqw - 1rem);
+  --fs-cap: min(
+    calc(var(--fs-avail) / (1.07 * var(--fs-rows) + 0.04)),
+    calc(var(--fs-line) / (var(--fs-min-chars) * 0.65)),
+    calc(var(--fs-line) / max(var(--fs-pattern-em), 0.01))
+  );
+  --fs-f: max(10px, min(calc(var(--fs-base) * var(--fs-mult, 1)), var(--fs-cap)));
   --fs-lh: max(
     calc(var(--fs-f) * 1.11),
-    min(calc(var(--fs-f) * (1.45 + var(--fs-space, 0.1))), calc((var(--fs-avail) + var(--fs-f) * 2.3) / 5))
+    min(
+      calc(var(--fs-f) * (1.45 + var(--fs-space, 0.1))),
+      calc((var(--fs-avail) + var(--fs-f) * 1.15 * (var(--fs-rows) - 1)) / (2 * var(--fs-rows) - 1))
+    )
   );
   --fs-gap: calc(var(--fs-lh) - var(--fs-f) * 1.15);
   flex: 1;
@@ -105,6 +123,31 @@
   flex-direction: column;
   font-size: var(--fs-f);
   line-height: var(--fs-lh);
+}
+.fs-fit-probes {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.fs-fit-probes > span {
+  display: block;
+  height: 0;
+}
+.fs-probe-base { width: var(--fs-base); }
+.fs-probe-cap { width: var(--fs-cap); }
+.fs-probe-line { width: var(--fs-line); }
+/*
+ * Short landscape screens (phones turned sideways): with nothing at the bottom (no touch keys, prompt, scope or audio
+ * bar, which each set their own reserve below) the text may use the height down to the same small margin as at the top.
+ */
+@media (max-height: 500px) and (orientation: landscape) {
+  .fs-fit {
+    --fs-reserve: .5rem;
+  }
 }
 .fs-fit.touch-on {
   --fs-reserve: 96px;

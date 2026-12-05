@@ -95,13 +95,13 @@
         <span>Styling</span>
       </button>
       <div class="fs-toolbar-display" *appCollapse="stylingOpen">
-        <div class="kebab-step-ctl" role="group" aria-label="Font size" title="Font size: a multiplier of the size that fits the screen (×1 to ×10)">
+        <div class="kebab-step-ctl" role="group" aria-label="Font size" [title]="fontLevelTitle">
           <span class="kebab-step-icon" aria-hidden="true">Aa</span>
           <button type="button" class="kebab-step-btn" aria-label="Decrease font size"
-                  [disabled]="fontSizeMultiplier <= FONT_MULT_MIN" (pointerdown)="startFontHold(-1, $event)" (pointerup)="stopFontHold()" (pointercancel)="stopFontHold()" (lostpointercapture)="stopFontHold()" (contextmenu)="$event.preventDefault()" (click)="onFontClick(-1, $event)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
-          <span class="kebab-step-value">×{{ fontSizeMultiplier.toFixed(1) }}</span>
+                  [disabled]="!fontScaleUsable || fontLevel <= FONT_LEVEL_MIN" (pointerdown)="startFontHold(-1, $event)" (pointerup)="stopFontHold()" (pointercancel)="stopFontHold()" (lostpointercapture)="stopFontHold()" (contextmenu)="$event.preventDefault()" (click)="onFontClick(-1, $event)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+          <span class="kebab-step-value">{{ fontLevel.toFixed(1) }}/{{ FONT_LEVEL_MAX }}</span>
           <button type="button" class="kebab-step-btn" aria-label="Increase font size"
-                  [disabled]="fontSizeMultiplier >= FONT_MULT_MAX" (pointerdown)="startFontHold(1, $event)" (pointerup)="stopFontHold()" (pointercancel)="stopFontHold()" (lostpointercapture)="stopFontHold()" (contextmenu)="$event.preventDefault()" (click)="onFontClick(1, $event)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y1="5" x2="12" y2="19"/></svg></button>
+                  [disabled]="!fontScaleUsable || fontLevel >= FONT_LEVEL_MAX" (pointerdown)="startFontHold(1, $event)" (pointerup)="stopFontHold()" (pointercancel)="stopFontHold()" (lostpointercapture)="stopFontHold()" (contextmenu)="$event.preventDefault()" (click)="onFontClick(1, $event)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y1="5" x2="12" y2="19"/></svg></button>
         </div>
         <div class="kebab-step-ctl" role="group" aria-label="Row spacing" title="Row spacing: ×1 (tightest) to ×10 (widest)">
           <span class="kebab-step-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="3" x2="21" y2="3"/><line x1="3" y1="21" x2="21" y2="21"/><polyline points="9 8 12 5 15 8"/><line x1="12" y1="5" x2="12" y2="19"/><polyline points="9 16 12 19 15 16"/></svg></span>

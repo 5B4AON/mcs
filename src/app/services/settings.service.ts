@@ -170,7 +170,7 @@ const COMMON_FIELD_RULES: SettingsFieldRules = {
   ],
   // Matching the fullscreen menu sliders
   ranges: {
-    fullscreenFontSize: [24, 240],
+    fullscreenFontSize: [24, 1200],
     fullscreenLineSpacing: [-0.3, 0.5],
   },
   integers: ['rxDecoderWpm', 'txDecoderWpm', 'encoderWpm', 'keyerWpm'],

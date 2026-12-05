@@ -1,5 +1,5 @@
 /** Single source of truth for the application version displayed in the UI. */
-export const APP_VERSION = '2.30.1';
+export const APP_VERSION = '2.30.2';
 
 /** Release date of APP_VERSION (YYYY-MM-DD, as in CHANGELOG.md); shown in the "What's new" list. Update it on every version bump. */
 export const APP_RELEASE_DATE = '2026-12-05';
@@ -9,7 +9,7 @@ export const APP_RELEASE_DATE = '2026-12-05';
  * after an update in "What's new in vX.X.X" and again from Settings → Other → Updates.
  * Rewrite it on every version bump (the owner confirms or edits it).
  */
-export const WHATS_NEW = 'Camera Input gets a Manual exposure control, and the paddle sprite animates better in the Iambic modes. Plus smaller improvements.';
+export const WHATS_NEW = 'Full-screen text can now grow much larger: the font size runs from 1 to 10, and 10 is the biggest that fits your screen.';
 
 /** One entry of the "What's new" list: a version, its date and a short plain-language note about what a user can notice. */
 export interface VersionNote {

@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.30.2] - 2026-12-05
+
+### Changed
+
+- **Full-screen font size is a 1–10 scale** — The font size in the full-screen Styling block is now a level from 1.0 to 10.0 in steps of 0.5, shown as `n/10`, instead of a ×1–×10 multiplier. Level 1 is the size that fits the screen on its own; level 10 is the largest size that fits the current screen, orientation and view, and the levels between are evenly spaced in proportion, so every step makes the text the same percentage larger and the whole range shows a difference. Hovering over the value shows the size in pixels and roughly how many characters fit across. Holding **−** or **+** still repeats and stops at the ends.
+- **Larger text where fewer rows are needed** — The largest size no longer always keeps three rows visible. It keeps the rows the view needs, counting the keyed-symbols row: one for Copy practice (Listen and Blurred) and the e-book, two for Key mode, Send practice and the Copy Type-along cell, three for Type mode. It also keeps about three wide letters, and the symbols of five dashes (not in the e-book or Copy practice), on one line. On a short landscape screen with nothing at the bottom (no touch keys, prompt, scope or audio bar) the text may use the height down to a small margin. The row spacing control now has an effect at large sizes in views that need fewer rows.
+- **Stored font size** — The stored `fullscreenFontSize` is still a multiplier of the fitted size (24 = ×1), so saved profiles, presets and the Teach guide keep their meaning; a size larger than fits is limited on screen and shows as level 10. The accepted range grew from 24–240 to 24–1200 (decimals allowed), so a settings file saved with a size above 240 is rejected by older versions.
+
 ## [2.30.1] - 2026-12-05
 
 ### Added

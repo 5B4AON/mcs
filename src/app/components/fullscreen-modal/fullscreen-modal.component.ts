@@ -31,6 +31,7 @@ import { SendPromptComponent } from '../send-prompt/send-prompt.component';
 import { CwScopeComponent } from '../cw-scope/cw-scope.component';
 import { VINTAGE_CONFIRM, VINTAGE_DISPLAY, VINTAGE_FONT } from './vintage-look';
 import { focusDialog, getFocusableElements, restoreDialogFocus } from '../modal-accessibility';
+import { FONT_UNITS, FontFit } from './font-scale';
 
 /**
  * Fullscreen modal component (parent shell).
@@ -94,7 +95,42 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   /** Slider value that means "exactly the auto-fit size" (the slider's default and minimum). */
-  readonly fontSizeBase = 24;
+  readonly fontSizeBase = FONT_UNITS;
+
+  /**
+   * How many rows of text the current view needs to see at once, counting the keyed-symbols row where there is one.
+   * It decides the largest text size: Copy Listen/Blurred and the e-book need one row, Key mode and Send practice
+   * the text and the symbols, Type-along a two-line cell, and Type the text, what was sent and the symbols.
+   */
+  get minRows(): number {
+    const s = this.settings.settings();
+    if (s.encoderMode === 'practice') return this.practice.feedbackMode() === 'typealong' ? 2 : 1;
+    if (s.encoderMode === 'send-practice') return this.ebook.active() ? 1 : 2;
+    return this.inputMode === 'type' ? 3 : 2;
+  }
+
+  /**
+   * False where keyed symbols can never appear in the text view (a book, or Copy practice, where keying is off),
+   * so the largest text size need not keep five dashes on a line there.
+   */
+  get showsSymbols(): boolean {
+    return !this.ebook.active() && this.settings.settings().encoderMode !== 'practice';
+  }
+
+  @ViewChild('fitProbes') private fitProbes?: ElementRef<HTMLElement>;
+  private fitObserver?: ResizeObserver;
+
+  /** Base size, largest size and line width in px, measured from hidden probes that use the CSS values themselves. */
+  readonly fontFit = signal<FontFit>({ base: FONT_UNITS, cap: FONT_UNITS, line: 0 });
+
+  private measureFontFit(): void {
+    const probes = this.fitProbes?.nativeElement;
+    if (!probes) return;
+    const width = (selector: string) => Math.round((probes.querySelector(selector)?.getBoundingClientRect().width ?? 0) * 10) / 10;
+    const next = { base: width('.fs-probe-base'), cap: width('.fs-probe-cap'), line: width('.fs-probe-line') };
+    const now = this.fontFit();
+    if (next.base !== now.base || next.cap !== now.cap || next.line !== now.line) this.fontFit.set(next);
+  }
 
   /** True while the touch keys cover the bottom of the conversation (Key mode with the touch keyer on). */
   get touchKeysShown(): boolean {
@@ -174,7 +210,7 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
     private lens: LensService,
     private devices: AudioDeviceService,
     public viewport: ViewportService,
-    private ebook: EbookService,
+    public ebook: EbookService,
     private sendPractice: SendPracticeService,
     private practice: PracticeService,
     private cwInput: CwInputService,
@@ -207,6 +243,10 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   ngAfterViewInit(): void {
+    if (this.fitProbes && typeof ResizeObserver !== 'undefined') {
+      this.fitObserver = new ResizeObserver(() => this.measureFontFit());
+      this.fitProbes.nativeElement.querySelectorAll('span').forEach(probe => this.fitObserver?.observe(probe));
+    }
     if (this.fullscreenDialog) {
       // A book needs no typing, so the on-screen keyboard must not come up
       focusDialog(this.fullscreenDialog.nativeElement, this.inputMode === 'type' && (!this.ebook.active() || this.practice.feedbackMode() === 'typealong') ? '.fs-type-input' : '.fs-conversation');
@@ -214,6 +254,7 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   ngOnDestroy(): void {
+    this.fitObserver?.disconnect();
     this.settings.modalDisplayOverride.set(null);
     this.releaseVintageBack?.();
     this.releaseVintageBack = null;
