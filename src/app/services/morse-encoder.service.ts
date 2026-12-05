@@ -52,6 +52,8 @@ const SNAP_GAP_MS = 35;
 
 /** How long before the sound a picture is drawn, for the time it takes to reach the screen (animation frame, paint, display) */
 const VISUAL_LEAD_MS = 30;
+/** The paddle sprite closes this long (at most half a dit) before its tone, as a hand does, so the picture lands with the sound */
+const PADDLE_LEAD_MS = 40;
 
 /** A token placed on the audio clock, waiting for its turn to start sounding. */
 interface TimelineToken {
@@ -553,6 +555,8 @@ export class MorseEncoderService {
           // The page stalled for longer than the look-ahead: carry on from now rather than in the past
           if (next < clock()) next = clock() + 0.005;
           const placed = this.placeToken(token, cursor, endIdx, next, replay);
+          // Queued now, about 200 ms ahead: a wake-up timer that runs late on a busy page cannot delay the sprite
+          this.startPaddleContacts(placed.token);
           queue.push(placed.token);
           next += placed.lengthMs / 1000;
           cursor = endIdx;
@@ -686,7 +690,6 @@ export class MorseEncoderService {
       if (replay && this.replayMode()) this.replayProgress.set({ index: q.idx, end: q.endIdx, text: replayText, pattern: '' });
       if (q.lens && q.token !== ' ' && pauseQuarters(q.token) === 0) this.lens.show('encoder', q.lens, '', q.token, q.morse);
     });
-    this.startPaddleContacts(q);
     q.elements.forEach((e, i) => {
       const element = q.morse.charAt(i) === '.' ? 'dit' : 'dah';
       this.visualAt(q.at + e.offset / 1000, () => {
@@ -707,13 +710,17 @@ export class MorseEncoderService {
     if (q.elements.length > 0) this.timerAt(q.at, () => this.vibrationOutput.schedulePattern(q.elements, q.source));
   }
 
-  /** Schedule the paddle contacts that a person would make to key this character, for the sprite's paddle mode */
+  /**
+   * Schedule the paddle contacts that a person would make to key this character, for the sprite's paddle mode.
+   * Called when the character is placed on the audio clock (not when it starts), so each contact is queued well before it is due.
+   */
   private startPaddleContacts(q: TimelineToken): void {
     const s = this.settings.settings();
     if (!q.morse || !s.spriteButtonEnabled || !s.spriteAnimateEncoder || s.spriteKeyerMode !== 'paddle') return;
     const timings = { dit: q.ditMs, dah: q.ditMs * 3, intraChar: q.gapMs };
+    const lead = Math.min(PADDLE_LEAD_MS, q.ditMs / 2) / 1000;
     for (const step of planPaddleContacts(q.morse, s.spritePaddleMode, timings)) {
-      this.visualAt(q.at + step.at / 1000, () => {
+      this.visualAt(q.at + step.at / 1000 - lead, () => {
         if (step.down) this.timelinePaddles.add(step.side);
         else this.timelinePaddles.delete(step.side);
         this.paddleEvent$.next({ down: step.down, element: step.side });

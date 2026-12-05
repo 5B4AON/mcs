@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.30.1] - 2026-12-05
+
+### Added
+
+- **Manual exposure control** — With Camera Input exposure set to Manual, an **Exposure time** stepper (Settings card, the Camera Input step of the Communicate using light guide and the full-screen camera view) raises or lowers the fixed exposure in thirds of a stop from 4 ms (about 0.5 ms to 32 ms), so a picture that is black (under-exposed) or white (over-exposed) can be corrected. New setting `cameraInputExposureLevel` (-9 to +9, default 0 = the previous 4 ms).
+- **Camera Decoder starts after the light guide** — When **Copy** is ticked, Apply in the Communicate using light guide switches the Mode list to Camera Decoder, exactly as choosing it there would (questions about erasing prosigns, then the browser's camera permission; the CW decoder is stopped first). The keep-screen-on question is not asked twice.
+
+### Changed
+
+- **Exposure options renamed** — **Fast — sharp edges** is now **Manual** and **Automatic — for a dim scene** is now **Automatic**, with the note below adjusted. The stored value stays `fast`, so saved profiles and presets still apply.
+- **Full-screen camera view shows the fixed exposure** — With Manual exposure the view no longer switches the camera to automatic exposure while it is open, so it shows the real result of the fixed exposure and the exposure can be adjusted there. The small viewfinder keeps its brightening; the full-screen view does not apply it.
+- **Paddle sprite keys like a hand in Iambic A and B** — A character with one odd element in the middle (Q, Y: a dit among dahs; L, F, &: a dah among dits) now holds the common paddle for the whole character and taps the other briefly across the moment the keyer looks, instead of letting go and pressing again.
+
+### Fixed
+
+- **Paddle sprite lagging behind the sound** — The encoder's paddle animation closes each paddle a short lead (at most 40 ms, half a dit at high speed) before its tone and queues every contact when the character is placed on the audio clock, about 200 ms ahead, so a late wake-up timer on a busy page no longer delays it (the last letter of a word used to lag behind the sound).
+
 ## [2.30.0] - 2026-12-05
 
 ### Added

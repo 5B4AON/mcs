@@ -43,14 +43,20 @@
 
   <label>Exposure:
     <select [value]="s().cameraInputExposure" (change)="onSettingChange('cameraInputExposure', $event)">
-      <option value="fast" [selected]="s().cameraInputExposure === 'fast'">Fast &mdash; sharp edges</option>
-      <option value="auto" [selected]="s().cameraInputExposure === 'auto'">Automatic &mdash; for a dim scene</option>
+      <option value="fast" [selected]="s().cameraInputExposure === 'fast'">Manual</option>
+      <option value="auto" [selected]="s().cameraInputExposure === 'auto'">Automatic</option>
     </select>
   </label>
   <div class="cw-hint">
-    Fast fixes a short exposure (where the camera allows it), so each flash is not smeared over a picture and the camera does
-    not adapt to it. Use Automatic if the light is weak and the picture goes too dark.
+    Manual fixes the exposure (where the camera allows it), so each flash is not smeared over a picture and the camera does
+    not adapt to it; set how bright it is below. Automatic leaves it to the camera: use it if the light is weak.
   </div>
+  @if (s().cameraInputExposure === 'fast') {
+    <div class="cw-hint">Exposure time: <strong>{{ exposureText() }} ms</strong>. Lower is darker and sharper, higher is brighter.
+      If the picture is black, raise it; if it is white, lower it. Check it in the full-screen view: tap the picture in the scope.</div>
+    <app-stepper [value]="s().cameraInputExposureLevel" [min]="exposureMin" [max]="exposureMax" [step]="1"
+                 label="Exposure time" (valueChange)="scope.update({ cameraInputExposureLevel: $event })" />
+  }
 
   <div class="cw-hint">Detection circle: <strong>{{ s().cameraInputSize }}%</strong> of the picture's shorter side.
     Aim the camera and zoom in the full-screen view: tap the picture in the scope on the main screen.

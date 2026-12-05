@@ -100,9 +100,11 @@ export class CameraViewComponent implements AfterViewInit, OnDestroy {
 
   /**
    * The short exposure of the detector makes the picture dark; the viewfinders brighten it by the ratio to a normal
-   * exposure (about 1/60 s), up to a limit. Nothing is changed in what the detector sees.
+   * exposure (about 1/60 s), up to a limit. Nothing is changed in what the detector sees. The full-screen view
+   * (`interactive`) shows the picture as it is, so a fixed exposure can be judged and adjusted there.
    */
   brightness(): string | null {
+    if (this.interactive) return null;
     const ms = this.cameraInput.fastExposureMs();
     return ms > 0 ? `brightness(${Math.min(8, Math.max(1, 16.7 / ms)).toFixed(1)})` : null;
   }

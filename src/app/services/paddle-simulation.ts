@@ -112,6 +112,9 @@ export function simulatePaddleKeyer(mode: PaddleMode, steps: PaddleContactStep[]
  *  - A character that alternates all the way (C, K, R, …) is a held squeeze in Iambic A and B. In A both
  *    paddles are let go during the last element; in B during the one before it, because B adds the final
  *    element by itself.
+ *  - A character with one odd element in the middle (Q, Y: a dit among dahs; L, F: a dah among dits) is
+ *    held and tapped in Iambic A and B: the paddle of the common element stays down throughout and the other
+ *    is tapped briefly around the moment the keyer looks, so the odd element is added.
  *
  * Every plan is played through `simulatePaddleKeyer()` first and the next idea is tried when it would not
  * send the same dots and dashes, so what is drawn is what that keyer really does.
@@ -190,9 +193,31 @@ export function planPaddleContacts(morse: string, mode: PaddleMode, timings: Pad
     ];
   };
 
+  /** One odd element in the middle: the common paddle is held, the other tapped around the keyer's look */
+  const holdAndTap = (k: number): Interval[] => {
+    const holder = other(sides[k]);
+    const pick = start[k];
+    const pre = Math.min(Math.max(timings.dit * 0.5, 25), window(k - 1) * 0.7);
+    const post = Math.min(Math.max(timings.dit * 0.4, 25), window(k) - 5);
+    return [
+      { side: holder, press: 0, release: end(n - 1) + gap * 0.2 },
+      { side: sides[k], press: pick - pre, release: pick + post },
+    ];
+  };
+  /** Index of the single odd element when it is neither first nor last, else -1 */
+  const oddMiddle = (): number => {
+    if (n < 3 || fullyAlternating) return -1;
+    const dits = sides.filter(s => s === 'dit').length;
+    const odd: Side | null = dits === 1 ? 'dit' : n - dits === 1 ? 'dah' : null;
+    const k = odd ? sides.indexOf(odd) : -1;
+    return k > 0 && k < n - 1 ? k : -1;
+  };
+
   const candidates: (() => Interval[])[] = [];
   if (mode === 'iambic-a' || mode === 'iambic-b') {
     if (fullyAlternating) candidates.push(() => squeeze(mode === 'iambic-b'));
+    const k = oddMiddle();
+    if (k > 0) candidates.push(() => holdAndTap(k));
     candidates.push(() => swaps('overlap'));
   } else if (mode === 'ultimatic') {
     candidates.push(() => swaps('ultimatic'));

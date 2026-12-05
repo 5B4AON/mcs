@@ -164,6 +164,11 @@ export class WizardEngine {
     return screen === 'fullscreen' || screen === 'lens';
   }
 
+  /** True when Apply should choose the Camera Decoder in the Mode list afterwards. */
+  startsCameraDecoder(): boolean {
+    return !!this.flow.startsCameraDecoder?.(this.context());
+  }
+
   /** Start value of a question: from the settings, else the level's, else its plain default. */
   private defaultOf(q: StepQuestion, level: WizardLevel): unknown {
     const fromSettings = q.defaultFrom?.(this.scope.value());

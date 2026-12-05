@@ -673,7 +673,8 @@
   <app-setup-wizard-v2 [goal]="wizardGoal" [audioRunning]="audioRunning" (closed)="closeWizard()"
                        (tryRequested)="onWizardTry($event)"
                        (fullscreenRequested)="onWizardFullscreen()"
-                       (detectorEnabled)="onWizardDetectorEnabled()"></app-setup-wizard-v2>
+                       (detectorEnabled)="onWizardDetectorEnabled()"
+                       (cameraDecoderRequested)="onWizardCameraDecoder()"></app-setup-wizard-v2>
 }
 
 <!-- ========== SYMBOLS REFERENCE MODAL ========== -->

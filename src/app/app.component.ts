@@ -2718,6 +2718,27 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.audioRunning) await this.cwInput.start();
   }
 
+  /**
+   * The Communicate using light guide asked for reading: choose Camera Decoder as the Mode list does, once the
+   * guide's history entries are gone (its questions are dialogs and take history entries of their own).
+   */
+  onWizardCameraDecoder(): void {
+    const run = (tries: number): void => {
+      if (this.ignoringPopState && tries < 50) {
+        window.setTimeout(() => run(tries + 1), 20);
+        return;
+      }
+      void this.startCameraDecoderFromWizard();
+    };
+    run(0);
+  }
+
+  private async startCameraDecoderFromWizard(): Promise<void> {
+    if (!this.cameraOffered || this.cameraOn) return;
+    if (this.cwOn) await this.cwControl.deactivate(this.audioRunning, false, false);
+    await this.cameraControl.activate({ askKeepScreen: false });
+  }
+
   /** Leave the guided setup and the goal list/Settings together, back to the main screen, keeping the applied settings unsaved */
   onWizardTry(goal: string): void {
     const steps = Math.min(this.modalHistoryDepth, (this.showWizard ? 1 : 0) + (this.showSettings || this.showGoals ? 1 : 0));

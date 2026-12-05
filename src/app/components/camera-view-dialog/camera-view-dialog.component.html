@@ -20,13 +20,21 @@
         <app-stepper [value]="settings.settings().cameraInputSize" [min]="sizeMin" [max]="sizeMax" [step]="1"
                      label="Detection circle size in percent" (valueChange)="setSize($event)" />
       </div>
+      @if (settings.settings().cameraInputExposure === 'fast') {
+        <div class="cvd-row">
+          <span class="cvd-label">Exposure <strong>{{ exposureText() }} ms</strong>
+            <span class="cvd-hint">Manual: the picture shows it as it is</span></span>
+          <app-stepper [value]="settings.settings().cameraInputExposureLevel" [min]="exposureMin" [max]="exposureMax" [step]="1"
+                       label="Exposure time" (valueChange)="setExposure($event)" />
+        </div>
+      }
       <div class="cvd-row">
         <span class="cvd-label">Zoom <strong>×{{ settings.settings().cameraInputZoom.toFixed(1) }}</strong>
           <span class="cvd-hint">pinch the picture too</span></span>
         <app-stepper [value]="settings.settings().cameraInputZoom" [min]="zoomMin" [max]="zoomMax" [step]="0.1"
                      label="Zoom" (valueChange)="setZoom($event)" />
       </div>
-      <div class="cvd-hint">Aim so the blinking light is inside the circle. A smaller circle ignores more of what surrounds the light.</div>
+      <div class="cvd-hint">Aim so the blinking light is inside the circle. A smaller circle ignores more of what surrounds the light. With Manual exposure, adjust the exposure until the light is bright and not washed out.</div>
     </div>
   </div>
 </div>

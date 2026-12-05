@@ -31,9 +31,10 @@ const routeLine = (on: boolean, what: string) => `${what} ${on ? 'on' : 'off'}`;
  * whole screen) and/or read it from a blinking light the camera sees (the Camera Input), either or both. A question
  * decides which route is set up and which steps follow; at Apply a route you did not tick is switched off.
  * Sending is switched on (`flashlightEnabled`); reading only sets the camera decoder up (`cameraInputEnabled`, so
- * "Camera Decoder" appears in the Mode list): the wizard never opens the camera, never flashes anything and never
- * asks for the camera permission, which follows when the user chooses the decoder in the Mode list. The camera
- * decoder is not forced on because the app would switch it straight back off without the camera permission.
+ * "Camera Decoder" appears in the Mode list): the wizard never flashes anything and does not open the camera itself.
+ * After Apply (`startsCameraDecoder`) the app chooses Camera Decoder in the Mode list exactly as the user would
+ * (its questions, then the browser's camera permission). The setting `cameraDecoderActive` is not forced on because
+ * the app would switch it straight back off without the camera permission.
  * Flashing the whole screen needs a photosensitivity acknowledgement here (live Settings asks the same question).
  */
 export const LIGHT_FLOW: WizardFlow = {
@@ -65,6 +66,7 @@ export const LIGHT_FLOW: WizardFlow = {
       when: all(reading, offerKeepScreenOn, answerIs(KEEP_SCREEN_ON, 'yes')),
     },
   ],
+  startsCameraDecoder: all(reading, () => cameraPresent()),
   summary: (ctx: ConditionContext) => [
     ...(sending(ctx)
       ? [ctx.settings.flashlightMethod === 'torch'
@@ -72,7 +74,7 @@ export const LIGHT_FLOW: WizardFlow = {
         : 'Morse you send, or receive, flashes the whole screen white (best in the full screen view).']
       : ['The flashlight output is switched off.']),
     ...(reading(ctx)
-      ? ['The camera decoder is set up. Choose Camera Decoder in the Mode list on the main screen to start it: the browser asks for the camera then.']
+      ? ['The Mode list switches to Camera Decoder when you apply: the browser asks for the camera then. Choosing another mode stops it.']
       : ['The camera decoder is not set up.']),
   ],
   steps: [

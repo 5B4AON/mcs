@@ -9,6 +9,7 @@ import { cameraDecoderOn } from './cw-decoder-state';
 import { CwDecodeEvent, CwKeyEvent, CwScopeBuffer, CwStatus } from './cw-input.service';
 import { cwLightWorkerSource } from './cw-detect-worker';
 import { FlashlightOutputService } from './flashlight-output.service';
+import { cameraExposureMs } from '../components/settings-items/camera-input/camera-input-item.model';
 import { SettingsService } from './settings.service';
 import { loadWorkletSource } from './worklet-module';
 
@@ -57,8 +58,6 @@ export class CameraInputService {
   /** Frames per second reaching the detector */
   readonly fps = signal(0);
 
-  /** The full-screen camera view is open: the picture is for aiming, so the exposure is automatic meanwhile */
-  readonly aiming = signal(false);
 
   /** The short fixed exposure is in use (ms), else 0: the viewfinders brighten the picture by the exposure ratio */
   readonly fastExposureMs = signal(0);
@@ -104,10 +103,10 @@ export class CameraInputService {
       }
     }
 
-    // A new exposure (or the aiming view opening or closing) changes the picture's level
+    // A new exposure changes the picture's level
     effect(() => {
       void this.settings.settings().cameraInputExposure;
-      void this.aiming();
+      void this.settings.settings().cameraInputExposureLevel;
       untracked(() => { if (this.running()) void this.applyExposure(); });
     });
 
@@ -210,9 +209,10 @@ export class CameraInputService {
   }
 
   /**
-   * Aiming (the full-screen view is open) always gets the automatic exposure, so the picture is normal.
-   * Fast: a short fixed exposure (about 4 ms where the camera has a manual exposure), so a blinking light's edges are
-   * not smeared over a frame and the camera's automatic exposure does not follow the light. Auto: the camera decides.
+   * Manual (stored as `fast`): a fixed exposure time (4 ms at level 0, moved by `cameraInputExposureLevel`, where the
+   * camera has a manual exposure), so a blinking light's edges are not smeared over a frame and the camera's automatic
+   * exposure does not follow the light. The full-screen view shows this exposure as it is, so it can be adjusted there.
+   * Auto: the camera decides.
    * Cameras that cannot do it keep their own exposure. `info` tells what the camera ended up with.
    */
   private async applyExposure(): Promise<void> {
@@ -224,9 +224,10 @@ export class CameraInputService {
     const modes = caps.exposureMode ?? [];
     this.fastExposureMs.set(0);
     try {
-      if (this.settings.settings().cameraInputExposure === 'fast' && !this.aiming() && modes.includes('manual') && caps.exposureTime) {
+      if (this.settings.settings().cameraInputExposure === 'fast' && modes.includes('manual') && caps.exposureTime) {
         // The unit is 100 µs in Chrome: 40 is 4 ms
-        const time = Math.max(caps.exposureTime.min, Math.min(caps.exposureTime.max, 40));
+        const wanted = cameraExposureMs(this.settings.settings().cameraInputExposureLevel) * 10;
+        const time = Math.max(caps.exposureTime.min, Math.min(caps.exposureTime.max, Math.round(wanted)));
         await track.applyConstraints({ advanced: [{ exposureMode: 'manual', exposureTime: time } as MediaTrackConstraintSet] });
         this.fastExposureMs.set(time / 10);
       } else if (modes.includes('continuous')) {

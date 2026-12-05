@@ -14,7 +14,9 @@ import { HelpLinkButtonComponent } from '../help-link-button/help-link-button.co
 import { ItemShellComponent } from '../item-shell/item-shell.component';
 import { SETTINGS_SCOPE } from '../settings-scope';
 import { StepperComponent } from '../stepper/stepper.component';
-import { CAMERA_SIZE_MAX, CAMERA_SIZE_MIN } from './camera-input-item.model';
+import {
+  CAMERA_EXPOSURE_LEVEL_MAX, CAMERA_EXPOSURE_LEVEL_MIN, CAMERA_SIZE_MAX, CAMERA_SIZE_MIN, cameraExposureMs,
+} from './camera-input-item.model';
 
 /**
  * Settings item — Camera Input (Morse from a blinking light, seen by a camera).
@@ -46,6 +48,13 @@ export class CameraInputItemComponent {
 
   readonly sizeMin = CAMERA_SIZE_MIN;
   readonly sizeMax = CAMERA_SIZE_MAX;
+  readonly exposureMin = CAMERA_EXPOSURE_LEVEL_MIN;
+  readonly exposureMax = CAMERA_EXPOSURE_LEVEL_MAX;
+
+  /** The fixed exposure time of the Manual exposure, in ms, as text */
+  exposureText(): string {
+    return cameraExposureMs(this.s().cameraInputExposureLevel).toFixed(1);
+  }
 
   /** Names of the cameras are hidden by the browser until the camera permission was given once */
   get namesHidden(): boolean {

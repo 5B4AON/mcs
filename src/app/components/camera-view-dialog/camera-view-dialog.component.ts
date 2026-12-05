@@ -10,7 +10,8 @@ import { BackCloseDirective } from '../back-close.directive';
 import { CameraViewComponent } from '../camera-view/camera-view.component';
 import { focusDialog, restoreDialogFocus, trapDialogTabKey } from '../modal-accessibility';
 import {
-  CAMERA_SIZE_MAX, CAMERA_SIZE_MIN, CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN,
+  CAMERA_EXPOSURE_LEVEL_MAX, CAMERA_EXPOSURE_LEVEL_MIN, CAMERA_SIZE_MAX, CAMERA_SIZE_MIN, CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN,
+  cameraExposureMs,
 } from '../settings-items/camera-input/camera-input-item.model';
 import { StepperComponent } from '../settings-items/stepper/stepper.component';
 
@@ -19,7 +20,7 @@ import { StepperComponent } from '../settings-items/stepper/stepper.component';
  * crosshair and the circle (what the detector averages); two fingers (or the mouse wheel) zoom, a slider sets the
  * circle's size.
  * Everything is saved at once (like the Mode list), the detector keeps decoding meanwhile, though with the camera's
- * automatic exposure (a normal picture to aim with) instead of the short fixed one while this view is open. Opened by a tap on the
+ * exposure as set: with Manual exposure the picture shows the fixed exposure's true result and the exposure control is here. Opened by a tap on the
  * viewfinder in the scope; Back, Escape or the close button return.
  */
 @Component({
@@ -36,6 +37,8 @@ export class CameraViewDialogComponent implements AfterViewInit, OnDestroy {
 
   readonly sizeMin = CAMERA_SIZE_MIN;
   readonly sizeMax = CAMERA_SIZE_MAX;
+  readonly exposureMin = CAMERA_EXPOSURE_LEVEL_MIN;
+  readonly exposureMax = CAMERA_EXPOSURE_LEVEL_MAX;
 
   @ViewChild('dialog') private dialog?: ElementRef<HTMLElement>;
 
@@ -55,13 +58,10 @@ export class CameraViewDialogComponent implements AfterViewInit, OnDestroy {
   readonly zoomMin = CAMERA_ZOOM_MIN;
 
   ngAfterViewInit(): void {
-    // The picture is for aiming now: normal exposure until the view closes
-    this.cameraInput.aiming.set(true);
     if (this.dialog) focusDialog(this.dialog.nativeElement, '.cvd-close-btn');
   }
 
   ngOnDestroy(): void {
-    this.cameraInput.aiming.set(false);
     restoreDialogFocus(this.focusReturnTarget);
   }
 
@@ -81,6 +81,15 @@ export class CameraViewDialogComponent implements AfterViewInit, OnDestroy {
   /** Saved at once; the camera input applies a new zoom (in the camera, or digitally) */
   setSize(value: number): void {
     this.settings.updateAndPersist({ cameraInputSize: Math.round(value) });
+  }
+
+  /** The fixed exposure time of the Manual exposure, in ms, as text */
+  exposureText(): string {
+    return cameraExposureMs(this.settings.settings().cameraInputExposureLevel).toFixed(1);
+  }
+
+  setExposure(value: number): void {
+    this.settings.updateAndPersist({ cameraInputExposureLevel: Math.round(value) });
   }
 
   setZoom(value: number): void {

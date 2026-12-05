@@ -14,12 +14,22 @@ export const CAMERA_ZOOM_MIN = 1;
 export const CAMERA_ZOOM_MAX = 10;
 
 /**
- * Exposure of the camera: `fast` fixes a short exposure (where the camera allows it), which gives a blinking light
- * sharp edges and keeps the camera's automatic exposure from adapting to it; `auto` leaves the exposure to the camera
- * (better in a dim scene).
+ * Exposure of the camera: `fast` (shown as "Manual"; the stored id is historical) fixes the exposure time (where the
+ * camera allows it), which gives a blinking light sharp edges and keeps the camera's automatic exposure from adapting
+ * to it; `auto` leaves the exposure to the camera (better in a dim scene).
  */
 export const CAMERA_EXPOSURES = ['fast', 'auto'] as const;
 export type CameraExposure = typeof CAMERA_EXPOSURES[number];
+
+/** Manual exposure: the level is in thirds of a stop from 4 ms (0), so every step changes the brightness equally */
+export const CAMERA_EXPOSURE_LEVEL_MIN = -9;
+export const CAMERA_EXPOSURE_LEVEL_MAX = 9;
+const CAMERA_EXPOSURE_BASE_MS = 4;
+
+/** The manual exposure time in ms for a level (4 ms at 0, about 0.5 ms at -9, 32 ms at +9) */
+export function cameraExposureMs(level: number): number {
+  return CAMERA_EXPOSURE_BASE_MS * Math.pow(2, level / 3);
+}
 
 /** The settings the Camera Input (Morse by light, through the camera) item owns. */
 export interface CameraInputSettings {
@@ -36,6 +46,8 @@ export interface CameraInputSettings {
   /** Zoom of the picture (1 = none): in the camera where it can, otherwise digital */
   cameraInputZoom: number;
   cameraInputExposure: CameraExposure;
+  /** Manual exposure level, in thirds of a stop from 4 ms: negative is darker and sharper, positive brighter */
+  cameraInputExposureLevel: number;
   /** Optional display name (e.g. callsign) — triggers line breaks in conversation views */
   cameraInputName: string;
   /** Optional text color (CSS color string) — overrides RX/TX default in fullscreen views */
@@ -50,13 +62,19 @@ export const CAMERA_INPUT_DEFAULTS: CameraInputSettings = {
   cameraInputSize: 10,
   cameraInputZoom: 1,
   cameraInputExposure: 'fast',
+  cameraInputExposureLevel: 0,
   cameraInputName: '',
   cameraInputColor: '',
 };
 
 export const CAMERA_INPUT_FIELD_RULES: SettingsFieldRules = {
   enums: { cameraInputSource: DECODER_SOURCES, cameraInputExposure: CAMERA_EXPOSURES },
-  ranges: { cameraInputSize: [CAMERA_SIZE_MIN, CAMERA_SIZE_MAX], cameraInputZoom: [CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX] },
+  ranges: {
+    cameraInputSize: [CAMERA_SIZE_MIN, CAMERA_SIZE_MAX],
+    cameraInputZoom: [CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX],
+    cameraInputExposureLevel: [CAMERA_EXPOSURE_LEVEL_MIN, CAMERA_EXPOSURE_LEVEL_MAX],
+  },
+  integers: ['cameraInputExposureLevel'],
 };
 
 /** What the Camera Input item edits and says in a review. */
@@ -64,7 +82,7 @@ export const CAMERA_INPUT_DESCRIPTOR: ItemDescriptor = {
   id: 'camera-input',
   keys: [
     'cameraInputEnabled', 'cameraDecoderActive', 'cameraInputSource', 'cameraInputDeviceId', 'cameraInputSize',
-    'cameraInputZoom', 'cameraInputExposure', 'cameraInputName', 'cameraInputColor',
+    'cameraInputZoom', 'cameraInputExposure', 'cameraInputExposureLevel', 'cameraInputName', 'cameraInputColor',
   ],
   validate: () => [],
   review: labelledReview({
@@ -75,6 +93,7 @@ export const CAMERA_INPUT_DESCRIPTOR: ItemDescriptor = {
     cameraInputSize: 'Camera detection circle size (%)',
     cameraInputZoom: 'Camera zoom',
     cameraInputExposure: 'Camera exposure',
+    cameraInputExposureLevel: 'Camera manual exposure level',
     cameraInputName: 'Camera input name',
     cameraInputColor: 'Camera input colour',
   }),

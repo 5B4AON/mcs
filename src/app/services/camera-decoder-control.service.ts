@@ -29,8 +29,11 @@ export class CameraDecoderControlService {
   private readonly clear = inject(ClearService);
   private readonly wakeLock = inject(WakeLockService);
 
-  /** Choose the camera decoder. Returns false when the user declined a question or the camera could not start. */
-  async activate(): Promise<boolean> {
+  /**
+   * Choose the camera decoder. Returns false when the user declined a question or the camera could not start.
+   * `askKeepScreen: false` skips the screen question for a caller that has already asked it (the light guide).
+   */
+  async activate(options: { askKeepScreen?: boolean } = {}): Promise<boolean> {
     const s = this.settings.settings();
     if (!s.cameraInputEnabled || cameraDecoderOn(s)) return false;
 
@@ -48,7 +51,7 @@ export class CameraDecoderControlService {
       if (!proceed) return false;
     }
 
-    if (this.wakeLock.supported && !this.settings.settings().wakeLockEnabled && isMobileDevice()) {
+    if (options.askKeepScreen !== false && this.wakeLock.supported && !this.settings.settings().wakeLockEnabled && isMobileDevice()) {
       const keepOn = await this.confirm.ask({
         title: 'Keep the screen on?',
         message: 'The camera decoder watches through the camera. When the screen dims or locks, a phone or tablet '
