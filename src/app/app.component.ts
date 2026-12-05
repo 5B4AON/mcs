@@ -11,7 +11,7 @@ import { cameraDecoderOn, cwDecoderOn } from './services/cw-decoder-state';
 import { CameraDecoderControlService } from './services/camera-decoder-control.service';
 import { CameraInputService } from './services/camera-input.service';
 import { CameraService } from './services/camera.service';
-import { MediaPlayPauseService } from './services/media-play-pause.service';
+import { MediaControlsService } from './services/media-controls.service';
 import { MicBiasInputService } from './services/mic-bias-input.service';
 import { MorseDecoderService, TaggedEntry } from './services/morse-decoder.service';
 import { MorseEncoderService, PlayingPattern } from './services/morse-encoder.service';
@@ -52,7 +52,7 @@ import { MorsePatternComponent } from './components/morse-pattern/morse-pattern.
 import { KochHelpOverlayComponent } from './components/koch-help-overlay/koch-help-overlay.component';
 import { KochHelpService } from './services/koch-help.service';
 import { StartCountdownService } from './services/start-countdown.service';
-import { isTouchDevice } from './services/settings-common';
+import { MediaControl, isTouchDevice } from './services/settings-common';
 import { FireworksComponent, MAIN_LAUNCH_DELAY_MS } from './components/fireworks/fireworks.component';
 import { CollapseDirective } from './components/collapse.directive';
 import { SendPromptComponent } from './components/send-prompt/send-prompt.component';
@@ -256,7 +256,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly modalBack = inject(ModalBackService);
   readonly updates = inject(UpdateService);
   private readonly whatsNew = inject(WhatsNewService);
-  private readonly mediaPlayPause = inject(MediaPlayPauseService);
+  private readonly mediaControls = inject(MediaControlsService);
   /** Injected so the key listener starts with the app */
   private readonly micBiasInput = inject(MicBiasInputService);
   private readonly confirmService = inject(ConfirmService);
@@ -691,7 +691,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       restore: () => this.restoreModalState(),
     };
     this.subs.push(this.helpLinks.requested$.subscribe(id => this.showHelpOnTop(id)));
-    this.subs.push(this.mediaPlayPause.pressed$.subscribe(() => this.onMediaPlayPause()));
+    this.subs.push(this.mediaControls.pressed$.subscribe(control => this.onMediaControl(control)));
     // Resume was chosen for a book loaded in Settings: leave Settings and start reading in that practice
     this.subs.push(this.ebook.resumed$.subscribe(kind => this.readBookNow(kind)));
     this.subs.push(this.clear.inputCleared$.subscribe(() => {
@@ -1790,14 +1790,51 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   /**
-   * Headset or media Play/Pause key: does what Enter or the Play/Pause button does on the screen shown.
-   * Nothing happens while a dialog is open (the full-screen view itself is a dialog and does not count).
+   * A media control (headset button, media key, lock-screen control) does the action chosen for it in Settings
+   * → Other → Media Controls. Nothing happens while a dialog is open (the full-screen view itself is a dialog and
+   * does not count).
    */
-  private onMediaPlayPause(): void {
+  private onMediaControl(control: MediaControl): void {
     const dialogOpen = Array.from(
       document.querySelectorAll<HTMLElement>('[role="dialog"]:not(.fs-modal), [role="alertdialog"]'),
     ).some(dialog => !dialog.hidden && dialog.getClientRects().length > 0);
     if (dialogOpen) return;
+    const s = this.settings.settings();
+    const action = { playPause: s.mediaPlayPauseAction, next: s.mediaNextAction, previous: s.mediaPreviousAction, stop: s.mediaStopAction }[control];
+    switch (action) {
+      case 'play-pause':
+        this.onMediaPlayPause();
+        break;
+      case 'replay-word':
+        this.onMediaReplay('word');
+        break;
+      case 'replay-line':
+        this.onMediaReplay('line');
+        break;
+      case 'clear-session':
+        // Same as Clear → All text areas (nothing to clear while a book is read)
+        if (this.clear.canClear()) this.clear.clearAll();
+        break;
+    }
+  }
+
+  /** Replay the last word or line like the replay button on the screen shown; a press while a replay plays stops it. */
+  private onMediaReplay(unit: 'word' | 'line'): void {
+    if (this.activeModal) {
+      this.fullscreenRef?.mediaReplay(unit);
+      return;
+    }
+    if (this.sendPracticeActive) {
+      if (this.sendPractice.promptPlaying() || this.mainReplayAvailable) this.sendPracticePromptAudio();
+    } else if (this.mainReplayStops) {
+      this.onMainReplay();
+    } else if (this.mainReplayAvailable) {
+      this.onMainReplayChoice(unit);
+    }
+  }
+
+  /** Play/Pause: does what Enter or the Play/Pause button does on the screen shown. */
+  private onMediaPlayPause(): void {
     if (this.activeModal) {
       this.fullscreenRef?.mediaPlayPause();
       return;

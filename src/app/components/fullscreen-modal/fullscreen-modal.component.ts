@@ -14,6 +14,7 @@ import { KeyerService } from '../../services/keyer.service';
 import { FsToolbarComponent } from './fs-toolbar/fs-toolbar.component';
 import { LensService } from '../../services/lens.service';
 import { ReplayRequest } from '../../services/replay-mark';
+import { ReplayUnit } from '../../services/replay-units';
 import { AudioDeviceService } from '../../services/audio-device.service';
 import { ViewportService } from '../../services/viewport.service';
 import { EbookService } from '../../services/ebook.service';
@@ -155,6 +156,11 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
   /** Headset or media Play/Pause key: what Enter or the Play/Pause button does in the conversation. */
   mediaPlayPause(): void {
     this.conversationView?.mediaPlayPause();
+  }
+
+  /** Media control set to replay a word or line: the replay button of the conversation with that unit. */
+  mediaReplay(unit: ReplayUnit): void {
+    this.conversationView?.mediaReplay(unit);
   }
 
   @ViewChild('fullscreenDialog') private fullscreenDialog?: ElementRef<HTMLElement>;

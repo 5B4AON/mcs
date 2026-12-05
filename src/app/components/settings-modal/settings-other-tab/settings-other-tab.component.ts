@@ -4,7 +4,7 @@
 
 import { Component } from '@angular/core';
 import { SpeedItemComponent } from '../../settings-items/speed/speed-item.component';
-import { MediaPlayPauseCardComponent } from './media-play-pause-card/media-play-pause-card.component';
+import { MediaControlsCardComponent } from './media-controls-card/media-controls-card.component';
 import { UpdatesCardComponent } from './updates-card/updates-card.component';
 import { ScreenSettingsCardComponent } from './screen-settings-card/screen-settings-card.component';
 import { ShowProsignsItemComponent } from '../../settings-items/show-prosigns/show-prosigns-item.component';
@@ -27,7 +27,7 @@ import { EmojisItemComponent } from '../../settings-items/emojis/emojis-item.com
     ShowProsignsItemComponent,
     ProsignActionsItemComponent,
     EmojisItemComponent,
-    MediaPlayPauseCardComponent,
+    MediaControlsCardComponent,
     UpdatesCardComponent,
   ],
   templateUrl: './settings-other-tab.component.html',

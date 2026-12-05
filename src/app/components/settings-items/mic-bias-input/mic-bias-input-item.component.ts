@@ -15,7 +15,7 @@ import { SETTINGS_SCOPE } from '../settings-scope';
  * Settings item — Mic Bias Input.
  *
  * A headset button that shorts the microphone line to ground (or any button that sends the
- * Play/Pause media key) keys Morse as a straight key. It shares the key with Media Play/Pause
+ * Play/Pause media key) keys Morse as a straight key. It shares the key with Media Controls
  * (Settings → Other), so only one of the two can be on; switching this on asks first.
  */
 @Component({
@@ -42,8 +42,8 @@ import { SETTINGS_SCOPE } from '../settings-scope';
 
     @if (s().mediaPlayPauseEnabled) {
       <div class="conflict-warning">
-        Media Play/Pause (Settings &rarr; Other) is also on and uses the same key. While both are on, this input has
-        the key and Media Play/Pause does nothing.
+        Media Controls (Settings &rarr; Other) is also on and uses the same key. While both are on, this input has
+        the Play/Pause key and the Play / Pause control of Media Controls does nothing.
       </div>
     }
   }
@@ -97,15 +97,15 @@ export class MicBiasInputItemComponent {
 
   readonly s = this.scope.value;
 
-  /** Both settings use the Play/Pause key, so switching this on asks before it turns Media Play/Pause off. */
+  /** Both settings use the Play/Pause key, so switching this on asks before it turns Media Controls off. */
   async onEnabledChange(checked: boolean): Promise<void> {
     if (checked && this.s().mediaPlayPauseEnabled) {
       const ok = await this.confirm.ask({
-        title: 'Turn off Media Play/Pause?',
-        message: 'Media Play/Pause and the Mic Bias Input both use the headset Play/Pause button, so only one of them can '
-          + 'be on. Turn on the Mic Bias Input and turn off Media Play/Pause?',
+        title: 'Turn off Media Controls?',
+        message: 'Media Controls and the Mic Bias Input both use the headset Play/Pause button, so only one of them can '
+          + 'be on. Turn on the Mic Bias Input and turn off Media Controls?',
         confirmLabel: 'Use as straight key',
-        cancelLabel: 'Keep Media Play/Pause',
+        cancelLabel: 'Keep Media Controls',
       });
       if (!ok) return;
       this.scope.update({ micBiasInputEnabled: true, mediaPlayPauseEnabled: false });

@@ -648,6 +648,12 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
     }
   }
 
+  /** Media control set to replay a word or line: the replay button with the unit chosen; a press while a replay plays stops it. */
+  mediaReplay(unit: ReplayUnit): void {
+    if (this.replayStops) this.onReplay();
+    else if (this.replayAvailable) this.onReplayChoice(unit);
+  }
+
   /** Keep Enter aligned with the existing Send on Enter and practice actions. */
   onTypeKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Enter') return;

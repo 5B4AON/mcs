@@ -34,8 +34,8 @@ const FORCED: ForcedSetting[] = [...METHODS.flatMap(m => [
   { key: m.key, value: true, label: `Turn the ${m.phrase} on`, when: answerIncludes('methods', m.id) },
   { key: m.key, value: false, label: `Turn the ${m.phrase} off`, when: not(answerIncludes('methods', m.id)) },
 ]), {
-  // The Mic Bias Input and Media Play/Pause share the headset Play/Pause button, so only one can be on
-  key: 'mediaPlayPauseEnabled', value: false, label: 'Turn Media Play/Pause off (it uses the same headset button)',
+  // The Mic Bias Input and Media Controls share the headset Play/Pause button, so only one can be on
+  key: 'mediaPlayPauseEnabled', value: false, label: 'Turn Media Controls off (it uses the same headset button)',
   when: answerIncludes('methods', 'micbias'),
 }, ...leavePracticeForced(), ...screenForced('key')];
 

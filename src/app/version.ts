@@ -1,5 +1,5 @@
 /** Single source of truth for the application version displayed in the UI. */
-export const APP_VERSION = '2.29.1';
+export const APP_VERSION = '2.30.0';
 
 /** Release date of APP_VERSION (YYYY-MM-DD, as in CHANGELOG.md); shown in the "What's new" list. Update it on every version bump. */
 export const APP_RELEASE_DATE = '2026-12-05';
@@ -9,7 +9,7 @@ export const APP_RELEASE_DATE = '2026-12-05';
  * after an update in "What's new in vX.X.X" and again from Settings → Other → Updates.
  * Rewrite it on every version bump (the owner confirms or edits it).
  */
-export const WHATS_NEW = 'Copy practice Type-along lines up what you type more accurately, also when you type no spaces. Plus smaller improvements.';
+export const WHATS_NEW = 'Media Controls: choose what Play/Pause, Next, Previous and Stop on a headset or keyboard do. Plus smaller improvements.';
 
 /** One entry of the "What's new" list: a version, its date and a short plain-language note about what a user can notice. */
 export interface VersionNote {

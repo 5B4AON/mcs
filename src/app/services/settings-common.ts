@@ -40,6 +40,14 @@ export type OutputForward = typeof OUTPUT_FORWARDS[number];
 export const PADDLE_MODES = ['iambic-b', 'iambic-a', 'ultimatic', 'single-lever'] as const;
 export type PaddleMode = typeof PADDLE_MODES[number];
 
+/** The media controls a headset, keyboard or lock screen can send (Settings → Other → Media Controls) */
+export const MEDIA_CONTROLS = ['playPause', 'next', 'previous', 'stop'] as const;
+export type MediaControl = typeof MEDIA_CONTROLS[number];
+
+/** What a media control can do; `none` leaves the control alone */
+export const MEDIA_ACTIONS = ['play-pause', 'replay-word', 'replay-line', 'clear-session', 'none'] as const;
+export type MediaAction = typeof MEDIA_ACTIONS[number];
+
 /** Stereo channel selection */
 export const AUDIO_CHANNELS = ['left', 'right'] as const;
 export type AudioChannel = typeof AUDIO_CHANNELS[number];

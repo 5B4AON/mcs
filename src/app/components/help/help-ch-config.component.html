@@ -507,20 +507,39 @@ QSL VIA LOTW GL 73 88 &lt;SK&gt;</pre>
     came later for radio.
   </p>
 </div>
-<!-- 11.7 Media Play/Pause -->
-<h2 id="s11-7">11.7 &nbsp;Media Play/Pause</h2>
+<!-- 11.7 Media Controls -->
+<h2 id="s11-7">11.7 &nbsp;Media Controls</h2>
 
 
 <p>
-  With <em>Media Play/Pause</em> on (Settings &rarr; Other, off by default), a
-  headset button or a keyboard media key does what <strong>Enter</strong> or
-  the <strong>Play/Pause</strong> button does on the screen you are on, in
-  the main screen and in full screen. It lets you start and pause without
-  touching the screen.
+  With <em>Media Controls</em> on (Settings &rarr; Other, off by default), a
+  headset button, a keyboard media key or a lock-screen control does an action
+  you choose, in the main screen and in full screen, so you can work without
+  touching the screen. The card has one drop-down list for each of the four
+  controls:
 </p>
 
 <table>
-  <tr><th>Where</th><th>One press</th></tr>
+  <tr><th>Control</th><th>Arrives as</th><th>Default action</th></tr>
+  <tr><td>Play / Pause</td><td>Play/Pause media key, or Play or Pause from a headset</td><td>Play / Pause</td></tr>
+  <tr><td>Next</td><td>Next Track media key or request</td><td>Play / Pause</td></tr>
+  <tr><td>Previous</td><td>Previous Track media key or request</td><td>Replay word</td></tr>
+  <tr><td>Stop</td><td>Stop media key or request</td><td>Clear session</td></tr>
+</table>
+
+<p>Each control can do any of these:</p>
+
+<table>
+  <tr><th>Action</th><th>One press</th></tr>
+  <tr><td>Play / Pause</td><td>What <strong>Enter</strong> or the <strong>Play/Pause</strong> button does on the screen you are on (see the next table).</td></tr>
+  <tr><td>Replay word</td><td>Plays the last word (group or callsign in Copy Practice) again, like the replay button. A press while a replay plays stops it. In Send Practice it plays the next character, like the Hear it first button.</td></tr>
+  <tr><td>Replay line</td><td>The same for the last line.</td></tr>
+  <tr><td>Clear session</td><td>Clears all input and output text, like <em>Clear &rarr; All text areas</em>, with no question.</td></tr>
+  <tr><td>Do nothing</td><td>The control is left alone.</td></tr>
+</table>
+
+<table>
+  <tr><th>Where</th><th>Play / Pause, one press</th></tr>
   <tr><td>Send on Enter</td><td>Exactly what Enter does in the box: sends the typed text, queues new text behind a send in progress, or pauses and resumes. The question about sending to external outputs is still asked.</td></tr>
   <tr><td>Live</td><td>Starts or stops sending.</td></tr>
   <tr><td>Copy Practice</td><td>Starts, pauses, resumes, or goes to the next exercise.</td></tr>
@@ -528,21 +547,31 @@ QSL VIA LOTW GL 73 88 &lt;SK&gt;</pre>
   <tr><td>A loaded audio file</td><td>Plays or pauses it.</td></tr>
 </table>
 <p>
-  It does nothing while a dialog is open (Settings, Help, a question) or while
-  the CW decoder is listening. The browser must pass media keys to the page.
-  Mic Bias Input (&sect;7.9) uses the same key as a straight key, so only one
-  of the two can be on.
+  Nothing happens while a dialog is open (Settings, Help, a question), and
+  Play / Pause does nothing while the CW decoder is listening. Replay follows
+  the replay button: it needs something to replay and an output (the sidetone,
+  for example) that would play it. The browser must pass media keys to the
+  page. Mic Bias Input (&sect;7.9) uses the Play/Pause key as a straight key,
+  so only one of the two can be on; if both are, the Mic Bias Input keeps that
+  key and only the Next, Previous and Stop media keys of a keyboard or USB
+  device still work.
+</p>
+<p>
+  Many headsets send Next and Previous only on a double or triple press or a
+  long press, and some send nothing; which button sends which control depends
+  on the headset, so try the buttons and pick the actions to suit.
 </p>
 
 <div class="example-box">
   <div class="example-title">Bluetooth headsets</div>
   <p>
     A Bluetooth headset button does not arrive as a key. It arrives as a Pause
-    or Play request from the browser&rsquo;s media session, which the browser
-    sends only to a page that is playing media. So while Media Play/Pause is
-    on, the app plays a silent sound (no noise, nothing sent anywhere). Either
-    request counts as a press, and when a device sends both a key and a media
-    session request for the same press, the first one counts.
+    or Play request (or Next, Previous or Stop) from the browser&rsquo;s media
+    session, which the browser sends only to a page that is playing media. So
+    while Media Controls is on, the app plays a silent sound (no noise, nothing
+    sent anywhere). Either a key or a request counts as a press, and when a
+    device sends both a key and a media session request for the same press of
+    the same control, the first one counts.
   </p>
   <ul>
     <li><strong>Android (Chrome):</strong> a press to pause works at once.

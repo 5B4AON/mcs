@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.30.0] - 2026-12-05
+
+### Added
+
+- **Media Controls** — The Settings → Other card **Media Play/Pause** is now **Media Controls** and covers all four media controls: Play / Pause, Next, Previous and Stop. Each has its own drop-down list with the actions Play / Pause (what Enter or the on-screen Play/Pause button does), Replay word, Replay line, Clear session (the same as Clear → All text areas, with no question) and Do nothing. The defaults are Play / Pause for Play/Pause and Next, Replay word for Previous and Clear session for Stop. A replay behaves like the replay button on the screen shown (a press while it plays stops it; in Send practice it plays the next character).
+- **Next, Previous and Stop from every source** — The keyboard media keys (`MediaTrackNext`, `MediaTrackPrevious`, `MediaStop`) and the Media Session actions (`nexttrack`, `previoustrack`, `stop`, what a Bluetooth headset or a lock-screen control arrives as) are listened to alongside Play/Pause. A key and a media session action for the same control within 400 ms count once; different controls never block each other.
+
+### Changed
+
+- **Mic Bias Input and Media Controls** — With both on, the Mic Bias Input still keeps the Play/Pause key (that control is ignored), while the Next, Previous and Stop media keys of a keyboard or USB device keep working. No media session or silent sound is installed then, so a headset or lock-screen control does not arrive.
+- **Renamed files and Help** — The service and card files are now `media-controls.service.ts` and `media-controls-card`; Help 11.7, the contents entry and the related texts say Media Controls. The stored setting key `mediaPlayPauseEnabled` is unchanged, so saved profiles and presets still apply. Anyone who already had it on gets the new defaults for the other controls (Stop now clears the session).
+
 ## [2.29.1] - 2026-12-05
 
 ### Fixed

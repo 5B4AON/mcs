@@ -6,7 +6,7 @@ import { Injectable, signal, computed, effect } from '@angular/core';
 import { timingsFromWpm, registerCustomProsigns } from '../morse-table';
 import { DEFAULT_FULLSCREEN_FONT, FULLSCREEN_FONTS, FullscreenFontId } from '../fullscreen-fonts';
 import {
-  mergeFieldRules, PADDLE_MODES, PaddleMode, SettingsFieldRules,
+  MEDIA_ACTIONS, MediaAction, mergeFieldRules, PADDLE_MODES, PaddleMode, SettingsFieldRules,
 } from './settings-common';
 import { CAMERA_INPUT_DEFAULTS, CAMERA_INPUT_FIELD_RULES, CameraInputSettings } from '../components/settings-items/camera-input/camera-input-item.model';
 import { CW_DETECTOR_DEFAULTS, CW_DETECTOR_FIELD_RULES, CwDetectorSettings } from '../components/settings-items/cw-detector/cw-detector-item.model';
@@ -108,9 +108,17 @@ export interface CommonSettings {
   /** Put the browser page into full screen (Fullscreen API), not the app's fullscreen view */
   autoFullscreen: boolean;
 
-  // --- Media Play/Pause ---
-  /** A headset button or media key (Play/Pause) acts like Enter / the Play/Pause button */
+  // --- Media Controls ---
+  /** A headset button, media key or lock-screen control can act (the other settings below say how); the stored key keeps its old name so saved profiles still apply */
   mediaPlayPauseEnabled: boolean;
+  /** What the Play/Pause control (play, pause, the Play/Pause media key) does */
+  mediaPlayPauseAction: MediaAction;
+  /** What the Next control does */
+  mediaNextAction: MediaAction;
+  /** What the Previous control does */
+  mediaPreviousAction: MediaAction;
+  /** What the Stop control does */
+  mediaStopAction: MediaAction;
 }
 
 const COMMON_DEFAULTS: CommonSettings = {
@@ -136,6 +144,10 @@ const COMMON_DEFAULTS: CommonSettings = {
   wakeLockEnabled: false,
   autoFullscreen: false,
   mediaPlayPauseEnabled: false,
+  mediaPlayPauseAction: 'play-pause',
+  mediaNextAction: 'play-pause',
+  mediaPreviousAction: 'replay-word',
+  mediaStopAction: 'clear-session',
 };
 
 const COMMON_FIELD_RULES: SettingsFieldRules = {
@@ -143,6 +155,10 @@ const COMMON_FIELD_RULES: SettingsFieldRules = {
     paddleMode: PADDLE_MODES,
     fullscreenInputMode: ['key', 'type'],
     fullscreenFont: FULLSCREEN_FONTS.map(f => f.id),
+    mediaPlayPauseAction: MEDIA_ACTIONS,
+    mediaNextAction: MEDIA_ACTIONS,
+    mediaPreviousAction: MEDIA_ACTIONS,
+    mediaStopAction: MEDIA_ACTIONS,
   },
   colors: [
     'fullscreenRxForeground',

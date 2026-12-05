@@ -8,21 +8,36 @@ import { AudioFileService } from './audio-file.service';
 import { AudioOutputService } from './audio-output.service';
 import { MorseEncoderService } from './morse-encoder.service';
 import { PracticeService } from './practice.service';
+import { MediaControl } from './settings-common';
 import { SettingsService } from './settings.service';
 
 /**
- * True for the Play/Pause media key: what a wired headset button (the mic line shorted to ground),
+ * The media control a `keydown` is, or null: what a wired headset button (the mic line shorted to ground),
  * a USB sound card button or a keyboard's media key arrives as in the browser.
  */
-export function isMediaPlayPauseKey(e: KeyboardEvent): boolean {
-  return e.key === 'MediaPlayPause' || e.key === 'MediaPlay' || e.key === 'MediaPause'
-    || e.code === 'MediaPlayPause' || e.keyCode === 179;
+export function mediaControlOfKey(e: KeyboardEvent): MediaControl | null {
+  if (e.key === 'MediaPlayPause' || e.key === 'MediaPlay' || e.key === 'MediaPause'
+    || e.code === 'MediaPlayPause' || e.keyCode === 179) return 'playPause';
+  if (e.key === 'MediaTrackNext' || e.code === 'MediaTrackNext' || e.keyCode === 176) return 'next';
+  if (e.key === 'MediaTrackPrevious' || e.code === 'MediaTrackPrevious' || e.keyCode === 177) return 'previous';
+  if (e.key === 'MediaStop' || e.code === 'MediaStop' || e.keyCode === 178) return 'stop';
+  return null;
 }
+
+/** True for the Play/Pause media key (the Mic Bias Input's straight key). */
+export function isMediaPlayPauseKey(e: KeyboardEvent): boolean {
+  return mediaControlOfKey(e) === 'playPause';
+}
+
+/** The Media Session action behind each control (`play` and `pause` both mean Play/Pause). */
+const SESSION_ACTIONS: ReadonlyArray<[MediaSessionAction, MediaControl]> = [
+  ['play', 'playPause'], ['pause', 'playPause'], ['nexttrack', 'next'], ['previoustrack', 'previous'], ['stop', 'stop'],
+];
 
 /** iPhone and iPad (capability check, never the user agent, as in `ViewportService`). */
 const IOS_LIKE = typeof CSS !== 'undefined' && CSS.supports('-webkit-touch-callout', 'none');
 
-/** Presses from two sources closer together than this are one physical press (whichever came first counts). */
+/** Presses of one control from two sources closer together than this are one physical press (whichever came first counts). */
 const SAME_PRESS_MS = 400;
 
 /** Twenty seconds of 16-bit mono silence as a WAV file (browsers ignore media of a few seconds for headset buttons); looped, it makes the page count as playing media. */
@@ -40,16 +55,18 @@ function silentWavUrl(): string {
 }
 
 /**
- * Turns the Play/Pause key into one `pressed$` event while the Media Play/Pause setting is on.
- * What the press does is decided by `AppComponent`, which treats it like Enter / the Play/Pause
- * button on the screen shown. The same key is the Mic Bias Input's straight key, so when both
- * settings are on (a loaded preset can do that) the Mic Bias Input wins and this stays quiet:
- * no key listener, no media session handlers and no silent sound are installed then.
+ * Turns the media controls (Play/Pause, Next, Previous, Stop) into one `pressed$` event each press while the
+ * Media Controls setting is on. What a control does is chosen in Settings and carried out by `AppComponent`.
+ * The Play/Pause key is also the Mic Bias Input's straight key, so when both settings are on (a loaded preset
+ * can do that) the Mic Bias Input keeps that key: Play/Pause is ignored, and no media session handlers and no
+ * silent sound are installed (a playing media session would take the headset button away from the Mic Bias
+ * Input), which leaves only the Next, Previous and Stop media keys.
  *
- * Two sources are listened to: the `keydown` of the media key (wired headsets, USB sound cards,
- * keyboards), and the Media Session `play` / `pause` actions (what a Bluetooth headset button
- * arrives as, with no key event at all). Both count as a press; when a device sends both for one
- * press, the first one wins and the other, arriving within `SAME_PRESS_MS`, is ignored.
+ * Two sources are listened to: the `keydown` of the media keys (wired headsets, USB sound cards,
+ * keyboards), and the Media Session actions `play` / `pause`, `nexttrack`, `previoustrack` and `stop` (what a
+ * Bluetooth headset or a lock-screen control arrives as, with no key event at all). Both count as a press;
+ * when a device sends both for one press of the same control, the first one wins and the other, arriving
+ * within `SAME_PRESS_MS`, is ignored.
  *
  * Browsers hand headset buttons to a page only while it is playing media, so a silent sound is
  * looped while the setting is on and the app is on screen. A Bluetooth headset alternates between
@@ -61,10 +78,10 @@ function silentWavUrl(): string {
  * never swaps. iPhone reports every press when the session is kept playing, so it keeps that behaviour.
  */
 @Injectable({ providedIn: 'root' })
-export class MediaPlayPauseService {
-  /** One event per Play/Pause press. */
-  readonly pressed$ = new Subject<void>();
-  /** True while this setting is on but the Mic Bias Input has the key. */
+export class MediaControlsService {
+  /** One event per press of a media control. */
+  readonly pressed$ = new Subject<MediaControl>();
+  /** True while this setting is on but the Mic Bias Input has the Play/Pause key. */
   readonly overridden = signal(false);
 
   private readonly practice = inject(PracticeService);
@@ -100,13 +117,13 @@ export class MediaPlayPauseService {
   };
   /** The page is going away or being frozen: its visibility may still read "visible", so release regardless. */
   private readonly leaveHandler = () => this.sync(true);
+  /** The setting is on and the Mic Bias Input is off: the media session and the silent sound may exist. */
   private active = false;
   /** True after another app took the audio: the app lets go until the user comes back (see `yieldToOtherApp()`). */
   private yielded = false;
   /** When this service last paused the silent sound itself, to tell its own pauses from the system's. */
   private selfPause = 0;
-  private lastSource: 'key' | 'mediaSession' | null = null;
-  private lastAt = 0;
+  private readonly lastPress = new Map<MediaControl, { source: 'key' | 'mediaSession'; at: number }>();
   private loopEl: HTMLAudioElement | null = null;
   private loopUrl: string | null = null;
 
@@ -122,7 +139,7 @@ export class MediaPlayPauseService {
       untracked(() => {
         this.active = active;
         window.removeEventListener('keydown', this.keyHandler, true);
-        if (active) window.addEventListener('keydown', this.keyHandler, true);
+        if (s.mediaPlayPauseEnabled) window.addEventListener('keydown', this.keyHandler, true);
         document.removeEventListener('visibilitychange', this.visibilityHandler);
         window.removeEventListener('pageshow', this.visibilityHandler);
         window.removeEventListener('pagehide', this.leaveHandler);
@@ -163,13 +180,18 @@ export class MediaPlayPauseService {
   }
 
   private onKey(e: KeyboardEvent): void {
-    if (!isMediaPlayPauseKey(e)) return;
+    const control = mediaControlOfKey(e);
+    if (!control) return;
+    // The Mic Bias Input keys with this key: leave it alone
+    if (control === 'playPause' && this.settings.settings().micBiasInputEnabled) return;
     e.preventDefault();
-    if (!e.repeat) this.zone.run(() => this.accept('key'));
+    if (!e.repeat) this.zone.run(() => this.accept(control, 'key'));
   }
 
-  private onSessionAction(): void {
-    this.zone.run(() => this.accept('mediaSession'));
+  private onSessionAction(control: MediaControl): void {
+    this.zone.run(() => this.accept(control, 'mediaSession'));
+    // Only Play/Pause changes what the silent sound has to say about the app
+    if (control !== 'playPause') return;
     const el = this.loopEl;
     if (!el || !this.held()) return;
     if (IOS_LIKE) {
@@ -225,19 +247,19 @@ export class MediaPlayPauseService {
     document.addEventListener('keydown', this.wakeHandler, true);
   }
 
-  private accept(source: 'key' | 'mediaSession'): void {
+  private accept(control: MediaControl, source: 'key' | 'mediaSession'): void {
     const now = performance.now();
-    if (this.lastSource && source !== this.lastSource && now - this.lastAt < SAME_PRESS_MS) return;
-    this.lastSource = source;
-    this.lastAt = now;
-    this.pressed$.next();
+    const last = this.lastPress.get(control);
+    if (last && source !== last.source && now - last.at < SAME_PRESS_MS) return;
+    this.lastPress.set(control, { source, at: now });
+    this.pressed$.next(control);
   }
 
   private setSessionHandlers(on: boolean): void {
     if (!('mediaSession' in navigator)) return;
-    for (const action of ['play', 'pause'] as const) {
+    for (const [action, control] of SESSION_ACTIONS) {
       try {
-        navigator.mediaSession.setActionHandler(action, on ? () => this.onSessionAction() : null);
+        navigator.mediaSession.setActionHandler(action, on ? () => this.onSessionAction(control) : null);
       } catch { /* the action is not supported by this browser */ }
     }
   }

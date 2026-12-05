@@ -4,7 +4,7 @@
 
 import { Injectable, effect, untracked } from '@angular/core';
 import { KeyerService } from './keyer.service';
-import { isMediaPlayPauseKey } from './media-play-pause.service';
+import { isMediaPlayPauseKey } from './media-controls.service';
 import { SettingsService } from './settings.service';
 
 /**
