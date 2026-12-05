@@ -1,15 +1,15 @@
 /** Single source of truth for the application version displayed in the UI. */
-export const APP_VERSION = '2.29.0';
+export const APP_VERSION = '2.29.1';
 
 /** Release date of APP_VERSION (YYYY-MM-DD, as in CHANGELOG.md); shown in the "What's new" list. Update it on every version bump. */
-export const APP_RELEASE_DATE = '2026-12-03';
+export const APP_RELEASE_DATE = '2026-12-05';
 
 /**
  * A very short note (a phrase or one brief sentence; up to three short sentences when several very important changes ship together) about the main user-visible changes in APP_VERSION, shown once
  * after an update in "What's new in vX.X.X" and again from Settings → Other → Updates.
  * Rewrite it on every version bump (the owner confirms or edits it).
  */
-export const WHATS_NEW = 'New Camera Decoder reads Morse from a blinking light. New Flashlight Output flashes the rear flashlight or the screen. New Setup Wizard goal: Communicate using light.';
+export const WHATS_NEW = 'Copy practice Type-along lines up what you type more accurately, also when you type no spaces. Plus smaller improvements.';
 
 /** One entry of the "What's new" list: a version, its date and a short plain-language note about what a user can notice. */
 export interface VersionNote {
@@ -30,6 +30,7 @@ export const VERSION_HISTORY_MAX = 20;
  * the oldest entry drops off the end. Keep each text to about 150 characters (the average length of the list; 160 at most). The owner approves every entry; draft them from CHANGELOG.md.
  */
 const EARLIER_VERSION_NOTES: VersionNote[] = [
+  { version: '2.29.0', date: '2026-12-03', text: 'Camera Decoder reads Morse from a blinking light, Flashlight Output flashes the rear flashlight or the screen, and a new Communicate using light guide.' },
   { version: '2.28.0', date: '2026-12-02', text: 'A Start Countdown in Settings → Practice counts down on screen before Send on Enter or a practice starts, optionally also after a pause or before a replay.' },
   { version: '2.27.0', date: '2026-11-29', text: 'Mic Bias Input turns a phone or USB headset button into a straight key, and a Media Play/Pause switch starts and pauses sending with a headset button.' },
   { version: '2.26.0', date: '2026-11-24', text: 'The text area uses the whole screen and shrinks above the on-screen keyboard. Choosing Send practice offers to turn the touch keyer on.' },
@@ -48,7 +49,6 @@ const EARLIER_VERSION_NOTES: VersionNote[] = [
   { version: '2.12.0', date: '2026-11-07', text: 'A Practice sending Morse guide in the Setup Wizard, and an experience level (Novice, Intermediate or Expert) that shows only the guide steps you need.' },
   { version: '2.11.0', date: '2026-11-07', text: 'Send Practice: the app shows characters, words, callsigns or a Koch lesson and you key them with any of your keys, with live marking, accuracy and your speed.' },
   { version: '2.10.0', date: '2026-11-04', text: 'The Koch method in Copy Practice: 40 lessons that add one character at a time, with advice on when to move to the next lesson.' },
-  { version: '2.5.0', date: '2026-11-01', text: 'iPhone support: the screen follows the on-screen keyboard, audio resumes after an interruption, and a guide shows how to add the app to the Home Screen.' },
 ];
 
 /** The "What's new" list, newest first: the installed version (always, whatever its weight) and then the earlier notes. */

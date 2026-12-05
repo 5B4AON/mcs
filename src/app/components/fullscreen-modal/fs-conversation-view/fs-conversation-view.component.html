@@ -1,5 +1,6 @@
 <input #typeInput type="text" class="fs-type-input" aria-label="Type message"
        [attr.tabindex]="inputMode === 'type' ? 0 : -1"
+       [attr.inputmode]="noVirtualKeyboard ? 'none' : null"
        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
        (input)="onTypeInput($event)"
        (keydown)="onTypeKeydown($event)">

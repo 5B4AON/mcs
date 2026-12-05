@@ -3,7 +3,7 @@
  */
 
 import { Component, Input, ViewEncapsulation, computed } from '@angular/core';
-import { PracticeFeedback, typedDisplay } from '../../services/practice-scoring';
+import { PracticeFeedback, alignPractice, typedDisplay } from '../../services/practice-scoring';
 import { TypedPlacer } from '../../services/typed-placer';
 import { PracticeService } from '../../services/practice.service';
 import { MorseEncoderService } from '../../services/morse-encoder.service';
@@ -33,7 +33,8 @@ interface CompareWord {
  *
  * The typing is lined up with the challenge the way the score is (see `alignPractice`): a missed character
  * leaves its place empty, a wrong one stays under the character it was meant for, and extra characters
- * are dropped once the typing is back in step.
+ * are dropped once the typing is back in step. While the sequence plays the placing is done step by step
+ * (`TypedPlacer`); once it has finished, `alignPractice` takes over, so what is on screen is what Validate scores.
  */
 @Component({
   selector: 'app-practice-compare',
@@ -71,13 +72,18 @@ export class PracticeCompareComponent {
       const typed = this.practice.feedbackTyped();
       cells = feedback.map((f, i) => ({ ref: f.ref, typed: typedDisplay(typed[i] ?? '', f.ref), result: f.result }));
       text = feedback.map(f => f.ref).join('');
+    } else if (this.practice.state() === 'finished') {
+      // The sequence is over: the typing is lined up the way Validate will, so the two never differ
+      const aligned = alignPractice(this.practice.referenceText(), this.practice.userInput());
+      cells = aligned.feedback.map((f, i) => ({ ref: f.ref, typed: typedDisplay(aligned.typedUnder[i] ?? '', f.ref), result: f.result }));
+      text = aligned.feedback.map(f => f.ref).join('');
     } else {
       const reference = this.practice.referenceText();
       if (reference !== this.placedFor) {
         this.placer.reset();
         this.placedFor = reference;
       }
-      const played = this.practice.state() === 'finished' ? reference : reference.slice(0, this.encoder.sentIndex());
+      const played = reference.slice(0, this.encoder.sentIndex());
       this.placer.update(reference, played.length, this.practice.userInput());
       cells = Array.from(played).map((ref, i) => ({ ref, typed: this.placer.text(i), result: this.placer.result(i) }));
       text = played;

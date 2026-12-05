@@ -22,6 +22,10 @@ const RANGE_FAR = 60;
  * its place empty, and when the typing goes back (a repeated character), the extra characters it ran over
  * are dropped. Typing ahead of what has played waits (`pending`) until the challenge catches up.
  *
+ * A learner who types no spaces (the gap between groups or words is a place of its own) would be a place
+ * off after every gap, so until the first space is typed a gap is passed over: the next character goes under
+ * the first character after it and the gap stays empty (it has no colour and no weight in the score).
+ *
  * It works step by step, so a change costs only the characters that are new; deleting characters takes
  * them back, and an edit in the middle places everything after it again.
  */
@@ -34,6 +38,8 @@ export class TypedPlacer {
   private bySlot = new Map<number, number[]>();
   /** The full typed text of the last update (upper case) */
   private latest = '';
+  /** Index of the first typed space (-1: none yet) */
+  private firstSpace = -1;
 
   /** Forget everything. */
   reset(): void {
@@ -43,6 +49,7 @@ export class TypedPlacer {
     this.cursor = 0;
     this.bySlot.clear();
     this.latest = '';
+    this.firstSpace = -1;
   }
 
   /** Typed characters waiting for the challenge to play the place they belong to. */
@@ -98,12 +105,24 @@ export class TypedPlacer {
 
     while (this.placed.length < text.length && this.cursor < played) {
       const i = this.placed.length;
+      const slot = this.slotAfter(this.cursor, i, text[i]);
+      // The first character after a gap has not played yet: the typing waits
+      if (slot >= played) break;
       this.typed += text[i];
-      this.put(i, this.cursor, dirty);
-      this.cursor++;
+      if (text[i] === ' ' && this.firstSpace < 0) this.firstSpace = i;
+      this.put(i, slot, dirty);
+      this.cursor = slot + 1;
       this.realign(i, played, dirty);
     }
     return [...dirty];
+  }
+
+  /** The place typed character `i` takes when the next free one is `slot`: gaps are passed over while no space has been typed. */
+  private slotAfter(slot: number, i: number, char: string): number {
+    if (char !== ' ' && (this.firstSpace < 0 || this.firstSpace > i)) {
+      while (this.ref[slot] === ' ') slot++;
+    }
+    return slot;
   }
 
   private put(i: number, slot: number, dirty: Set<number>): void {
@@ -130,6 +149,7 @@ export class TypedPlacer {
     for (let i = count; i < this.placed.length; i++) this.take(i, dirty);
     this.placed.length = count;
     this.typed = this.typed.slice(0, count);
+    if (this.firstSpace >= count) this.firstSpace = -1;
     this.cursor = 0;
     for (let i = count - 1; i >= 0; i--) {
       if (this.placed[i] >= 0) {
@@ -146,29 +166,47 @@ export class TypedPlacer {
       if (first < 0) continue;
       const start = this.placed[first];
       if (start < 0) continue;
+      const here = this.layout(start, first, count, played);
+      if (!here) continue;
       let together = true;
       let fits = 0;
       for (let k = 0; k < count; k++) {
-        if (this.placed[first + k] !== start + k) together = false;
-        if (this.ref[start + k] === this.typed[first + k]) fits++;
+        if (this.placed[first + k] !== here[k]) together = false;
+        if (this.ref[here[k]] === this.typed[first + k]) fits++;
       }
       if (!together || fits > count - 2) continue;
 
       const range = count === SURE_NEAR ? RANGE_NEAR : RANGE_FAR;
       for (let distance = 1; distance <= range; distance++) {
-        for (const target of [start + distance, start - distance]) {
-          if (target < 0 || target + count > played) continue;
+        for (const from of [start + distance, start - distance]) {
+          if (from < 0) continue;
+          const there = this.layout(from, first, count, played);
+          if (!there) continue;
           let exact = true;
-          for (let k = 0; k < count && exact; k++) exact = this.ref[target + k] === this.typed[first + k];
+          for (let k = 0; k < count && exact; k++) exact = this.ref[there[k]] === this.typed[first + k];
           if (!exact) continue;
-          this.move(first, count, target, dirty);
+          this.move(first, there, dirty);
           return;
         }
       }
     }
   }
 
-  private move(first: number, count: number, target: number, dirty: Set<number>): void {
+  /** The places `count` typed characters from `first` take when the first goes at `start` (null when they run past what has played). */
+  private layout(start: number, first: number, count: number, played: number): number[] | null {
+    const out: number[] = [];
+    let slot = start;
+    for (let k = 0; k < count; k++) {
+      slot = this.slotAfter(k === 0 ? slot : slot + 1, first + k, this.typed[first + k]);
+      if (slot >= played) return null;
+      out.push(slot);
+    }
+    return out;
+  }
+
+  private move(first: number, slots: number[], dirty: Set<number>): void {
+    const count = slots.length;
+    const target = slots[0];
     for (let k = 0; k < count; k++) this.take(first + k, dirty);
     // Going back over places that are taken: the characters that ran over them were extra
     for (let i = first - 1; i >= 0; i--) {
@@ -177,7 +215,7 @@ export class TypedPlacer {
       this.take(i, dirty);
       this.placed[i] = -1;
     }
-    for (let k = 0; k < count; k++) this.put(first + k, target + k, dirty);
-    this.cursor = target + count;
+    for (let k = 0; k < count; k++) this.put(first + k, slots[k], dirty);
+    this.cursor = slots[count - 1] + 1;
   }
 }

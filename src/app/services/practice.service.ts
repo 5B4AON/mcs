@@ -40,7 +40,7 @@ export type PracticeSessionStage = 'none' | 'briefing' | 'in-progress' | 'round-
  * callsigns), feeds it through the MorseEncoderService for audio
  * playback, and pushes decoded characters directly to the display
  * buffers (bypassing acoustic decode).  After the sequence finishes,
- * the user's typed input is compared to the reference using LCS-based
+ * the user's typed input is compared to the reference using edit-distance-based
  * fuzzy alignment for per-character feedback.
  */
 @Injectable({ providedIn: 'root' })

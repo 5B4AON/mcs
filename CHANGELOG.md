@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.29.1] - 2026-12-05
+
+### Fixed
+
+- **Type-along without spaces** — A learner who types no spaces between the groups was one place off after every group, so a wrong, missed or extra letter shifted or lost the typing under the challenge. Until the first space is typed, `TypedPlacer` now passes over a gap (the next character goes under the first one after it; the gap stays empty, has no colour and no weight in the score) and its re-alignment search works across gaps. Typing with spaces behaves as before.
+- **Wrong letter read as a miss plus an extra** — Validate aligned the typing by longest common subsequence, which cannot tell one wrong letter from a missed letter plus an extra one, and often chose the second: the real letter showed as missed, the wrong one vanished and the rest shifted by one. `alignPractice()` now uses an edit distance (a wrong character costs 3, a missed or an extra one 2), so one wrong letter is one red character, and with the same number of mistakes the reading with more right letters wins. A learner who typed no space at all is aligned on the challenge without its gaps. In a simulation of 4 groups of 4, a single wrong letter was placed exactly right in 100 % of the runs (before: 44 % with only K and M, 76 % with a wide alphabet); a missed letter among repeated letters (such as `KKKK`) is still a guess, as before.
+- **Screen before Validate matches the score** — Once the sequence has finished, the Type-along display uses the same alignment as Validate, so what is on screen before pressing Enter is what gets scored.
+
+### Changed
+
+- **No on-screen keyboard in full-screen Copy practice without Type-along** — The hidden typing field now has `inputmode="none"` in Copy practice with Listen or Blurred (and an e-book in those modes). It keeps focus, so Enter still starts and pauses, but a phone no longer raises its keyboard when nothing needs typing. Type-along, Send on Enter and Live are unchanged.
+
 ## [2.29.0] - 2026-12-03
 
 ### Added

@@ -126,6 +126,11 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
     return this.practiceView && this.practice.feedbackMode() === 'typealong' && !this.ebookView;
   }
 
+  /** Copy practice that is only listened to (or blurred) needs no typing: the field keeps focus for Enter, but no on-screen keyboard comes up. */
+  get noVirtualKeyboard(): boolean {
+    return this.isPractice && this.practice.feedbackMode() !== 'typealong';
+  }
+
   /** Colour of the practice challenge: the practice colour, else the RX or TX colour of its direction. */
   get practiceColor(): string {
     const s = this.settings.settings();
