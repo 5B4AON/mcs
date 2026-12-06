@@ -41,7 +41,7 @@ export class FlashlightOutputService {
   /** Where the rear flashlight route stands */
   readonly torchState = signal<TorchState>('off');
 
-  /** The light is on right now, by either method (the Camera Input ignores its own flash while this holds) */
+  /** The light is on right now, by either method (the Video Decoder ignores its own flash while this holds) */
   readonly lit = signal(false);
 
   /** When the light last went out (performance.now); Infinity while it is on */
@@ -208,7 +208,7 @@ export class FlashlightOutputService {
   }
 
   /**
-   * The rear flashlight is on, or was a moment ago (`withinMs`): the Camera Input then holds its last picture
+   * The rear flashlight is on, or was a moment ago (`withinMs`): the Video Decoder then holds its last picture
    * value, so it does not decode the app's own flash.
    */
   recentlyLit(withinMs: number): boolean {

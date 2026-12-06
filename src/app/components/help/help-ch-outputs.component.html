@@ -74,7 +74,7 @@
 <p>
   Only an echo that comes back through a <strong>different input</strong>
   counts (for example characters keyed with the keyboard and then heard
-  again by the CW Tone Decoder). One input repeating itself, such as a
+  again by the Audio Decoder). One input repeating itself, such as a
   station sending its call twice or you keying &ldquo;CQ CQ CQ&rdquo;, is
   never treated as a loop.
 </p>
@@ -226,7 +226,7 @@
       The operator's raw keying is decoded into characters, which are then
       played back as clean dits and dahs at encoder WPM &mdash; effectively
       "cleaning up" the timing.</li>
-  <li><strong>Audio input</strong> (CW tone decoder)
+  <li><strong>Audio input</strong> (Audio Decoder)
       &mdash; Decoded characters are played back at encoder WPM.</li>
   <li><strong>MIDI input</strong> &mdash; Decoded characters from incoming
       MIDI are played back on the MIDI output.</li>
@@ -730,7 +730,7 @@
 </p>
 <ul>
   <li><strong>RX only</strong> — Only characters decoded from incoming audio
-      inputs (the CW tone decoder) or inputs configured as RX.</li>
+      inputs (the Audio Decoder) or inputs configured as RX.</li>
   <li><strong>TX only</strong> — Only characters from the encoder (typed text)
       and from keyer inputs (keyboard, mouse, touch) configured as TX.</li>
   <li><strong>Both</strong> — All decoded characters regardless of source.</li>

@@ -14,8 +14,8 @@ import { SettingsService } from './settings.service';
 import { WakeLockService } from './wake-lock.service';
 
 /**
- * Starts and stops the camera decoder when the user picks it in (or leaves it through) the main screen's Mode
- * list, like `CwDecoderControlService` does for the CW tone decoder. Setting it up in Settings only lists it in
+ * Starts and stops the Video Decoder when the user picks it in (or leaves it through) the main screen's Mode
+ * list, like `CwDecoderControlService` does for the Audio Decoder. Setting it up in Settings only lists it in
  * the Mode list; the camera is opened only once it is chosen (a click, so the browser's camera question follows
  * a user action). Choosing it asks about prosigns that erase text and, on a phone, about keeping the screen on
  * (the camera stops when the screen sleeps). The typing mode is not changed, except that a practice mode is left.
@@ -30,7 +30,7 @@ export class CameraDecoderControlService {
   private readonly wakeLock = inject(WakeLockService);
 
   /**
-   * Choose the camera decoder. Returns false when the user declined a question or the camera could not start.
+   * Choose the Video Decoder. Returns false when the user declined a question or the camera could not start.
    * `askKeepScreen: false` skips the screen question for a caller that has already asked it (the light guide).
    */
   async activate(options: { askKeepScreen?: boolean } = {}): Promise<boolean> {
@@ -54,7 +54,7 @@ export class CameraDecoderControlService {
     if (options.askKeepScreen !== false && this.wakeLock.supported && !this.settings.settings().wakeLockEnabled && isMobileDevice()) {
       const keepOn = await this.confirm.ask({
         title: 'Keep the screen on?',
-        message: 'The camera decoder watches through the camera. When the screen dims or locks, a phone or tablet '
+        message: 'The Video Decoder watches through the camera. When the screen dims or locks, a phone or tablet '
           + 'usually pauses the page and the camera, so decoding would stop. Keep the screen on while the app is open? '
           + 'You can change this in Settings → Other → Screen Settings.',
         confirmLabel: 'Keep screen on',
@@ -94,7 +94,7 @@ export class CameraDecoderControlService {
   }
 
   /**
-   * After the camera decoder has stopped: on a phone or tablet with Keep screen on, ask whether to stop keeping the
+   * After the Video Decoder has stopped: on a phone or tablet with Keep screen on, ask whether to stop keeping the
    * screen on. Not asked while a decoder listens or watches again or while a relay connection is on.
    */
   async offerScreenOff(): Promise<void> {
@@ -103,7 +103,7 @@ export class CameraDecoderControlService {
     if (cameraDecoderOn(s) || cwDecoderOn(s) || s.rtdbInputEnabled || s.rtdbOutputEnabled) return;
     const release = await this.confirm.ask({
       title: 'Stop keeping the screen on?',
-      message: 'The screen was kept on so the camera decoder could keep watching. The decoder has stopped, so the screen can '
+      message: 'The screen was kept on so the Video Decoder could keep watching. The decoder has stopped, so the screen can '
         + 'sleep again and save battery. Turn off Keep screen on? '
         + 'You can also change it later in Settings → Other → Screen Settings.',
       confirmLabel: 'Turn off',

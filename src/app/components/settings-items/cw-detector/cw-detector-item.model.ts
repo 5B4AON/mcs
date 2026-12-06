@@ -14,7 +14,7 @@ export type CwInputChannel = typeof CW_INPUT_CHANNELS[number];
 export const CW_OUTPUT_PIPELINES = ['local', 'full'] as const;
 export type CwOutputPipeline = typeof CW_OUTPUT_PIPELINES[number];
 
-/** The settings the CW Tone Decoder (straight key via audio channel) item owns. */
+/** The settings the Audio Decoder (straight key via audio channel) item owns. */
 export interface CwDetectorSettings {
   /** The decoder is set up and offered in the main screen's Mode list (it does not listen by itself) */
   cwInputEnabled: boolean;
@@ -54,7 +54,7 @@ function reviewText(key: keyof AppSettings, value: unknown): string {
   return value === '' || value === undefined || value === null ? 'none' : String(value);
 }
 
-/** What the CW Tone Decoder item edits, checks and says in a review. */
+/** What the Audio Decoder item edits, checks and says in a review. */
 export const CW_DETECTOR_DESCRIPTOR: ItemDescriptor = {
   id: 'cw-detector',
   keys: [
@@ -63,13 +63,13 @@ export const CW_DETECTOR_DESCRIPTOR: ItemDescriptor = {
   ],
   validate: () => [],
   review: labelledReview({
-    cwInputEnabled: 'CW tone decoder in the Mode list',
-    cwDecoderActive: 'CW tone decoder listening',
-    cwInputSource: 'CW detector used for',
-    cwInputDeviceId: 'CW detector input device',
-    cwInputChannel: 'CW detector input channel',
-    cwInputName: 'CW detector name',
-    cwInputColor: 'CW detector colour',
+    cwInputEnabled: 'Audio Decoder in the Mode list',
+    cwDecoderActive: 'Audio Decoder listening',
+    cwInputSource: 'Audio Decoder used for',
+    cwInputDeviceId: 'Audio Decoder input device',
+    cwInputChannel: 'Audio Decoder input channel',
+    cwInputName: 'Audio Decoder name',
+    cwInputColor: 'Audio Decoder colour',
     cwOutputPipeline: 'Decoder output',
   }, reviewText),
 };

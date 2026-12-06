@@ -52,7 +52,7 @@ const CONTROL_ROWS: ReadonlyArray<{ key: 'mediaPlayPauseAction' | 'mediaNextActi
   }
   <div class="cw-hint">
     <strong>Play / Pause</strong> does what Enter or the on-screen Play/Pause button does: it sends or stops, or
-    starts, pauses and continues a practice or a loaded audio file (not while the CW decoder is listening).
+    starts, pauses and continues a practice or a loaded audio file (not while the Audio Decoder is listening).
     <strong>Replay</strong> plays the last word or line of the text on screen again, like the replay button; a press
     while it plays stops it. <strong>Clear session</strong> clears all input and output text, like Clear &rarr; All
     text areas, with no question.

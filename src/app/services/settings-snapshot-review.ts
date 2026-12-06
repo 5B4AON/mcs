@@ -77,7 +77,7 @@ export function prepareSettingsImport(
   // Sending text decoded from the microphone or an audio file to the outputs is only ever chosen by hand
   if (proposed.cwOutputPipeline === 'full' && current.cwOutputPipeline !== 'full') {
     proposed.cwOutputPipeline = current.cwOutputPipeline;
-    unresolvedTargets.push('Decoder output was not set to Full pipeline: choose it in the CW Tone Decoder card.');
+    unresolvedTargets.push('Decoder output was not set to Full pipeline: choose it in the Audio Decoder card.');
   }
 
   proposed.midiInputMappings = prepareMidiMappings(

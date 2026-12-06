@@ -60,7 +60,7 @@ export interface TaggedEntry {
   fromSerial?: boolean;
   /** Decoded from a loaded audio file */
   fromFile?: boolean;
-  /** Not a character: the text that follows starts a new line (the CW tone decoder locked onto another signal) */
+  /** Not a character: the text that follows starts a new line (the Audio Decoder locked onto another signal) */
   newLine?: boolean;
   wpm?: number;
 }
@@ -119,7 +119,7 @@ interface DecoderPipeline {
  *  This means simultaneous inputs do not corrupt each other's decode state.
  *
  * **Two shared calibration pools:**
- *  - **RX pool**: for incoming morse from the CW tone decoder.
+ *  - **RX pool**: for incoming morse from the Audio Decoder.
  *    Auto-calibrates to the sender's speed using rolling averages of
  *    dit/dah durations and silence gaps.
  *  - **TX pool**: for locally-generated morse from keyboard / mouse / touch

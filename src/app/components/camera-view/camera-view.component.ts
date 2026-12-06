@@ -150,7 +150,7 @@ export class CameraViewComponent implements AfterViewInit, OnDestroy {
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
 
-  /** The zoom is saved at once, like the Mode list; the camera input applies it (in the camera, or digitally) */
+  /** The zoom is saved at once, like the Mode list; the Video Decoder applies it (in the camera, or digitally) */
   private setZoom(factor: number): void {
     const max = Math.min(CAMERA_ZOOM_MAX, this.camera.zoomRange?.max ?? CAMERA_ZOOM_MAX);
     const zoom = Math.round(Math.max(CAMERA_ZOOM_MIN, Math.min(max, factor)) * 100) / 100;

@@ -56,7 +56,7 @@ export class ProsignActionsItemComponent {
   }
 
   /**
-   * Prosign actions take effect at once in live Settings. While the CW detector is on, a change that
+   * Prosign actions take effect at once in live Settings. While the Audio Decoder is on, a change that
    * makes a prosign erase decoded text is confirmed first (it can be kept anyway); a refused change
    * is not applied. Returns whether the change was applied.
    */
@@ -67,7 +67,7 @@ export class ProsignActionsItemComponent {
       if (added.length) {
         const keep = await this.confirm.ask({
           title: 'Prosigns can erase decoded text',
-          message: `The CW detector is on, so with this change ${joinPhrases(added)} whenever that prosign is received, `
+          message: `The Audio Decoder is on, so with this change ${joinPhrases(added)} whenever that prosign is received, `
             + 'including one misheard in noise, and the text is also removed from what Save keeps. Keep this setting?',
           confirmLabel: 'Keep this setting',
           cancelLabel: 'Undo the change',

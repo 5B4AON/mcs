@@ -375,7 +375,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       });
     });
 
-    // The camera decoder follows the Mode list, a loaded profile, a preset or a wizard: it opens the camera only when the
+    // The Video Decoder follows the Mode list, a loaded profile, a preset or a wizard: it opens the camera only when the
     // browser already holds the permission (a Mode-list choice asks for it itself, right after the click); otherwise it goes back off
     effect(() => {
       const s = this.settings.settings();
@@ -749,7 +749,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       }),
     );
 
-    // Camera input → decoder (source RX or TX as set), the same way: the detector times everything itself. Its key edges
+    // Video Decoder → decoder (source RX or TX as set), the same way: the detector times everything itself. Its key edges
     // are posted only while its squelch gate is open (it has judged the light to be valid Morse), so brightness alone
     // never makes a sound; they drive the sidetone, vibration and flashlight live (no delay), the text comes from the decoder
     const camOpts = () => {
@@ -1220,7 +1220,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   private hhHeld: { entry: TaggedEntry; displayName: string | undefined }[] | null = null;
 
   /**
-   * Show a decoded entry. The first <HH> or <SK> decoded in Send on Enter or Live (not from the CW decoder), while
+   * Show a decoded entry. The first <HH> or <SK> decoded in Send on Enter or Live (not from the Audio Decoder), while
    * prosign actions are on and that prosign has no action, asks whether to enable it; text that follows waits for the
    * answer so the order is kept and an accepted action also applies to this prosign.
    */
@@ -2189,37 +2189,68 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   // ---- Send practice mode ----
 
   /** Send practice shows its prompt and keyed text; keying works as usual. */
-  /** The camera decoder was switched on by a profile, preset or wizard (not by the Mode list): start it only if no question is needed */
+  /** The Video Decoder was switched on by a profile, preset or wizard (not by the Mode list): start it only if no question is needed */
   private async startCameraIfAllowed(): Promise<void> {
     if (await this.cameraControl.permissionGranted() && await this.cameraInput.start()) return;
     this.settings.updateAndPersist({ cameraDecoderActive: false });
   }
 
-  /** The CW scope shows above the text while the CW decoder is on or a file is decoded (not in practice modes) */
+  /** The CW scope shows above the text while the Audio Decoder is on or a file is decoded (not in practice modes) */
   get cwScopeShown(): boolean {
     const s = this.settings.settings();
     return (cwDecoderOn(s) || this.cameraOn || this.cwInput.fileActive()) && s.encoderMode !== 'practice' && s.encoderMode !== 'send-practice';
   }
 
-  /** The camera decoder is watching (chosen in the Mode list; only while a camera exists) */
+  /** The Video Decoder is watching (chosen in the Mode list; only while a camera exists) */
   get cameraOn(): boolean {
     return cameraDecoderOn(this.settings.settings()) && this.cameraService.present();
   }
 
-  /** The camera decoder is offered in the Mode list: set up in Settings and a camera is present */
+  /** The Video Decoder is offered in the Mode list: set up in Settings and a camera is present */
   get cameraOffered(): boolean {
     return this.settings.settings().cameraInputEnabled && this.cameraService.present();
   }
 
-  /** The CW tone decoder is listening (chosen in the Mode list) */
+  /** The Audio Decoder is listening (chosen in the Mode list) */
   get cwOn(): boolean {
     return cwDecoderOn(this.settings.settings());
   }
 
+  /** The Mode list has nothing but Key or Type: no decoder or practice mode is set up (or offered) */
+  get modeSelectOnlyType(): boolean {
+    const s = this.settings.settings();
+    return !s.cwInputEnabled && !this.cameraOffered && !s.practiceEnabled && !s.sendPracticeEnabled;
+  }
+
+  /** With a single choice the list is not opened: a note says where the other modes are switched on */
+  onModeSelectInfo(event: Event): void {
+    if (!this.modeSelectOnlyType) return;
+    if (event instanceof KeyboardEvent && !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    if (this.modeInfoOpen) return;
+    this.modeInfoOpen = true;
+    void this.confirmService.ask({
+      title: 'More modes',
+      message: 'Key or Type is the only mode switched on. To get more modes, switch them on in Settings:\n\n'
+        + '• Settings → Inputs → Audio Decoder or Video Decoder (decode Morse from sound or from a blinking light)\n'
+        + '• Settings → Practice → Copy Practice or Send Practice',
+      confirmLabel: 'OK',
+      singleAction: true,
+    }).finally(() => { this.modeInfoOpen = false; });
+  }
+
+  private modeInfoOpen = false;
+
   /** What the Mode list shows: the decoder while it listens (the typing mode stays underneath), else the mode */
   get modeSelectValue(): string {
-    return this.cwOn ? 'cw' : this.cameraOn ? 'camera' : this.settings.settings().encoderMode;
+    if (this.cwOn) return 'cw';
+    if (this.cameraOn) return 'camera';
+    const mode = this.settings.settings().encoderMode;
+    return mode === 'enter' || mode === 'live' ? 'type' : mode;
   }
+
+  /** The typing function ("Key or Type" in the Mode list) to return to after a practice mode; the switch beside the input box changes it */
+  private lastTypingMode: 'enter' | 'live' = 'enter';
 
   /**
    * The Mode list. Choosing the decoder starts it (after its questions; a declined question puts the list back);
@@ -2246,8 +2277,11 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     if (this.cameraOn) await this.cameraControl.deactivate();
     this.keyerOfferPending = value === 'send-practice';
-    // The value chosen, not the select's: it was reset to the old mode while the decoder stopped
-    this.applySetting('encoderMode', value);
+    const current = this.settings.settings().encoderMode;
+    if (current === 'enter' || current === 'live') this.lastTypingMode = current;
+    // The value chosen, not the select's: it was reset to the old mode while the decoder stopped.
+    // "Key or Type" keeps the typing function underneath, or returns to the last one used
+    this.applySetting('encoderMode', value === 'type' ? this.lastTypingMode : value);
   }
 
   /** The Send on Enter / Live toggle sits in the input box (only those two modes have one). */
@@ -2719,7 +2753,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   /**
-   * The Communicate using light guide asked for reading: choose Camera Decoder as the Mode list does, once the
+   * The Communicate using light guide asked for reading: choose Video Decoder as the Mode list does, once the
    * guide's history entries are gone (its questions are dialogs and take history entries of their own).
    */
   onWizardCameraDecoder(): void {
@@ -3202,6 +3236,24 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.activeModal = 'conversation';
     this.keyer.setKeyboardMappingsEnabled(true);
     this.pushModalState('conversation');
+    void this.offerFullscreenTouchKeyerForSendPractice();
+  }
+
+  private fullscreenKeyerOffered = false;
+
+  /** Send practice is keyed: on a touch device with the full-screen touch keyer off, offer it once per page session. */
+  private async offerFullscreenTouchKeyerForSendPractice(): Promise<void> {
+    const s = this.settings.settings();
+    if (this.fullscreenKeyerOffered || s.encoderMode !== 'send-practice' || !isTouchDevice() || s.touchKeyerEnabled) return;
+    this.fullscreenKeyerOffered = true;
+    const on = await this.confirmService.ask({
+      title: 'Turn the full-screen touch keyer on?',
+      message: 'Send practice is keyed by you, and the full-screen touch keyer is off, so there is no key to tap on this screen. '
+        + 'Turn it on? You can change it later in Settings → Inputs → Fullscreen Touch Keyer.',
+      confirmLabel: 'Touch keyer on',
+      cancelLabel: 'Keep it off',
+    });
+    if (on) this.settings.updateAndPersist({ touchKeyerEnabled: true });
   }
 
   closeModal(): void {

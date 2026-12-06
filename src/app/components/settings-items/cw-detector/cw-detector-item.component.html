@@ -1,5 +1,5 @@
-<!-- CW Tone Decoder -->
-<app-item-shell cardId="cw-detector-card" title="CW Tone Decoder" [mode]="mode"
+<!-- Audio Decoder -->
+<app-item-shell cardId="cw-detector-card" title="Audio Decoder" [mode]="mode"
                 [enabled]="s().cwInputEnabled"
                 (enabledChange)="onCwEnabledChange($event)">
   <span item-badges>
@@ -11,7 +11,7 @@
     @if (mode === 'card') {
       Switching it on adds it to the Mode list on the main screen: choose it there to start listening.
     }
-    <app-help-link-button section="s7-10" label="Help: CW tone decoder" />
+    <app-help-link-button section="s7-10" label="Help: Audio Decoder" />
   </div>
 
   @if (mode === 'embedded' && !tuneOnly) {
@@ -22,7 +22,7 @@
     </label>
     <div class="keyer-hint">
       @if (s().cwInputEnabled) {
-        The CW decoder will listen after Apply. Untick the box to leave it off.
+        The Audio Decoder will listen after Apply. Untick the box to leave it off.
       } @else {
         Tick the box to set it up.
       }

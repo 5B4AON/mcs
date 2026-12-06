@@ -13,7 +13,7 @@ import { SettingsService } from './settings.service';
 import { WakeLockService } from './wake-lock.service';
 
 /**
- * Starts and stops the CW tone decoder when the user picks it in (or leaves it through) the main screen's Mode list.
+ * Starts and stops the Audio Decoder when the user picks it in (or leaves it through) the main screen's Mode list.
  * Setting it up in Settings only makes it available there; it listens only once chosen. Choosing it asks the
  * questions that used to come with the Settings switch (prosigns that erase text, muting a sidetone that would
  * echo into the microphone, keeping the screen on); leaving it offers to turn a muted sidetone back on and to stop keeping the screen on (phones and tablets).
@@ -53,7 +53,7 @@ export class CwDecoderControlService {
     if (now.sidetoneEnabled && (now.sidetoneForward === 'both' || now.sidetoneForward === now.cwInputSource)) {
       const mute = await this.confirm.ask({
         title: 'Mute the sidetone?',
-        message: 'The sidetone would play every tone the CW decoder hears. If the microphone can hear the '
+        message: 'The sidetone would play every tone the Audio Decoder hears. If the microphone can hear the '
           + 'speaker, the decoder hears its own echo and decodes it again. Mute the sidetone? '
           + 'You can turn it back on in Settings → Outputs → Sidetone.',
         confirmLabel: 'Mute sidetone',
@@ -65,7 +65,7 @@ export class CwDecoderControlService {
     if (this.wakeLock.supported && !this.settings.settings().wakeLockEnabled && isMobileDevice()) {
       const keepOn = await this.confirm.ask({
         title: 'Keep the screen on?',
-        message: 'The CW decoder listens through the microphone. When the screen dims or locks, a phone or tablet '
+        message: 'The Audio Decoder listens through the microphone. When the screen dims or locks, a phone or tablet '
           + 'usually pauses the page and stops listening, so decoding would stop. Keep the screen on while the app is open? '
           + 'You can change this in Settings → Other → Screen Settings.',
         confirmLabel: 'Keep screen on',
@@ -101,7 +101,7 @@ export class CwDecoderControlService {
     if (offerSidetone && !this.settings.settings().sidetoneEnabled) {
       const unmute = await this.confirm.ask({
         title: 'Turn the sidetone back on?',
-        message: 'The sidetone is off. Turn it back on now that the CW decoder has stopped? '
+        message: 'The sidetone is off. Turn it back on now that the Audio Decoder has stopped? '
           + 'You can also change it later in Settings → Outputs → Sidetone.',
         confirmLabel: 'Turn sidetone on',
         cancelLabel: 'Keep it off',
@@ -122,7 +122,7 @@ export class CwDecoderControlService {
     if (cwDecoderOn(s) || cameraDecoderOn(s) || s.rtdbInputEnabled || s.rtdbOutputEnabled) return;
     const release = await this.confirm.ask({
       title: 'Stop keeping the screen on?',
-      message: 'The screen was kept on so the CW decoder could keep listening. The decoder has stopped, so the screen can '
+      message: 'The screen was kept on so the Audio Decoder could keep listening. The decoder has stopped, so the screen can '
         + 'sleep again and save battery. Turn off Keep screen on? '
         + 'You can also change it later in Settings → Other → Screen Settings.',
       confirmLabel: 'Turn off',

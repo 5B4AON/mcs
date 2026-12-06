@@ -15,8 +15,8 @@ A browser-based Morse code (CW) encoder, decoder and keyer built with Angular 19
 - **Keyers** — straight key, Iambic A, Iambic B, Ultimatic and Single Lever, from the keyboard, mouse, touch screen (full screen and an on-screen key or paddles), an Arduino MIDI interface, a USB-serial adapter or a headset button.
 
 **Receive**
-- **CW Tone Decoder** — decodes Morse from a radio's audio, a microphone or a recorded audio file. It finds tone and speed by itself and shows a live scope.
-- **Camera Decoder** — decodes Morse from a blinking light the camera sees (a signal lamp or flashlight), with the same self-learning decoder, a viewfinder, zoom and an adjustable detection circle.
+- **Audio Decoder** — decodes Morse from a radio's audio, a microphone or a recorded audio file. It finds tone and speed by itself and shows a live scope.
+- **Video Decoder** — decodes Morse from a blinking light the camera sees (a signal lamp or flashlight), with the same self-learning decoder, a viewfinder, zoom and an adjustable detection circle.
 - **Separate RX and TX speed tracking** — your sending speed and the other station's never interfere.
 - **Full-screen conversation and Lens** — received and sent text in one view with your choice of font, size and colours. Lens shows one large character at a time with its dots and dashes.
 - **Save text** — save the on-screen text to a file.
@@ -50,7 +50,7 @@ A browser-based Morse code (CW) encoder, decoder and keyer built with Angular 19
 | **USB-serial adapter** | ✔ | ✔ | Inexpensive. Input via DSR/CTS/DCD/RI, output via DTR/RTS. Desktop Chrome or Edge only. |
 | **WinKeyer** (K1EL) | | ✔ | Hardware-timed keying over a serial port. |
 | **Keyboard, mouse, touch** | ✔ | | No hardware needed; the browser tab must be in focus. |
-| **Sound card** | ✔ | ✔ | Feeds the CW Tone Decoder and plays the sidetone. |
+| **Sound card** | ✔ | ✔ | Feeds the Audio Decoder and plays the sidetone. |
 
 ## Getting Started
 

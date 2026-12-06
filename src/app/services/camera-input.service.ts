@@ -28,7 +28,7 @@ export function cameraStatusText(st: CwStatus | null, fps: number, error: string
 }
 
 /**
- * Camera Input Service — reads Morse from a blinking light seen by the camera.
+ * Video Decoder Service — reads Morse from a blinking light seen by the camera.
  *
  * Every video frame, the mean luma of the detection circle (the crosshair circle in the middle of the picture) is
  * handed, with the frame's capture time, to the CW detector running in light mode in a Web Worker (`public/cw-detect-processor.js`, `cwLightWorkerSource`).
@@ -156,7 +156,7 @@ export class CameraInputService {
         this.worker = this.zone.runOutsideAngular(() => {
           const w = new Worker(url);
           w.onmessage = (e) => this.onMessage(e.data);
-          w.onerror = () => this.zone.run(() => this.error.set('The camera decoder stopped working.'));
+          w.onerror = () => this.zone.run(() => this.error.set('The Video Decoder stopped working.'));
           return w;
         });
       } finally {

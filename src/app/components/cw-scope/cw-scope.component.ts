@@ -13,7 +13,7 @@ import { CameraViewComponent } from '../camera-view/camera-view.component';
 const SPAN_MS = 2500;
 
 /**
- * CW scope — shows what the CW tone decoder hears, above the output text
+ * CW scope — shows what the Audio Decoder hears, above the output text
  * (main screen) or above the conversation (full screen), at one fixed height (5rem) in both.
  *
  * Left: the last 2.5 s scrolling to the left. The faint grey trace is the
@@ -27,7 +27,7 @@ const SPAN_MS = 2500;
  * Right: the spectrum of the search band (400–1500 Hz) with a marker at the
  * locked tone, and, while no audio file is loaded, the Load button for one.
  *
- * With `kind` camera (the Camera Decoder) the trace is the light the camera sees and the right box is the camera's
+ * With `kind` camera (the Video Decoder) the trace is the light the camera sees and the right box is the camera's
  * viewfinder with the detection circle (`app-camera-view`); a tap on it opens the full-screen camera view.
  *
  * Drawing runs on animation frames outside Angular's zone.
@@ -41,7 +41,7 @@ const SPAN_MS = 2500;
   styleUrls: ['./cw-scope.component.css'],
 })
 export class CwScopeComponent implements AfterViewInit, OnDestroy {
-  /** Where the trace comes from: the CW tone decoder or the camera decoder */
+  /** Where the trace comes from: the Audio Decoder or the Video Decoder */
   @Input() kind: 'audio' | 'camera' = 'audio';
 
   @ViewChild('canvas') private canvasRef?: ElementRef<HTMLCanvasElement>;
@@ -69,8 +69,8 @@ export class CwScopeComponent implements AfterViewInit, OnDestroy {
     const st = this.cwInput.status();
     if (st) return cwStatusText(st);
     // AudioWorklet path only (non-Chromium): after a reload the browser holds the detector until a click
-    if (this.cwInput.isStarted && this.cwInput.paused()) return 'Click or tap anywhere to start the CW detector.';
-    return 'Start Audio to see the CW detector.';
+    if (this.cwInput.isStarted && this.cwInput.paused()) return 'Click or tap anywhere to start the Audio Decoder.';
+    return 'Start Audio to see the Audio Decoder.';
   }
 
   ngAfterViewInit(): void {

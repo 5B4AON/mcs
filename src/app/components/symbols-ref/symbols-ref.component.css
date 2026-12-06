@@ -22,10 +22,17 @@
 }
 
 /* ---- Title ---- */
+/* The same look as the main screen title (Special Elite, amber). Its 40px line sits level with the floating buttons (top 14px) and the glyph lift is measured in Chrome: the font's letters stand about 0.155em above its line centre */
 .ref-title {
-  margin: 0 0 24px;
-  font-size: 22px;
-  color: #66ccff;
+  margin: -10px 0 30px;
+  font-family: 'Special Elite', 'Courier New', Courier, monospace;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 40px;
+  letter-spacing: .5px;
+  color: #e8a838;
+  position: relative;
+  top: .15em;
 }
 
 /* ---- Table of Contents ---- */
@@ -354,6 +361,7 @@
     padding: 16px 12px 48px;
   }
   .ref-title {
+    margin: -2px 0 16px;
     font-size: 18px;
   }
   .ref-table {

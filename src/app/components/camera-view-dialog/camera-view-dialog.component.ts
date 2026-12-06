@@ -78,7 +78,7 @@ export class CameraViewDialogComponent implements AfterViewInit, OnDestroy {
     return cameraStatusText(this.cameraInput.status(), this.cameraInput.fps(), this.cameraInput.error());
   }
 
-  /** Saved at once; the camera input applies a new zoom (in the camera, or digitally) */
+  /** Saved at once; the Video Decoder applies a new zoom (in the camera, or digitally) */
   setSize(value: number): void {
     this.settings.updateAndPersist({ cameraInputSize: Math.round(value) });
   }

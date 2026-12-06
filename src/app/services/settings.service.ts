@@ -47,7 +47,7 @@ export type SettingsSaveResult = 'saved' | 'no-profile' | 'storage-error';
  */
 export type InputPath =
   | 'cwAudio'               // CW tone detection (straight key via audio channel)
-  | 'camera'                // Camera Input (a blinking light seen by the camera)
+  | 'camera'                // Video Decoder (a blinking light seen by the camera)
   | 'keyboardStraightKey'   // Keyboard straight key
   | 'keyboardPaddle'        // Keyboard iambic/ultimatic paddle (external callers)
   | `keyboardPaddle:${number}` // Per-mapping keyboard paddle pipeline

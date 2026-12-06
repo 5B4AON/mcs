@@ -164,7 +164,7 @@ export class WizardEngine {
     return screen === 'fullscreen' || screen === 'lens';
   }
 
-  /** True when Apply should choose the Camera Decoder in the Mode list afterwards. */
+  /** True when Apply should choose the Video Decoder in the Mode list afterwards. */
   startsCameraDecoder(): boolean {
     return !!this.flow.startsCameraDecoder?.(this.context());
   }

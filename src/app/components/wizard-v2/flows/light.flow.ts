@@ -28,11 +28,11 @@ const routeLine = (on: boolean, what: string) => `${what} ${on ? 'on' : 'off'}`;
 
 /**
  * Goal "Communicate using light": send Morse as light (the Flashlight Output: the phone's rear flashlight or the
- * whole screen) and/or read it from a blinking light the camera sees (the Camera Input), either or both. A question
+ * whole screen) and/or read it from a blinking light the camera sees (the Video Decoder), either or both. A question
  * decides which route is set up and which steps follow; at Apply a route you did not tick is switched off.
- * Sending is switched on (`flashlightEnabled`); reading only sets the camera decoder up (`cameraInputEnabled`, so
- * "Camera Decoder" appears in the Mode list): the wizard never flashes anything and does not open the camera itself.
- * After Apply (`startsCameraDecoder`) the app chooses Camera Decoder in the Mode list exactly as the user would
+ * Sending is switched on (`flashlightEnabled`); reading only sets the Video Decoder up (`cameraInputEnabled`, so
+ * "Video Decoder" appears in the Mode list): the wizard never flashes anything and does not open the camera itself.
+ * After Apply (`startsCameraDecoder`) the app chooses Video Decoder in the Mode list exactly as the user would
  * (its questions, then the browser's camera permission). The setting `cameraDecoderActive` is not forced on because
  * the app would switch it straight back off without the camera permission.
  * Flashing the whole screen needs a photosensitivity acknowledgement here (live Settings asks the same question).
@@ -50,12 +50,12 @@ export const LIGHT_FLOW: WizardFlow = {
     {
       key: 'cameraInputEnabled',
       value: reading,
-      label: ctx => routeLine(reading(ctx), 'Camera input in the Mode list'),
+      label: ctx => routeLine(reading(ctx), 'Video Decoder in the Mode list'),
     },
     {
       key: 'cameraDecoderActive',
       value: false,
-      label: 'Camera decoder stopped',
+      label: 'Video Decoder stopped',
       when: all(not(reading), settingIs('cameraDecoderActive', true)),
     },
     ...leavePracticeForced(),
@@ -74,11 +74,11 @@ export const LIGHT_FLOW: WizardFlow = {
         : 'Morse you send, or receive, flashes the whole screen white (best in the full screen view).']
       : ['The flashlight output is switched off.']),
     ...(reading(ctx)
-      ? ['The Mode list switches to Camera Decoder when you apply: the browser asks for the camera then. Choosing another mode stops it.']
-      : ['The camera decoder is not set up.']),
+      ? ['The Mode list switches to Video Decoder when you apply: the browser asks for the camera then. Choosing another mode stops it.']
+      : ['The Video Decoder is not set up.']),
   ],
   steps: [
-    leavePracticeStep('The camera decoder does not run in the practice modes, and a practice mode keeps what it plays on this device.'),
+    leavePracticeStep('The Video Decoder does not run in the practice modes, and a practice mode keeps what it plays on this device.'),
     {
       id: 'routes',
       title: 'What do you want to do with light?',
@@ -150,7 +150,7 @@ export const LIGHT_FLOW: WizardFlow = {
     {
       id: 'camera',
       title: 'Read Morse from light',
-      intro: 'Choose the camera and how it reads. You aim it later: on the main screen choose Camera Decoder in the Mode list, then tap the small camera picture in the scope to open the full-screen view.',
+      intro: 'Choose the camera and how it reads. You aim it later: on the main screen choose Video Decoder in the Mode list, then tap the small camera picture in the scope to open the full-screen view.',
       helpSection: 's7-11',
       when: reading,
       items: [{ item: 'camera-input' }],
@@ -158,7 +158,7 @@ export const LIGHT_FLOW: WizardFlow = {
     {
       id: 'keep-screen-on',
       title: 'Keep the screen on?',
-      intro: 'The camera decoder watches through the camera. When the screen dims or locks, a phone or tablet usually pauses the page and the camera, so decoding would stop.',
+      intro: 'The Video Decoder watches through the camera. When the screen dims or locks, a phone or tablet usually pauses the page and the camera, so decoding would stop.',
       helpSection: 's11-3-wake-lock',
       when: all(reading, offerKeepScreenOn),
       questions: [{

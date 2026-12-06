@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.31.0] - 2026-12-06
+
+### Changed
+
+- **Main screen rearranged** — The Mode select now sits centred in the title row of the output panel, beside its "Mode:" label, and the full-screen button is at its right. The bottom row holds the audio button and its status text at the left and the Send / practice button at the right. The Send on Enter / Live switch stays at the right of the input box. The spaces above the full-screen button, between the output and the input box, and above the Send button are tighter, so the screen needs less height.
+- **One "Key or Type" entry in the Mode list** — Send on Enter and Live are no longer separate entries: **Key or Type** covers both, and the switch beside the input box picks the typing function (the stored mode is unchanged). The list has no group headings; it holds Key or Type, Audio Decoder, Video Decoder, Copy practice and Send practice. Choosing Key or Type from a practice mode returns to the typing function last used.
+- **Input box hints** — The hint reads "Send live as you type..." in Live and "Type and send on enter..." in Send on Enter.
+- **Audio button and status colours** — The audio button is amber while audio is stopped, blue (with the standard round-button outline) while it runs, and red-tinted when stopping failed. The status text is blue while running and amber while stopped or starting. "Audio is stopped. Press [icon] to begin." uses the small crossed-out icon so it fits one line on a phone.
+- **Decoders renamed** — The CW Tone Decoder is now **Audio Decoder** and the Camera Input / Camera Decoder is now **Video Decoder**, in Settings, the Mode list, the wizard, messages, Help, README and the privacy page. Stored setting names are unchanged.
+- **Mode list with a single choice** — When Key or Type is the only mode switched on, the Mode select does not open its list. A note explains that more modes are switched on in Settings → Inputs (Audio Decoder, Video Decoder) and Settings → Practice (Copy Practice, Send Practice).
+- **Titles in amber Special Elite** — The "Morse Code Studio" title on the main screen and the Help and Symbols Reference titles now use the Special Elite font in the logo's amber, level with the buttons beside them.
+
+### Added
+
+- **Full-screen touch keyer offer in Send practice** — On a touch device with the fullscreen touch keyer off, opening the full screen in Send practice asks "Turn the full-screen touch keyer on?" (once per page session).
+
 ## [2.30.2] - 2026-12-05
 
 ### Changed

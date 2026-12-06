@@ -8,7 +8,7 @@
   interface, a headset button, a radio's audio, or another station over the
   internet. The sections follow the cards of <strong>Settings &rarr; Inputs</strong>:
   first the keyers (keyboard, mouse and the two touch keyers), then MIDI,
-  serial and headset-button keys, and last the CW Tone Decoder.
+  serial and headset-button keys, and last the Audio Decoder.
 </p>
 <p>
   The first card, <em>Keyboard Encoder</em>, is described in
@@ -364,7 +364,7 @@
   Vibration output is configured in the <strong>Outputs</strong> tab of
   Settings, not in the Fullscreen Touch Keyer section. When enabled, the device vibrates
   while the key is down &mdash; for <em>any</em> input source (keyboard,
-  mouse, touch, CW tone decoder, or encoder), and for both
+  mouse, touch, Audio Decoder, or encoder), and for both
   TX and RX events, mirroring the sidetone output.
 </p>
 <p>
@@ -1106,8 +1106,8 @@
   </p>
 </div>
 
-<!-- 7.10 Decode from Audio Channel (CW Tone Decoder) -->
-<h2 id="s7-10">7.10 &nbsp;Decode from Audio Channel (CW Tone Decoder)</h2>
+<!-- 7.10 Decode from Audio Channel (Audio Decoder) -->
+<h2 id="s7-10">7.10 &nbsp;Decode from Audio Channel (Audio Decoder)</h2>
 
 
 <p>
@@ -1241,8 +1241,8 @@
 </p>
 <p>
   Ticking the card in Settings only sets the decoder up: it then appears in
-  the <strong>Mode</strong> list on the main screen, under <em>Decoding</em>.
-  Choose <strong>CW Decoder</strong> there to start listening, and
+  the <strong>Mode</strong> list on the main screen.
+  Choose <strong>Audio Decoder</strong> there to start listening, and
   choose another mode to stop it (it stays set up in Settings). While it
   listens, your typing mode (Send on Enter or Live) still works and is shown
   by the switch next to the input box. When you choose the decoder and the
@@ -1294,9 +1294,9 @@
   <li>The file is streamed from your disk by the browser; the app does not
       copy, cache or save it, so large files work. It never leaves your
       device.</li>
-  <li>Choosing another mode (or turning the CW Tone Decoder off) unloads the
+  <li>Choosing another mode (or turning the Audio Decoder off) unloads the
       file and its player, like Stop; the decoded text stays on the screen.</li>
-  <li>Load is offered while the CW Tone Decoder is chosen in the Mode list, and not in
+  <li>Load is offered while the Audio Decoder is chosen in the Mode list, and not in
       Copy Practice, Send Practice or the e-book.</li>
   <li>Use the <strong>Save</strong> button to keep the decoded text; its file
       name starts with the name of the audio file.</li>
@@ -1305,12 +1305,12 @@
       file, because a recording that contains that prosign would erase decoded
       text. Choose <em>Play anyway</em> or <em>Change in Settings</em>, which
       opens the Prosign Actions card. The same warning appears when you
-      choose CW Decoder in the Mode list, and when decoding returns to the
+      choose Audio Decoder in the Mode list, and when decoding returns to the
       microphone after a file is unloaded, because decoding over the
       microphone can erase text in the same way.</li>
 </ul>
 <p>
-  <strong>Decoder output</strong> in the CW Tone Decoder card decides where
+  <strong>Decoder output</strong> in the Audio Decoder card decides where
   the text from a file (and from the microphone) goes. <em>This device only</em>
   (the default) keeps it on
   the screen: nothing is sent to WinKeyer, MIDI or Firebase RTDB.
@@ -1321,7 +1321,7 @@
 
 <h3>Name &amp; Colour</h3>
 <p>
-  The CW Tone Decoder has optional <strong>Name</strong> and
+  The Audio Decoder has optional <strong>Name</strong> and
   <strong>Colour</strong> fields. When a name is set (e.g. a callsign
   or station identifier), decoded text from this input appears on a new
   line in the fullscreen conversation view, prefixed with the name in
@@ -1334,18 +1334,18 @@
   <p>
     On Windows, install "VB-Cable" or "Virtual Audio Cable". Route your SDR
     receiver's audio output to the virtual cable. In Morse Code Studio, select
-    the virtual cable as the Audio Input Device, then choose CW Decoder in the Mode list.
+    the virtual cable as the Audio Input Device, then choose Audio Decoder in the Mode list.
     Once the scope shows "Locked", the decoder shows the CW text live.
   </p>
 </div>
 
-<!-- 7.11 Camera Input -->
-<h2 id="s7-11">7.11 &nbsp;Camera Input (Morse by Light)</h2>
+<!-- 7.11 Video Decoder -->
+<h2 id="s7-11">7.11 &nbsp;Video Decoder (Morse by Light)</h2>
 
 <p>
-  The camera input reads Morse from a blinking light that the camera sees, such
+  The Video Decoder reads Morse from a blinking light that the camera sees, such
   as a signal lamp, a flashlight or another phone's screen. It is the visual
-  twin of the CW Tone Decoder and uses the same decoder: it learns the levels
+  twin of the Audio Decoder and uses the same decoder: it learns the levels
   and the speed by itself, locks onto the rhythm, keeps the first letters, and
   ignores noise until real Morse shows. Only the front end differs: instead of
   a tone it follows how bright the detection circle is.
@@ -1353,25 +1353,25 @@
 
 <h3>Turning it on</h3>
 <ol>
-  <li>Open <strong>Settings → Inputs → Camera Input</strong> and switch it on.
+  <li>Open <strong>Settings → Inputs → Video Decoder</strong> and switch it on.
     The card can only be switched on when the device has a camera. Pick the
     camera (the default is the rear one). If the names show as
     "Camera 1", press <strong>Show camera names</strong> once.</li>
-  <li>On the main screen choose <strong>Camera Decoder</strong> in the
-    <strong>Mode</strong> list (under <em>Decoding</em>). Only then is the camera
+  <li>On the main screen choose <strong>Video Decoder</strong> in the
+    <strong>Mode</strong> list. Only then is the camera
     opened, and the browser asks for permission. Choosing another mode, or the
-    CW Decoder, stops the camera. Only one decoder runs at a time, and neither
+    Audio Decoder, stops the camera. Only one decoder runs at a time, and neither
     runs in the practice modes.</li>
 </ol>
 <p>
-  After a page reload the camera decoder watches again only if the browser
+  After a page reload the Video Decoder watches again only if the browser
   still holds the camera permission; otherwise it goes back to off and you
   choose it in the Mode list again.
 </p>
 
 <h3 id="s7-11-scope">The scope and the viewfinder</h3>
 <p>
-  While the camera decoder is on, the same kind of scope as for the CW decoder
+  While the Video Decoder is on, the same kind of scope as for the Audio Decoder
   shows the light the camera sees over the last 2.5&nbsp;seconds: the blue area is
   the brightness of the detection circle above its surroundings, the green
   strip marks key-down, and the amber and dashed cyan lines are the levels it
@@ -1433,10 +1433,10 @@
 <h3>Decoder output, name and colour</h3>
 <p>
   Text decoded from the camera follows the same single <strong>Decoder
-  output</strong> setting as the CW Tone Decoder: <em>This device only</em>
+  output</strong> setting as the Audio Decoder: <em>This device only</em>
   (the default) keeps it on the screen; <em>Full pipeline</em> also sends it
   to the WinKeyer, MIDI and Firebase RTDB outputs you have switched on (the
-  app asks before you choose it). Like the CW decoder, the camera input has
+  app asks before you choose it). Like the Audio Decoder, the Video Decoder has
   an optional <strong>Name</strong> and <strong>Colour</strong>, and is marked
   RX or TX with <strong>Used for</strong>.
 </p>
@@ -1445,7 +1445,7 @@
   <div class="trivia-label"><svg class="trivia-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zM9 20h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5V20z"/></svg>Did you know?</div>
   <div class="trivia-title">Two phones, one link</div>
   <p>
-    Switch the Flashlight Output on one phone and the Camera Decoder on
+    Switch the Flashlight Output on one phone and the Video Decoder on
     another, point the lens at the light, and you have a short optical Morse
     link with no radio and no network.
   </p>
