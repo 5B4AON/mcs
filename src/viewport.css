@@ -147,16 +147,16 @@ html.ios-layout :is(.help-overlay, .ref-overlay) {
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 html.ios-layout :is(.help-close-btn, .ref-close-btn) {
-  top: calc(14px + var(--safe-top) + var(--vv-top));
-  right: calc(18px + var(--safe-right));
+  top: calc(var(--bar-top, 5px) + var(--safe-top) + var(--vv-top));
+  right: calc(var(--bar-right, 18px) + var(--safe-right));
 }
 html.ios-layout :is(.help-search-btn, .ref-search-btn) {
-  top: calc(14px + var(--safe-top) + var(--vv-top));
-  right: calc(68px + var(--safe-right));
+  top: calc(var(--bar-top, 5px) + var(--safe-top) + var(--vv-top));
+  right: calc(var(--bar-right, 18px) + 50px + var(--safe-right));
 }
 html.ios-layout :is(.help-search-bar, .ref-search-bar) {
-  top: calc(64px + var(--safe-top) + var(--vv-top));
-  right: calc(18px + var(--safe-right));
+  top: calc(var(--bar-top, 5px) + 50px + var(--safe-top) + var(--vv-top));
+  right: calc(var(--bar-right, 18px) + var(--safe-right));
 }
 html.ios-layout :is(.help-home-btn, .ref-home-btn) {
   bottom: calc(20px + var(--safe-bottom));

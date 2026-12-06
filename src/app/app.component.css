@@ -1,5 +1,7 @@
 ﻿:host {
   --shell-pad-x: 1.5rem;
+  /* The panel's side padding */
+  --panel-pad-x: 1.2rem;
   --shell-max: 940px;
   display: flex;
   flex-direction: column;
@@ -38,7 +40,7 @@
 
 .app-header h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   font-family: 'Special Elite', 'Courier New', Courier, monospace;
   font-weight: 400;
   color: #e8a838;
@@ -208,7 +210,7 @@
   background: #1a1a2a;
   border: 1px solid #333;
   border-radius: 8px;
-  padding: .35rem 1.2rem var(--panel-pad-b);
+  padding: .35rem var(--panel-pad-x) var(--panel-pad-b);
   margin-bottom: 1rem;
 }
 .panel h2 {
@@ -217,24 +219,25 @@
   font-weight: 400;
   color: #bdf;
 }
-.panel-icon {
+.header-icon {
   color: #8ab;
   flex-shrink: 0;
+  margin-right: -4px;
   width: 28px;
   height: 28px;
   position: relative;
   top: -3px;
 }
 
-/* Panel title row: the icon at the left, the Mode select centred, the full-screen button at the right */
+/* Panel title row: the Mode select at the left, the full-screen button at the right */
 .panel-title-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: .5rem;
   margin-bottom: .35rem;
 }
-.panel-title-row .panel-icon {
+.panel-title-row .encoder-mode-label {
   justify-self: start;
 }
 .panel-title-row .expand-btn {
@@ -1577,6 +1580,7 @@ select { max-width: 300px; }
 @media (max-width: 480px) {
   :host {
     --shell-pad-x: 0.5rem;
+    --panel-pad-x: 0.65rem;
     padding: 0 var(--shell-pad-x) 0.6rem;
   }
 
@@ -1584,14 +1588,14 @@ select { max-width: 300px; }
     padding: .2rem 10px;
   }
   .app-header h1 {
-    font-size: 1.05rem;
+    font-size: 1rem;
     letter-spacing: 0;
   }
 
 
   /* Panels */
   .panel {
-    padding: 0.35rem 0.65rem var(--panel-pad-b);
+    padding: 0.35rem var(--panel-pad-x) var(--panel-pad-b);
     border-radius: 6px;
   }
   .panel h2 {
@@ -1614,6 +1618,7 @@ select { max-width: 300px; }
 @media (max-height: 500px) and (orientation: landscape) {
   :host {
     --shell-pad-x: 0.5rem;
+    --panel-pad-x: 0.7rem;
     padding: 0 var(--shell-pad-x) 0.4rem;
   }
 
@@ -1622,11 +1627,11 @@ select { max-width: 300px; }
     padding: .15rem 10px;
   }
   .app-header h1 {
-    font-size: .95rem;
+    font-size: 1rem;
   }
 
   .panel {
-    padding: 0.35rem 0.7rem var(--panel-pad-b);
+    padding: 0.35rem var(--panel-pad-x) var(--panel-pad-b);
     margin-bottom: 0.6rem;
   }
   .panel h2 {
@@ -1994,4 +1999,9 @@ select { max-width: 300px; }
     min-height: 40px;
     padding: 0.4rem 0.9rem;
   }
+}
+
+/* The header's last button is 12px from the edge, like the full-screen round button stack, the full-screen toolbar, Help and Symbols Reference */
+.app-header {
+  padding-right: 12px;
 }

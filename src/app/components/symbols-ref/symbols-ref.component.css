@@ -1,6 +1,17 @@
 /* ===== Symbols Reference Modal Overlay ===== */
 :host {
   display: block;
+  /* Where the floating buttons end: 12px from the edge, the same as the main screen header, the full-screen toolbar and its round button stack */
+  --bar-right: 12px;
+  /* The buttons are centred in the title bar, as in the main screen header: its padding at 481px and wider, 3.5px when the bar is at its 48px minimum */
+  --bar-top: .3rem;
+}
+@media (max-width: 480px), (max-height: 500px) and (orientation: landscape) {
+  :host { --bar-top: 3.5px; }
+}
+/* Desktop browsers draw a scrollbar (about 15px) inside this full-page overlay: keep the buttons clear of it, so they sit 12px from the scrollbar, as the main screen header does */
+@media (pointer: fine) {
+  :host { --bar-right: 27px; }
 }
 
 .ref-overlay {
@@ -18,17 +29,33 @@
 .ref-container {
   max-width: 860px;
   margin: 0 auto;
-  padding: 24px 28px 80px;
+  padding: .5rem 28px 80px;
 }
 
 /* ---- Title ---- */
-/* The same look as the main screen title (Special Elite, amber). Its 40px line sits level with the floating buttons (top 14px) and the glyph lift is measured in Chrome: the font's letters stand about 0.155em above its line centre */
+/* The same look as the main screen title (Special Elite, amber). The bar repeats the main screen header (same height, padding, colours and line), the floating buttons are centred in it, and the glyph lift is measured in Chrome: the font's letters stand about 0.155em above its line centre */
+.ref-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: .3rem 12px .3rem 10px;
+  background: #111120;
+  border-bottom: 1px solid #333;
+}
+.ref-titlebar .title-icon {
+  color: #8ab;
+  flex-shrink: 0;
+  margin-right: -4px;
+  position: relative;
+  top: -3px;
+}
 .ref-title {
-  margin: -10px 0 30px;
+  margin: 0;
   font-family: 'Special Elite', 'Courier New', Courier, monospace;
-  font-size: 24px;
+  font-size: 1.45rem;
   font-weight: 400;
-  line-height: 40px;
+  line-height: normal;
   letter-spacing: .5px;
   color: #e8a838;
   position: relative;
@@ -191,8 +218,8 @@
 .ref-close-btn,
 .ref-search-btn {
   position: fixed;
-  top: calc(14px + var(--vv-top));
-  right: 18px;
+  top: calc(var(--bar-top) + var(--vv-top));
+  right: var(--bar-right);
   z-index: 10100;
   width: 40px;
   height: 40px;
@@ -209,7 +236,7 @@
   padding: 0;
 }
 .ref-search-btn {
-  right: 68px;
+  right: calc(var(--bar-right) + 50px);
 }
 .ref-close-btn:hover,
 .ref-search-btn:hover {
@@ -221,19 +248,13 @@
   color: #fff;
   transform: scale(0.88);
 }
-/* Desktop browsers draw a scrollbar (about 15px) at the right edge: keep the floating buttons clear of it */
-@media (pointer: fine) {
-  .ref-close-btn { right: 36px; }
-  .ref-search-btn { right: 86px; }
-  .ref-search-bar { right: 36px; }
-}
 
 /* ---- Floating search bar ---- */
 .ref-search-bar {
   position: fixed;
   /* --vv-top follows the visual viewport, so the bar stays in view when a phone keyboard pans the page */
-  top: calc(64px + var(--vv-top));
-  right: 18px;
+  top: calc(var(--bar-top) + 50px + var(--vv-top));
+  right: var(--bar-right);
   z-index: 10200;
   box-sizing: border-box;
   display: flex;
@@ -358,11 +379,7 @@
 /* ---- Responsive ---- */
 @media (max-width: 600px) {
   .ref-container {
-    padding: 16px 12px 48px;
-  }
-  .ref-title {
-    margin: -2px 0 16px;
-    font-size: 18px;
+    padding: .5rem 12px 48px;
   }
   .ref-table {
     font-size: 13px;
@@ -373,5 +390,13 @@
   }
   .spacer-col {
     width: 12px;
+  }
+}
+
+/* The same phone size as the main screen title */
+@media (max-width: 480px) {
+  .ref-title {
+    font-size: 1rem;
+    letter-spacing: 0;
   }
 }

@@ -550,3 +550,8 @@ label { user-select: none; }
     padding: 0.4rem 0.9rem;
   }
 }
+
+/* The last button is 12px from the edge, like the round button stack, the main screen header, Help and Symbols Reference */
+.fs-toolbar {
+  padding-right: 12px;
+}
