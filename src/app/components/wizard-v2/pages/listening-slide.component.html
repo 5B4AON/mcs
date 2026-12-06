@@ -1,0 +1,82 @@
+<section class="lesson-panel">
+  @switch (page()) {
+    @case ('mystery') {
+      <p>One short message. Nine marks. No voice needed.</p>
+    }
+    @case ('silence') {
+      <p><b>A</b> ·− &nbsp; or &nbsp; <b>E T</b> · &nbsp; −</p>
+      <p>A gap inside a letter lasts one dit; between letters it lasts three. Between words, leave seven.</p>
+    }
+    @case ('history') {
+      <svg viewBox="0 0 300 54" role="img" aria-label="Telegraph poles, a wireless ship and an amateur radio station">
+        <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M16 48V10m-9 5h18m-9 0q21 13 41 0m0 33V10m-9 5h18"/>
+          <path d="M109 32h66l-12 13h-44zm16 0V22h30v10m-16-10V7l19 9m-40 32q8-5 16 0t16 0t16 0"/>
+          <rect x="227" y="23" width="54" height="24" rx="4"/><path d="m267 23 11-18m-44 25h20v7h-20z"/><circle cx="270" cy="35" r="4"/>
+        </g>
+      </svg>
+      <p><b>1844 · By wire.</b> A demonstration message travels from Washington to Baltimore. That early American code was not quite today’s International Morse.</p>
+      <p><b>Across the water.</b> Wireless operators carried messages between ships and shore, where no telegraph wire could reach.</p>
+      <p><b>Today · On the air.</b> Radio amateurs still swap names, places and signal reports by ear. You can practise that skill here without a transmitter.</p>
+    }
+    @case ('carrier') {
+      <p class="chain">Key → Radio wave → Receiver tone</p>
+      <p>The beep is what you hear, not what the antenna sends. A lamp switched in the same rhythm carries the same message.</p>
+    }
+    @case ('hands') {
+      <div class="tools" [attr.data-contact]="contact()"><figure><span class="straight"></span><figcaption>Straight key</figcaption></figure>
+      <figure><span class="paddles"></span><figcaption>Paddle</figcaption></figure></div>
+      <p>On the straight key, hold long, tap short, hold long. With paddles, select dah, dit, dah; the electronic keyer times the marks for you.</p>
+    }
+    @case ('calling') {
+      <p><b>CQ</b> &nbsp; −·−· &nbsp; −−·−</p>
+      <p>Stay to learn by ear, or explore another goal: type a message, try a key, teach a class, decode a signal or connect your station.</p>
+    }
+    @case ('listen') {
+      <p><b>K</b> has a short middle. <b>M</b> is two long sounds. Listen to each, then try the mystery letter.</p>
+    }
+    @case ('koch') {
+      <p class="chain">K M → K M U → …</p>
+      <p>Think of recognising a friend’s laugh: you know it without describing its pieces. Aim for that feeling with one letter first. With experience, familiar words may start to sound like units too.</p>
+    }
+    @case ('pace') { <p>Listen for the quiet <em>between</em> K and M. Neither character slows down.</p> }
+    @case ('routine') { <p role="status">{{ roundHint() }}</p> }
+    @case ('controls') {
+      <ol><li><b>Listen and type.</b> Miss a letter? Let it go and catch the next one.</li>
+      <li><b>Pause / Resume</b> leaves your round in place. While paused, use <b>?</b> to hear the lesson sounds, or <b>Replay</b> to revisit what played.</li>
+      <li><b>Validate</b> after playback to see what matched, what differed and what you missed.</li></ol>
+    }
+    @case ('progress') {
+      <p><b>Choose your lesson:</b> Settings → Practice → Copy Practice → Lesson. Go back for a refresher or ahead when comfortable.</p>
+      <p><b>Keep your place:</b> use Save in Settings for this device. For a named checkpoint, open Presets and save “My Koch practice”. Update that preset after advancing; it’s a snapshot, not a progress tracker.</p>
+    }
+  }
+  @if (samples().length) {
+    <svg class="trace" [attr.viewBox]="'0 0 ' + duration() + ' 14'" preserveAspectRatio="none" role="img" aria-label="Timing strip: marks are sound, spaces are silence">
+      @for (mark of trace(); track $index) {
+        <rect [attr.x]="mark.start" y="4" [attr.width]="mark.end-mark.start" height="6" rx="3" fill="currentColor"/>
+      }
+      @if (playing()) { <line class="playhead" [attr.x1]="elapsed()" [attr.x2]="elapsed()" y1="0" y2="14" stroke="#fc6" stroke-width="2" vector-effect="non-scaling-stroke"/> }
+    </svg>
+    @if (listening()) { <p>Sound examples are off while a microphone input is enabled. Follow the timing strip instead.</p> }
+    <div class="actions">
+      @for (sample of samples(); track sample.label) {
+        <button type="button" class="pill-btn" [disabled]="listening()" (click)="play(sample)">{{ sample.label }}</button>
+      }
+      @if (page() === 'mystery') {
+        <button type="button" class="pill-btn" (click)="revealed.set(true)">Reveal</button>
+      }
+      @if (page() === 'listen') {
+        <button type="button" class="pill-btn" [disabled]="listening()" aria-label="Play mystery letter" (click)="play({label: 'Mystery letter', letters: [mystery]})">Mystery</button>
+      }
+    </div>
+    @if (revealed()) { <p role="status"><b>SOS!</b> Three short, three long, three short. It is one continuous distress signal, without letter gaps.</p> }
+    @if (page() === 'listen') {
+      <p>Which did you hear?</p><div class="actions">@for (letter of ['K', 'M']; track letter) {
+        <button type="button" class="pill-btn" [disabled]="!canGuess()" (click)="answer.set(letter)">{{ letter }}</button>
+      }</div>
+      @if (answer()) { <p role="status">{{ answer() === mystery ? 'That’s it!' : 'That one was ' + mystery + '. Listen to the pair again whenever you like.' }}</p> }
+    }
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+  }
+</section>

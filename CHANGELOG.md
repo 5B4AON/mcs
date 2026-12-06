@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.32.0] - 2026-12-06
+
+### Added
+
+- **Discover Morse code** — The first Setup Wizard goal is a six-step listening tour. Hear SOS, compare how a pause changes a letter, and explore telegraph history, radio, straight keys and paddles. Finish without changing settings or continue into the learning guide.
+- **Learn Morse code** — Recognise K and M by ear, compare normal and Farnsworth spacing, and see how group size and round count change practice time. Optionally open Koch Copy Practice on this device at your current lesson, or leave without applying the setup.
+
 ## [2.31.0] - 2026-12-06
 
 ### Changed

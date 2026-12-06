@@ -1,6 +1,6 @@
 <section class="goal-nav" aria-label="Choose what you want to do">
   <ul class="goal-list">
-    @for (goal of mainGoals; track goal.landing) {
+    @for (goal of mainGoals; track goal.wizard ?? goal.landing) {
       <li><ng-container *ngTemplateOutlet="goalRow; context: { $implicit: goal }"></ng-container></li>
     }
     <li>
@@ -33,6 +33,20 @@
 
 <ng-template #goalIcon let-icon>
   @switch (icon) {
+      @case ('morseLens') {
+        <svg class="goal-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <circle cx="9.5" cy="9.5" r="7" fill="currentColor" fill-opacity=".12"/>
+          <path d="m14.5 14.5 6.4 6.4" stroke-width="3"/>
+          <circle cx="6.7" cy="9.5" r="1" fill="currentColor" stroke="none"/><path d="M10 9.5h2.8"/>
+        </svg>
+      }
+      @case ('kochBook') {
+        <svg class="goal-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 6Q7 3 1.5 4.8v14Q7 17 12 20q5-3 10.5-1.2v-14Q17 3 12 6Zm0 0v14" fill="currentColor" fill-opacity=".12"/>
+          <g stroke-width="1.3"><path d="M3.6 10h1.5m3.5 0h1.5M14.4 10h2.1m2 0h2.1"/></g>
+          <circle cx="6.85" cy="10" r=".67" fill="currentColor" stroke="none"/>
+        </svg>
+      }
       @case ('keyboard') { <svg class="goal-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2.2"/><line x1="6" y1="10" x2="6.01" y2="10"/><line x1="10" y1="10" x2="10.01" y2="10"/><line x1="14" y1="10" x2="14.01" y2="10"/><line x1="18" y1="10" x2="18.01" y2="10"/><line x1="7" y1="14.5" x2="17" y2="14.5"/></svg> }
       @case ('key') { <svg class="goal-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="18" width="19" height="3" rx="1" fill="currentColor" fill-opacity=".25"/><line x1="16.500" y1="18" x2="16.500" y2="12"/><line x1="3.500" y1="13.400" x2="20" y2="11.600"/><circle cx="6" cy="9.400" r="2.400" fill="currentColor" fill-opacity=".25"/><line x1="6" y1="11.800" x2="6" y2="13.200"/><line x1="6" y1="14.500" x2="6" y2="18"/></svg> }
       @case ('keyCheck') { <svg class="goal-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="18" width="19" height="3" rx="1" fill="currentColor" fill-opacity=".25"/><line x1="16.500" y1="18" x2="16.500" y2="13.500"/><line x1="3.500" y1="14.600" x2="20" y2="13.200"/><circle cx="6" cy="11.600" r="2.400" fill="currentColor" fill-opacity=".25"/><line x1="6" y1="14" x2="6" y2="15"/><line x1="6" y1="16" x2="6" y2="18"/><path d="m14 6.200 2.600 2.600L21.500 3.500"/></svg> }

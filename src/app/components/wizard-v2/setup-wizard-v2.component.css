@@ -339,6 +339,15 @@
 }
 
 @media (max-width: 480px) {
+  .lesson-footer {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .lesson-footer > button {
+    min-width: 0;
+    padding-inline: .4rem;
+  }
   .wizard-overlay {
     padding: .75rem;
   }
