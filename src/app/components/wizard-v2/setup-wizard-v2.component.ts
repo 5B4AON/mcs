@@ -51,6 +51,7 @@ import { WizardPreferencesService } from '../../services/wizard-preferences.serv
 import { flowForGoal } from './flows/flow-registry';
 import { BackdropClickDirective } from '../backdrop-click.directive';
 import { PracticeService } from '../../services/practice.service';
+import { ListeningSlideComponent } from './pages/listening-slide.component';
 
 /** Where the user is: answering steps or reviewing. */
 type Stage = 'steps' | 'review';
@@ -68,7 +69,7 @@ type Stage = 'steps' | 'review';
   selector: 'app-setup-wizard-v2',
   standalone: true,
   imports: [FormsModule, NgComponentOutlet, ConfirmDialogComponent, BackdropClickDirective,
-    MappingPageComponent, MappingListComponent, HelpLinkButtonComponent],
+    MappingPageComponent, MappingListComponent, HelpLinkButtonComponent, ListeningSlideComponent],
   templateUrl: './setup-wizard-v2.component.html',
   styleUrls: ['./setup-wizard-v2.component.css'],
   providers: [
@@ -118,6 +119,11 @@ export class SetupWizardV2Component implements OnInit, AfterViewInit, OnDestroy 
 
   readonly stage = signal<Stage>('steps');
   readonly engine = signal<WizardEngine | null>(null);
+  readonly lesson = computed(() => {
+    const goal = this.engine()?.flow.goal;
+    return goal === 'learn' || goal === 'discover' ? goal : null;
+  });
+  readonly proposedSettings = computed(() => ({ ...this.scope.value(), ...this.engine()?.applyPatch() }));
   readonly flowTitle = signal('');
   readonly confirmDiscard = signal(false);
 
@@ -181,7 +187,7 @@ export class SetupWizardV2Component implements OnInit, AfterViewInit, OnDestroy 
   get progress(): string {
     const engine = this.engine();
     if (!engine) return '';
-    const total = engine.steps().length + 1;
+    const total = engine.steps().length + (this.lesson() === 'discover' ? 0 : 1);
     const at = this.stage() === 'review' ? total : engine.index() + 1;
     return `Step ${at} of ${total}`;
   }
@@ -195,6 +201,11 @@ export class SetupWizardV2Component implements OnInit, AfterViewInit, OnDestroy 
     this.cancelPresetSave();
     this.stage.set('steps');
     this.focusStep();
+  }
+
+  /** Continue directly from discovery without adding an orphan browser-history entry. */
+  openLearningLesson(): void {
+    this.startFlow(flowForGoal('learn'));
   }
 
   // ---- Questions ----
@@ -222,10 +233,6 @@ export class SetupWizardV2Component implements OnInit, AfterViewInit, OnDestroy 
   setOptionNumber(option: QuestionOption, event: Event): void {
     const value = Number((event.target as HTMLInputElement).value);
     if (option.number && Number.isFinite(value)) this.engine()?.setAnswer(option.number.id, value);
-  }
-
-  setSelect(question: StepQuestion, event: Event): void {
-    this.setSingle(question, (event.target as HTMLSelectElement).value);
   }
 
   setBoolean(question: StepQuestion, event: Event): void {
@@ -459,7 +466,16 @@ export class SetupWizardV2Component implements OnInit, AfterViewInit, OnDestroy 
 
   async apply(): Promise<void> {
     const engine = this.engine();
-    if (!engine || !engine.canApply()) return;
+    if (!engine) return;
+    if (engine.flow.goal === 'learn') {
+      if (engine.validateFlow().length) return;
+      this.practice.reset();
+      this.settings.update(engine.applyPatch());
+      this.applied = true;
+      this.tryRequested.emit('practice');
+      return;
+    }
+    if (!engine.canApply()) return;
     // Every guide starts from a clean screen; cleared before the change so a running practice ends under its own mode
     this.clear.clearAll();
     const patch = engine.applyPatch();

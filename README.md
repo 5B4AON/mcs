@@ -55,7 +55,7 @@ A browser-based Morse code (CW) encoder, decoder and keyer built with Angular 19
 ## Getting Started
 
 1. Open the app in **Chrome** or **Edge** for full feature support (Web Serial and Web MIDI).
-2. Open the **Setup Wizard** from the menu, pick what you want to do and follow the guide. Or press **Start Audio** and type some text to hear it.
+2. New to Morse? In **Setup Wizard**, choose **Discover Morse code** for a short listening tour, then **Learn Morse code** to try your first two letters and optionally set up Koch Copy Practice. No radio or microphone needed. The other goals take you directly to guided setup.
 3. Use **Settings** for anything the wizard does not cover, and **Save** to keep the configuration for this device.
 4. Press **Help** (or <kbd>F1</kbd>) for the full documentation, including wiring diagrams and worked examples.
 

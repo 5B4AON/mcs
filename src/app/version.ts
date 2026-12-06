@@ -1,5 +1,5 @@
 /** Single source of truth for the application version displayed in the UI. */
-export const APP_VERSION = '2.31.0';
+export const APP_VERSION = '2.32.0';
 
 /** Release date of APP_VERSION (YYYY-MM-DD, as in CHANGELOG.md); shown in the "What's new" list. Update it on every version bump. */
 export const APP_RELEASE_DATE = '2026-12-06';
@@ -9,7 +9,7 @@ export const APP_RELEASE_DATE = '2026-12-06';
  * after an update in "What's new in vX.X.X" and again from Settings → Other → Updates.
  * Rewrite it on every version bump (the owner confirms or edits it).
  */
-export const WHATS_NEW = 'New main screen layout, with one Key or Type mode, and the decoders are now called Audio Decoder and Video Decoder.';
+export const WHATS_NEW = 'Two new Setup Wizard lessons: Discover Morse code and Learn Morse code.';
 
 /** One entry of the "What's new" list: a version, its date and a short plain-language note about what a user can notice. */
 export interface VersionNote {
@@ -30,6 +30,7 @@ export const VERSION_HISTORY_MAX = 20;
  * the oldest entry drops off the end. Keep each text to about 150 characters (the average length of the list; 160 at most). The owner approves every entry; draft them from CHANGELOG.md.
  */
 const EARLIER_VERSION_NOTES: VersionNote[] = [
+  { version: '2.31.0', date: '2026-12-06', text: 'The redesigned main screen brings typing and keying together in Key or Type mode. The sound and camera decoders are now called Audio Decoder and Video Decoder.' },
   { version: '2.30.0', date: '2026-12-05', text: 'Media Controls: choose what Play/Pause, Next, Previous and Stop on a headset or keyboard do, including replaying a word or line or clearing the session.' },
   { version: '2.29.0', date: '2026-12-03', text: 'Camera Decoder reads Morse from a blinking light, Flashlight Output flashes the rear flashlight or the screen, and a new Communicate using light guide.' },
   { version: '2.28.0', date: '2026-12-02', text: 'A Start Countdown in Settings → Practice counts down on screen before Send on Enter or a practice starts, optionally also after a pause or before a replay.' },
@@ -48,7 +49,6 @@ const EARLIER_VERSION_NOTES: VersionNote[] = [
   { version: '2.15.0', date: '2026-11-10', text: 'A rebuilt CW tone detector for a phone or microphone next to a radio. It finds the tone and the speed by itself and shows a live scope of what it hears.' },
   { version: '2.13.0', date: '2026-11-07', text: 'A new Teach or demonstrate Morse guide in the Setup Wizard: 16 ready-made sessions for different audiences, each with a run sheet and optional rewards.' },
   { version: '2.12.0', date: '2026-11-07', text: 'A Practice sending Morse guide in the Setup Wizard, and an experience level (Novice, Intermediate or Expert) that shows only the guide steps you need.' },
-  { version: '2.11.0', date: '2026-11-07', text: 'Send Practice: the app shows characters, words, callsigns or a Koch lesson and you key them with any of your keys, with live marking, accuracy and your speed.' },
 ];
 
 /** The "What's new" list, newest first: the installed version (always, whatever its weight) and then the earlier notes. */

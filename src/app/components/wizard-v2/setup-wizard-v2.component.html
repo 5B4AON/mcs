@@ -15,7 +15,8 @@
     @if (stage() === 'steps' || stage() === 'review') {
       <p class="wizard-progress" role="status">
         {{ progress }}
-        <span class="wizard-draft-note">&mdash; nothing changes until you press Apply</span>
+        @if (!lesson()) { <span class="wizard-draft-note">&mdash; nothing changes until you press Apply</span> }
+        @else { <span>&mdash; {{ lesson() === 'discover' ? 'a listening tour' : 'a guided first practice' }}</span> }
       </p>
     }
 
@@ -75,6 +76,14 @@
               }
             </div>
             <p class="wizard-hint">{{ step.intro }}</p>
+            @if (lesson()) {
+              @for (id of [step.id]; track id) {
+                <app-listening-slide [page]="id" [settings]="proposedSettings()" />
+              }
+              @if (lesson() === 'discover' && eng.isLast) {
+                <button type="button" class="pill-btn" (click)="closed.emit()">Explore other goals</button>
+              }
+            }
             @if (step.help) {
               <p class="wizard-note">{{ step.help }}</p>
             }
@@ -110,7 +119,7 @@
                   }
                   @case ('select') {
                     <label class="wizard-field">{{ q.label }}
-                      <select [value]="answer(q)" (change)="setSelect(q, $event)">
+                      <select [ngModel]="answer(q)" (ngModelChange)="setSingle(q, $event)">
                         @for (opt of questionOptions(eng, q); track opt.value) {
                           <option [value]="opt.value">{{ opt.label }}</option>
                         }
@@ -202,7 +211,7 @@
         @case ('review') {
           @if (engine(); as eng) {
             @let review = eng.review();
-            <h3 class="wizard-step-title" tabindex="-1">Review before applying</h3>
+            <h3 class="wizard-step-title" tabindex="-1">{{ lesson() === 'learn' ? 'Ready for your first round?' : 'Review before applying' }}</h3>
             @if (eng.summaryLines().length) {
               <section class="wizard-summary" aria-labelledby="wizard-summary-title">
                 <h4 id="wizard-summary-title">What this setup will do</h4>
@@ -214,6 +223,11 @@
               </section>
             }
 
+            @if (lesson() === 'learn') {
+              <p>Open Copy Practice with this setup. This ends any current send or practice round. Nothing plays until you press Start.</p>
+              <p class="wizard-note">Speed, spacing and countdown are shared with other modes. Use Save in Settings to keep your setup for this device.</p>
+              <p>Not today? Your settings stay as they are. Come back to Learn Morse code whenever you’re ready.</p>
+            } @else {
             <ul class="wizard-list">
               <li>Applying does not save the device profile; use Save in Settings to keep it.</li>
             </ul>
@@ -277,24 +291,33 @@
                 {{ skippedTitles(review.skippedByLevel) }}.</p>
             }
             <p class="wizard-note">Everything else stays exactly as it is.</p>
+            }
           }
         }
 
       }
     </div>
 
-    <footer class="wizard-footer">
+    <footer class="wizard-footer" [class.lesson-footer]="lesson()">
       @switch (stage()) {
         @default {
           <button type="button" class="wizard-pill" (click)="back()">
             <svg class="pill-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg>
             <span>Back</span>
           </button>
+          @if (!lesson() || (stage() === 'steps' && engine()?.step()?.questions?.length)) {
           <button type="button" class="wizard-pill" [disabled]="!canRevert" (click)="revert()">
               <svg class="pill-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg>
               <span>Revert</span>
             </button>
-          @if (stage() === 'review') {
+          }
+          @if (lesson() === 'discover' && engine()?.isLast) {
+            <button type="button" class="pill-btn" (click)="tryRequested.emit('discover')">Finish</button>
+            <button type="button" class="pill-btn pill-primary" (click)="openLearningLesson()">Learn Morse code</button>
+          } @else if (lesson() === 'learn' && stage() === 'review') {
+            <button type="button" class="pill-btn" (click)="closed.emit()">Not now</button>
+            <button type="button" class="pill-btn pill-primary" (click)="apply()">Open Copy Practice</button>
+          } @else if (stage() === 'review') {
             <button type="button" class="wizard-pill wizard-primary" [disabled]="!engine()?.canApply()" (click)="apply()">
               <svg class="pill-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 12 10 18 20 6"/></svg>
               <span>Apply</span>

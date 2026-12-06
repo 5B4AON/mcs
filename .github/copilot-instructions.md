@@ -172,6 +172,9 @@ src/app/
 ```
 
 ### Component hierarchy
+
+The first two goals are educational flows (`wizard-v2/flows/lessons.flow.ts`).
+`SetupWizardV2Component` hosts `wizard-v2/pages/listening-slide.component.*` for their illustrations and speaker-only examples.
 ```
 AppComponent
 ├── SettingsModalComponent
@@ -198,6 +201,7 @@ AppComponent
 ```
 
 ### Key interdependencies to be aware of
+- **Listening lessons**: Discover is read-only; Learn uses wizard answers and the existing Koch round-duration helper to preview a local Copy Practice setup. Only its explicit final handoff applies it. Never route slide examples through the operating encoder.
 - **`SettingsService`** is the central hub — nearly every service and card component reads from `settings.settings()`. Changes to the `AppSettings` interface or `DEFAULT_SETTINGS` affect the entire app.
 - **Settings model per item**: each `settings-items/<item>/<item>-item.model.ts` owns its settings slice (`XxxSettings` interface, `XXX_DEFAULTS`, its enum types and mapping types, `XXX_FIELD_RULES` for preset/file validation, plus the `ItemDescriptor`). `AppSettings` (an `extends` of all slices plus `CommonSettings`), `DEFAULT_SETTINGS` and `SETTINGS_FIELD_RULES` are composed in `settings.service.ts`. To add a setting: add it to the owning item's slice, defaults and (if it is an enum, hex colour, ranged or whole number) field rules, then list its key in the descriptor and add the UI control. A setting that no single item owns goes in `CommonSettings`. To add an item: also extend the three compositions in `settings.service.ts`. `settings-snapshot.ts` needs no field list: every `AppSettings` key except the RTDB secrets is portable. There are no stored-profile migrations; a profile or preset that lacks a key takes the default.
 - **`<HH>` / `<SK>` prompt**: `AppComponent.showDecoded()` holds decoded entries while `askEnableProsign()` asks, once per prosign per page session (`prosignPrompted`), when `<HH>` or `<SK>` is decoded in Send on Enter or Live with prosign actions on, that prosign disabled (the default) and the Audio Decoder not the source; Enable saves `<HH>` as Clear Last Word or `<SK>` as Clear Screen with `updateAndPersist()` before the held entries are shown.
