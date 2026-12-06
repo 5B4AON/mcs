@@ -529,10 +529,10 @@ export class CwInputService {
         void this.stop();
         this.feedbackStopped$.next();
         this.loopDetection.reportFeedback(
-          'Audio feedback detected! The CW tone detector stayed keyed for over 2.5 seconds while the sidetone ' +
-          'was on, so it is probably hearing the sidetone. The CW decoder was stopped. Use headphones, ' +
+          'Audio feedback detected! The Audio Decoder stayed keyed for over 2.5 seconds while the sidetone ' +
+          'was on, so it is probably hearing the sidetone. The Audio Decoder was stopped. Use headphones, ' +
           'lower the volume, move the sidetone away from the detector tone, or turn the sidetone off, then ' +
-          'choose CW Decoder in the Mode list again.');
+          'choose Audio Decoder in the Mode list again.');
       });
     }, this.STUCK_KEY_MS);
   }

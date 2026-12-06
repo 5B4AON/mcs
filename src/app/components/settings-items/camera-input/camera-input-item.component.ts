@@ -19,9 +19,9 @@ import {
 } from './camera-input-item.model';
 
 /**
- * Settings item — Camera Input (Morse from a blinking light, seen by a camera).
+ * Settings item — Video Decoder (Morse from a blinking light, seen by a camera).
  *
- * The switch only sets the decoder up: it is then listed (as "Camera Decoder") in the main screen's Mode list, and
+ * The switch only sets the decoder up: it is then listed (as "Video Decoder") in the main screen's Mode list, and
  * choosing it there opens the camera (see `CameraDecoderControlService`). The card is only switchable when a camera exists.
  * Where the camera is aimed and how big the detection circle is are set in the full-screen view that opens from the
  * scope's viewfinder; the size is also here. The camera is only touched in live Settings.
@@ -85,7 +85,7 @@ export class CameraInputItemComponent {
     await this.camera.refreshDevices();
   }
 
-  /** Where text decoded by the camera goes: the same single "Decoder output" setting as the CW decoder */
+  /** Where text decoded by the camera goes: the same single "Decoder output" setting as the Audio Decoder */
   async onPipelineChange(event: Event): Promise<void> {
     const select = event.target as HTMLSelectElement;
     const value = select.value as CwOutputPipeline;

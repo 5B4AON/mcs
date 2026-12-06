@@ -9,7 +9,7 @@ import { ItemDescriptor, labelledReview } from '../item-descriptor';
 export const CAMERA_SIZE_MIN = 2;
 export const CAMERA_SIZE_MAX = 60;
 
-/** The zoom range of the Camera Input (1 = none) */
+/** The zoom range of the Video Decoder (1 = none) */
 export const CAMERA_ZOOM_MIN = 1;
 export const CAMERA_ZOOM_MAX = 10;
 
@@ -31,11 +31,11 @@ export function cameraExposureMs(level: number): number {
   return CAMERA_EXPOSURE_BASE_MS * Math.pow(2, level / 3);
 }
 
-/** The settings the Camera Input (Morse by light, through the camera) item owns. */
+/** The settings the Video Decoder (Morse by light, through the camera) item owns. */
 export interface CameraInputSettings {
-  /** The camera decoder is set up and offered in the main screen's Mode list (it does not watch by itself) */
+  /** The Video Decoder is set up and offered in the main screen's Mode list (it does not watch by itself) */
   cameraInputEnabled: boolean;
-  /** The camera decoder is watching: chosen in the Mode list (see `cameraDecoderOn`); saved at once, like the mode */
+  /** The Video Decoder is watching: chosen in the Mode list (see `cameraDecoderOn`); saved at once, like the mode */
   cameraDecoderActive: boolean;
   /** Decoder source: which calibration pool the camera feeds ('rx' or 'tx') */
   cameraInputSource: DecoderSource;
@@ -77,7 +77,7 @@ export const CAMERA_INPUT_FIELD_RULES: SettingsFieldRules = {
   integers: ['cameraInputExposureLevel'],
 };
 
-/** What the Camera Input item edits and says in a review. */
+/** What the Video Decoder item edits and says in a review. */
 export const CAMERA_INPUT_DESCRIPTOR: ItemDescriptor = {
   id: 'camera-input',
   keys: [
@@ -86,15 +86,15 @@ export const CAMERA_INPUT_DESCRIPTOR: ItemDescriptor = {
   ],
   validate: () => [],
   review: labelledReview({
-    cameraInputEnabled: 'Camera decoder in the Mode list',
-    cameraDecoderActive: 'Camera decoder watching',
-    cameraInputSource: 'Camera input used for',
+    cameraInputEnabled: 'Video Decoder in the Mode list',
+    cameraDecoderActive: 'Video Decoder watching',
+    cameraInputSource: 'Video Decoder used for',
     cameraInputDeviceId: 'Camera',
     cameraInputSize: 'Camera detection circle size (%)',
     cameraInputZoom: 'Camera zoom',
     cameraInputExposure: 'Camera exposure',
     cameraInputExposureLevel: 'Camera manual exposure level',
-    cameraInputName: 'Camera input name',
-    cameraInputColor: 'Camera input colour',
+    cameraInputName: 'Video Decoder name',
+    cameraInputColor: 'Video Decoder colour',
   }),
 };

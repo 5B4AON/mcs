@@ -376,7 +376,7 @@ export class DisplayBufferService {
   }
 
   /**
-   * Start a new line in the decoded text (the CW tone decoder locked onto another signal). Nothing is
+   * Start a new line in the decoded text (the Audio Decoder locked onto another signal). Nothing is
    * added at the very start, or when the text already ends with a line break.
    */
   pushDecodedNewLine(type: 'rx' | 'tx', name?: string, color?: string): void {

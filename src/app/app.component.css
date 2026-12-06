@@ -38,23 +38,27 @@
 
 .app-header h1 {
   margin: 0;
-  font-size: 1.45rem;
+  font-size: 1.5rem;
+  font-family: 'Special Elite', 'Courier New', Courier, monospace;
   font-weight: 400;
-  color: #8cf;
+  color: #e8a838;
   letter-spacing: .5px;
+  /* Special Elite's letters stand high in its line box: measured in Chrome, the ink centre is about 0.155em above the line centre; lower the text onto the buttons' centre line */
+  position: relative;
+  top: .15em;
 }
 
 /* ===== Controls bar (removed — level meters now in decoder panel) ===== */
 
-/* Audio toggle: shows the state, not the action. Stopped = crossed-out speaker in the neutral round-button look;
-   running = speaker with waves and a calm green ring (red stays reserved for real problems) */
+/* Audio toggle: shows the state, not the action. Stopped = crossed-out speaker in the warning amber;
+   running = speaker with waves in the same blue as the other round buttons; red only for a real failure */
 .audio-toggle-btn {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid #556;
+  border: 1px solid #b8923f;
   background: #282c34;
-  color: #889;
+  color: #ffd27a;
   cursor: pointer;
   transition: background .15s, color .15s, border-color .15s, box-shadow .15s;
   flex-shrink: 0;
@@ -65,7 +69,7 @@
 }
 .audio-toggle-btn:hover {
   background: #3a4050;
-  color: #aab;
+  color: #ffe0a0;
 }
 .audio-toggle-btn:active {
   background: #5577aa;
@@ -73,17 +77,20 @@
   transform: scale(0.88);
 }
 .audio-toggle-btn.audio-running {
-  border-color: #3fae6a;
-  color: #4d8;
-  box-shadow: 0 0 0 2px rgba(63, 174, 106, 0.28);
+  border-color: #556;
+  color: #8cf;
 }
 .audio-toggle-btn.audio-running:hover {
-  background: #2a3a36;
-  color: #6fe3a0;
+  background: #3a4050;
+  color: #b8e0ff;
 }
 .audio-toggle-btn.audio-running:active {
-  background: #335a48;
+  background: #5577aa;
   color: #fff;
+}
+.audio-toggle-btn.audio-failed {
+  border-color: #c4655a;
+  color: #ffb4aa;
 }
 .audio-toggle-btn:disabled { opacity: .7; cursor: wait; }
 .audio-toggle-btn svg { display: block; }
@@ -105,7 +112,9 @@
   display: inline-block;
   vertical-align: -3px;
 }
-.audio-inline-status.audio-status-stopped,
+.audio-inline-status.audio-status-stopped {
+  color: #ffd27a;
+}
 .audio-inline-status.audio-status-failed {
   color: #ffb4aa;
 }
@@ -113,7 +122,7 @@
   color: #ffd27a;
 }
 .audio-inline-status.audio-status-running {
-  color: #9ce0b3;
+  color: #8cf;
 }
 .audio-retry-stop-btn {
   min-height: 32px;
@@ -195,10 +204,11 @@
 
 /* ===== Panel (shared section styling) ===== */
 .panel {
+  --panel-pad-b: .5rem;
   background: #1a1a2a;
   border: 1px solid #333;
   border-radius: 8px;
-  padding: .5rem 1.2rem .8rem;
+  padding: .35rem 1.2rem var(--panel-pad-b);
   margin-bottom: 1rem;
 }
 .panel h2 {
@@ -216,13 +226,29 @@
   top: -3px;
 }
 
-/* Panel title row; the WPM indicators (the same pills as in the full-screen toolbar) sit in the top bar */
+/* Panel title row: the icon at the left, the Mode select centred, the full-screen button at the right */
 .panel-title-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: .5rem;
   margin-bottom: .35rem;
+}
+.panel-title-row .panel-icon {
+  justify-self: start;
+}
+.panel-title-row .expand-btn {
+  justify-self: end;
+}
+.encoder-mode-label {
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  min-width: 0;
+  max-width: 100%;
+  font-size: .9rem;
+  color: #8cf;
 }
 .wpm-indicators {
   display: flex;
@@ -553,10 +579,10 @@
   display: none;
 }
 .decoded-text.input-gone {
-  height: calc(12em + 4.3rem);
+  height: calc(12em + 3.65rem);
 }
 .decoded-text.input-gone.scope-above {
-  height: calc(12em - 1.1rem);
+  height: calc(12em - 1.75rem);
 }
 /* Reveal button — parchment-themed */
 .blur-reveal-btn-main {
@@ -871,7 +897,7 @@
   display: flex;
   gap: .5rem;
   align-items: flex-start;
-  margin-top: 1rem;
+  margin-top: .35rem;
 }
 /* The unsent text sits in the first line of the input box: what has played is removed, so the rest moves left. The typed text starts one line lower. */
 .encoder-pending {
@@ -1076,9 +1102,10 @@
 
 .encoder-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 10px;
-  margin-top: 1rem;
+  /* The same space above the buttons (to the input box) as below them (to the panel border) */
+  margin-top: var(--panel-pad-b);
   align-items: center;
 }
 
@@ -1134,13 +1161,11 @@
   outline: 2px solid #8cf;
   outline-offset: 1px;
 }
-.encoder-mode-label {
-  -webkit-tap-highlight-color: transparent;
-  display: flex;
+.encoder-actions .tx-slot {
+  display: inline-flex;
   align-items: center;
-  gap: .35rem;
-  font-size: .9rem;
-  color: #ccc;
+  gap: 10px;
+  flex-shrink: 0;
 }
 /* Mode select, shaped like the pill buttons (same look as the fullscreen Font select) */
 .mode-select {
@@ -1175,14 +1200,16 @@
   appearance: none;
   -webkit-appearance: none;
   background: transparent;
-  color: #fff;
+  color: #9ce0b3;
   border: none;
   font-size: .85rem;
   font-weight: 600;
   width: 100%;
   min-width: 0;
   min-height: 0;
-  padding: .45rem 2rem .45rem 1rem;
+  padding: .45rem 2.2rem;
+  text-align: center;
+  text-align-last: center;
   text-overflow: ellipsis;
   cursor: pointer;
   outline: none;
@@ -1191,18 +1218,16 @@
   background: #222;
   color: #ddd;
 }
-.mode-select select optgroup {
-  background: #222;
-  color: #8cf;
-  font-style: normal;
-  font-weight: 700;
-}
 .mode-select select option:checked {
   background: #3a4858;
   color: #fff;
 }
+/* Only one mode: the list does not open (a note is shown instead), so the click goes to the wrapper */
+.mode-select-single select {
+  pointer-events: none;
+}
 
-.action-right {
+.tx-slot {
   margin-left: auto;
 }
 
@@ -1530,7 +1555,7 @@ select { max-width: 300px; }
 /* ============================================================
    RESPONSIVE — MOBILE (≤480px)
    ============================================================ */
-/* Phone widths: keep Mode, TX, Clear and Full screen on one row (360 px viewport) */
+/* Phone widths: keep audio, its status and the TX button on one row, Mode and Full screen in the title row (360 px viewport) */
 @media (max-width: 480px) {
   .encoder-actions {
     gap: 6px;
@@ -1545,10 +1570,7 @@ select { max-width: 300px; }
   }
   .mode-select select {
     font-size: .8rem;
-    padding: .4rem 1.3rem .4rem .55rem;
-  }
-  .encoder-actions .action-right {
-    margin-left: 0;
+    padding: .4rem 1.7rem;
   }
 }
 
@@ -1562,14 +1584,14 @@ select { max-width: 300px; }
     padding: .2rem 10px;
   }
   .app-header h1 {
-    font-size: 0.88rem;
+    font-size: 1.05rem;
     letter-spacing: 0;
   }
 
 
   /* Panels */
   .panel {
-    padding: 0.6rem 0.65rem;
+    padding: 0.35rem 0.65rem var(--panel-pad-b);
     border-radius: 6px;
   }
   .panel h2 {
@@ -1600,11 +1622,11 @@ select { max-width: 300px; }
     padding: .15rem 10px;
   }
   .app-header h1 {
-    font-size: 1rem;
+    font-size: .95rem;
   }
 
   .panel {
-    padding: 0.5rem 0.7rem;
+    padding: 0.35rem 0.7rem var(--panel-pad-b);
     margin-bottom: 0.6rem;
   }
   .panel h2 {
@@ -1897,7 +1919,7 @@ select { max-width: 300px; }
     flex-basis: calc(12em - 5.4rem);
   }
   :host(.sprite-fit) .decoded-text.input-gone {
-    flex-basis: calc(12em + 4.3rem);
+    flex-basis: calc(12em + 3.65rem);
   }
   :host(.sprite-fit) .decoded-text.input-gone.scope-above {
     flex-basis: calc(12em - 1.1rem);

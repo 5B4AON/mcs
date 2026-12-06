@@ -1,5 +1,5 @@
-<!-- Camera Input -->
-<app-item-shell cardId="camera-input-card" title="Camera Input" [mode]="mode"
+<!-- Video Decoder -->
+<app-item-shell cardId="camera-input-card" title="Video Decoder" [mode]="mode"
                 [enabled]="s().cameraInputEnabled"
                 [toggleDisabled]="!camera.present() && !s().cameraInputEnabled"
                 (enabledChange)="onEnabledChange($event)">
@@ -10,7 +10,7 @@
   <div class="cw-hint">
     Reads Morse from a blinking light the camera sees, such as a signal lamp or a flashlight.
     Switching it on adds it to the Mode list on the main screen: choose it there to start watching.
-    <app-help-link-button section="s7-11" label="Help: camera input" />
+    <app-help-link-button section="s7-11" label="Help: Video Decoder" />
   </div>
 
   @if (!camera.present()) {
@@ -77,7 +77,7 @@
       } @else {
         Text decoded from the camera also goes to your switched-on WinKeyer, MIDI and Firebase RTDB outputs.
       }
-      This is the same setting as the CW Tone Decoder's.
+      This is the same setting as the Audio Decoder's.
     </div>
   }
 

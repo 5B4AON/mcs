@@ -9,7 +9,7 @@ export type CameraError = 'unsupported' | 'denied' | 'busy' | 'failed';
 
 /**
  * One camera stream shared by everything that needs the camera: the Flashlight Output (it switches the
- * rear flashlight through the video track's `torch` constraint) and the Camera Input (frames for the detector,
+ * rear flashlight through the video track's `torch` constraint) and the Video Decoder (frames for the detector,
  * the viewfinders, zoom).
  *
  * Each user takes the camera with `acquire(owner)` and gives it back with `release(owner)`; the stream is
@@ -25,7 +25,7 @@ export class CameraService {
   /** The cameras of this device (names are empty until the camera permission was given once) */
   readonly devices = signal<MediaDeviceInfo[]>([]);
 
-  /** At least one camera exists: the Camera Input is only offered then */
+  /** At least one camera exists: the Video Decoder is only offered then */
   readonly present = computed(() => this.devices().length > 0);
 
   /** The open stream; changes when the camera is opened again, so a viewfinder can bind to it */

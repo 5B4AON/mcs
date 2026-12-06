@@ -190,7 +190,7 @@ export interface WizardFlow {
   summary?: (ctx: ConditionContext) => string[];
   /** The goal's own way of deciding whether Apply opens the full screen (default: the `screen` answer is fullscreen or lens) */
   fullscreenWhen?: Condition;
-  /** After Apply the app chooses the Camera Decoder in the Mode list (asks its questions, then opens the camera) */
+  /** After Apply the app chooses the Video Decoder in the Mode list (asks its questions, then opens the camera) */
   startsCameraDecoder?: Condition;
   /** Steps skipped for the level are decided by the goal itself, so the review does not say they keep their settings */
   skippedAreDecided?: boolean;

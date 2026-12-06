@@ -94,7 +94,7 @@ export class SetupWizardV2Component implements OnInit, AfterViewInit, OnDestroy 
   @Output() readonly fullscreenRequested = new EventEmitter<void>();
   /** Emitted after the detector was switched on, so the app can start it when audio already runs */
   @Output() readonly detectorEnabled = new EventEmitter<void>();
-  /** Emitted after Apply when the guide asked for the Camera Decoder to be chosen in the Mode list */
+  /** Emitted after Apply when the guide asked for the Video Decoder to be chosen in the Mode list */
   @Output() readonly cameraDecoderRequested = new EventEmitter<void>();
 
   @ViewChild('dialog') dialog?: ElementRef<HTMLElement>;

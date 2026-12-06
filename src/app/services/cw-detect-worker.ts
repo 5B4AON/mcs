@@ -85,7 +85,7 @@ async function __run(readable) {
 `;
 
 /**
- * The light (Camera Input) runner: the same processor source, with its detector in light mode. It gets
+ * The light (Video Decoder) runner: the same processor source, with its detector in light mode. It gets
  * `{ __frame: true, t, v, rebase? }` messages (capture time in ms, the mean luma 0..1 of the detection area, and `rebase`
  * when the area was moved so its level is the new background) and
  * passes every other message (`{ wpm }`) to the detector.
@@ -111,7 +111,7 @@ export function cwDetectWorkerSource(processorSource: string): string {
   return PRELUDE + '\n' + processorSource + '\n' + RUNNER;
 }
 
-/** The worker script of the light detector (Camera Input): the processor's source with the light runner */
+/** The worker script of the light detector (Video Decoder): the processor's source with the light runner */
 export function cwLightWorkerSource(processorSource: string): string {
   return PRELUDE + '\n' + processorSource + '\n' + LIGHT_RUNNER;
 }

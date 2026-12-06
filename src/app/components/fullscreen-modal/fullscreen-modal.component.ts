@@ -150,7 +150,7 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
       && s.encoderMode !== 'practice' && s.encoderMode !== 'send-practice';
   }
 
-  /** The camera decoder is watching: the scope then shows the camera's viewfinder */
+  /** The Video Decoder is watching: the scope then shows the camera's viewfinder */
   get cameraOn(): boolean {
     return cameraDecoderOn(this.settings.settings()) && this.cameraService.present();
   }

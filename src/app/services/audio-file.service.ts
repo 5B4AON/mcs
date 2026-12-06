@@ -83,7 +83,7 @@ export class AudioFileService {
     return mode !== 'practice' && mode !== 'send-practice' && !this.ebook.active();
   });
 
-  /** The Load button is offered: allowed here, and the CW Tone Decoder is chosen in the Mode list */
+  /** The Load button is offered: allowed here, and the Audio Decoder is chosen in the Mode list */
   readonly canLoad = computed(() => this.allowed() && cwDecoderOn(this.settings.settings()));
 
   private element: HTMLAudioElement | null = null;
@@ -100,7 +100,7 @@ export class AudioFileService {
     private viewport: ViewportService,
     private ebook: EbookService,
   ) {
-    // Starting a practice mode or a book, or leaving the CW Decoder mode, ends the file
+    // Starting a practice mode or a book, or leaving the Audio Decoder mode, ends the file
     effect(() => {
       if (this.loaded() && (!this.allowed() || !cwDecoderOn(this.settings.settings()))) void this.unload();
     });
@@ -302,7 +302,7 @@ export class AudioFileService {
     return this.confirm.ask({
       title: 'Send the text of this file to your outputs?',
       message: `Decoder output is set to Full pipeline. Text decoded from the file will be sent to: ${outputs.join(', ')}. `
-        + 'Choose Cancel to keep it off them, then set Decoder output to "This device only" in Settings → Inputs → CW Tone Decoder.',
+        + 'Choose Cancel to keep it off them, then set Decoder output to "This device only" in Settings → Inputs → Audio Decoder.',
       confirmLabel: 'Load the file',
       cancelLabel: 'Cancel',
       danger: true,
