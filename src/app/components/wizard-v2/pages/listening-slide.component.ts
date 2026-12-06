@@ -96,8 +96,8 @@ export class ListeningSlideComponent implements OnDestroy {
         const start = origin + mark.start / 1000;
         const end = origin + mark.end / 1000;
         gain.gain.setValueAtTime(0, start);
-        gain.gain.linearRampToValueAtTime(0.09, start + .004);
-        gain.gain.setValueAtTime(.09, end - .004);
+        gain.gain.linearRampToValueAtTime(1, start + .004);
+        gain.gain.setValueAtTime(1, end - .004);
         gain.gain.linearRampToValueAtTime(0, end);
       }
       osc.onended = () => { if (this.context === context) this.stop(); };
