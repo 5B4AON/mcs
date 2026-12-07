@@ -1,6 +1,7 @@
 .lesson-panel {
   background: #222938;
   color: #dde5f0;
+  font-size: .9rem;
   border-left: 3px solid #8cf;
   border-radius: .5rem;
   padding: .7rem .9rem;
@@ -23,9 +24,9 @@ svg { color: #8cf; width: 100%; max-height: 4rem; }
 .actions > .pill-btn { min-width: 0; padding-inline: .4rem; }
 .chain, figure { text-align: center; color: #ace; }
 figure { margin: 0 .4rem; font-size: .85rem; }
-figure span { display: block; margin: auto; height: 4rem; }
-.straight { width: 3.96rem; background: url('/morse-key-sprite.webp') center top / 100% 200%; }
-.paddles { width: 6.4rem; background: url('/morse-paddle-sprite.webp') center top / 100% 400%; }
+figure span { display: block; margin: auto; height: 5.6rem; }
+.straight { width: 5.544rem; background: url('/morse-key-sprite.webp') center top / 100% 200%; }
+.paddles { width: 8.96rem; background: url('/morse-paddle-sprite.webp') center top / 100% 400%; }
 @media (prefers-reduced-motion: no-preference) {
   [data-contact="straight"] .straight { background-position: center bottom; }
   [data-contact="dit"] .paddles { background-position: center 33.333%; }

@@ -1,11 +1,11 @@
 <section class="lesson-panel">
   @switch (page()) {
     @case ('mystery') {
-      <p>One short message. Nine marks. No voice needed.</p>
+      <p>One short message. Nine marks.<br/> No voice needed.</p>
     }
     @case ('silence') {
       <p><b>A</b> ·− &nbsp; or &nbsp; <b>E T</b> · &nbsp; −</p>
-      <p>A gap inside a letter lasts one dit; between letters it lasts three. Between words, leave seven.</p>
+      <p>A gap inside a letter lasts one dit.<br/>Between letters it lasts three.<br/>Between words, leave seven.</p>
     }
     @case ('history') {
       <svg viewBox="0 0 300 54" role="img" aria-label="Telegraph poles, a wireless ship and an amateur radio station">
@@ -15,9 +15,9 @@
           <rect x="227" y="23" width="54" height="24" rx="4"/><path d="m267 23 11-18m-44 25h20v7h-20z"/><circle cx="270" cy="35" r="4"/>
         </g>
       </svg>
-      <p><b>1844 · By wire.</b> A demonstration message travels from Washington to Baltimore. That early American code was not quite today’s International Morse.</p>
+      <p><b>1844 · By wire.</b> A message travels from Washington to Baltimore. That early code was not quite today’s International Morse.</p>
       <p><b>Across the water.</b> Wireless operators carried messages between ships and shore, where no telegraph wire could reach.</p>
-      <p><b>Today · On the air.</b> Radio amateurs still swap names, places and signal reports by ear. You can practise that skill here without a transmitter.</p>
+      <p><b>Today · On the air.</b> Radio amateurs still swap names and signal reports by ear. You can practise that skill here without a radio.</p>
     }
     @case ('carrier') {
       <p class="chain">Key → Radio wave → Receiver tone</p>
@@ -70,7 +70,7 @@
         <button type="button" class="pill-btn" [disabled]="listening()" aria-label="Play mystery letter" (click)="play({label: 'Mystery letter', letters: [mystery]})">Mystery</button>
       }
     </div>
-    @if (revealed()) { <p role="status"><b>SOS!</b> Three short, three long, three short. It is one continuous distress signal, without letter gaps.</p> }
+    @if (revealed()) { <br/><p role="status"><b>SOS!</b> Three short, three long, three short.<br/><br/>It is one continuous distress signal, without letter gaps.</p> }
     @if (page() === 'listen') {
       <p>Which did you hear?</p><div class="actions">@for (letter of ['K', 'M']; track letter) {
         <button type="button" class="pill-btn" [disabled]="!canGuess()" (click)="answer.set(letter)">{{ letter }}</button>
