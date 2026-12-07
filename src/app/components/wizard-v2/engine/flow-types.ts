@@ -138,6 +138,8 @@ export interface WizardStep {
   /** Contextual Help chapter section id */
   helpSection?: string;
   questions?: StepQuestion[];
+  /** The questions have recommended defaults: they stay behind an "Adjust" pill until it is pressed */
+  adjust?: boolean;
   items?: StepItem[];
   /** Step is shown only when this is true; omit to always show */
   when?: Condition;

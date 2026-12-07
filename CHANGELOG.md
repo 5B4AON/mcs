@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.33.0] - 2026-12-07
+
+### Added
+
+- **Sound starts by itself** — With audio stopped, Enter, the Send button, Live typing, Start, Resume, Retry and Replay in the practice modes, the lesson help and Hear it first turn the sound on, wait until it can be heard and then play. The on-screen key, the keyboard and mouse keyers and the full-screen touch keys do the same: the press that wakes the sound is forgotten, so no silent letter is left. A "Getting the sound ready" popup waits, offers one button if the browser needs a tap, and says why when the sound cannot start; if you turned audio off with the speaker button, nothing starts by itself until you press it again (remembered on the device). It never starts with the Audio or Video Decoder on, with serial, MIDI, WinKeyer or relay output on, or when the sidetone would not play it.
+- **The typing switch says what it did** — Every flip of the Send on Enter / Live switch, on the main screen and in full screen, shows a short caption beside it that goes away at the next press or key. Flipping to Live sends the text that was waiting (with the usual external-send confirmation and sound wake-up), and the caption says when it was not sent.
+- **First-run experience** — A new device shows a short **Take the tour** / **I'll just play** card (the menu item is now **Start here**), a line on the empty paper that says what to type, the on-screen key beside it and a slim header. The first message sent or letter keyed, heard, offers **Learn Morse code** once and puts a phone keyboard away. The Mode list's single-entry note now offers to start learning.
+- **Koch progress is kept** — **Go to lesson** and the Learn guide's **Open Copy Practice** save the lesson and the course setup at once, creating this device's profile when there is none. Coming back in another mode, a card offers **Continue lesson N**. An idle Koch lesson says "Press Enter for new symbol." or "Press Enter to begin." on the paper.
+- **A faster first Koch round** — Learn starts with 3 groups of 4 characters and goes straight into the round (the guide has already played the sounds). Under 90 % the result lists what was mixed up or missed and the play button pulses as **Play again**; after a pass two fireworks go off; every Koch result shows the letters learned so far with "Lesson N of 40", and a hint suggests a longer round (nothing grows by itself). A phone keyboard is put away when a practice result appears.
+- **Lesson polish** — In Discover and Learn the next button to press is green, then Next. Discover has tappable key and paddle pictures (hold a paddle to repeat, squeeze both to alternate) and a "Type your name, hear it" slide. Learn's mystery letter is new on every press, five in a row with a score, and its pace and round settings sit behind an **Adjust** pill.
+- **Install button and already-installed notes** — Help 2.1 has an **Install the app** button where the browser offers it, and Help 2.1 to 2.3 say so when the app is already installed (Google Play, Home screen, desktop), to avoid installing twice.
+
+### Changed
+
+- **Main screen layout** — The audio button and its status text are the last row of the screen, under the touch keyer, lined up with the paper. The Live / Send on Enter switch is left of the input box and the Send / Play button right of it; with no input box that button moves to the audio row. The audio colours are muted, the attention pulse is smaller and the Send on Enter hint reads "Type more and press Enter...".
+- **Try Morse card** — The four-sentence paragraph, the install pill and **Load example** are gone.
+- **Bundle size warning** — The production build warns at 2.3 MB for the initial bundle.
+
 ## [2.32.0] - 2026-12-06
 
 ### Added

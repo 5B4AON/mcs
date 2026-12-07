@@ -113,12 +113,12 @@ export function practiceExternalRouteNotice(settings: AppSettings): string | nul
 /**
  * Return the label for the single state-dependent practice action.
  */
-export function practiceActionLabel(state: PracticeState, settings: AppSettings, hasFeedback: boolean): string {
+export function practiceActionLabel(state: PracticeState, settings: AppSettings, hasFeedback: boolean, retry = false): string {
   if (state === 'idle') return 'Start';
   if (state === 'playing') return 'Pause';
   if (state === 'paused') return 'Resume';
   // A book is read again after its check
-  const next = settings.practiceContentMode === 'ebook' ? 'Start' : 'Next sequence';
+  const next = settings.practiceContentMode === 'ebook' ? 'Start' : retry ? 'Play again' : 'Next sequence';
   return effectivePracticeFeedbackMode(settings) === 'typealong' && !hasFeedback ? 'Validate' : next;
 }
 
@@ -172,6 +172,16 @@ export function kochRoundsHint(settings: AppSettings): string {
 
 /** Accuracy above this percentage recommends the next Koch lesson. */
 export const KOCH_ADVANCE_ACCURACY = 90;
+
+/**
+ * A suggestion for a longer Koch round after a pass, as groups of characters: the next step up a short ladder
+ * (12, 20, 25, 40, 50 characters), or null when the round is already that long. Only ever shown as a hint.
+ */
+export function kochLongerRound(size: number, count: number): { size: number; count: number } | null {
+  const ladder = [{ size: 4, count: 3 }, { size: 4, count: 5 }, { size: 5, count: 5 }, { size: 5, count: 8 }, { size: 5, count: 10 }];
+  const chars = size * count;
+  return ladder.find(step => step.size * step.count > chars) ?? null;
+}
 
 /** Where the learner stands after a result: move on to the next lesson, or finished all lessons. */
 export type KochRecommendation =

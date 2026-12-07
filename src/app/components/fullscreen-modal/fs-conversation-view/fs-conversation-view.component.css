@@ -96,6 +96,26 @@
 .fs-conversation.celebrate {
   color: #e6b95f !important;
 }
+/* A Koch pass: the area darkens for a moment so the short fireworks show can be seen */
+.pass-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(8, 10, 18, .85);
+  pointer-events: none;
+  animation: pass-veil-in .3s ease-out;
+  transition: opacity .45s ease-in;
+}
+.pass-veil.out {
+  opacity: 0;
+}
+@keyframes pass-veil-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pass-veil { animation: none; opacity: 0; }
+}
 .fs-conversation.celebrate .fs-line,
 .fs-conversation.celebrate .cursor,
 .fs-conversation.celebrate .fs-typed-text,
@@ -340,6 +360,32 @@
   display: grid;
   grid-template-rows: 1fr 1fr;
   place-items: center;
+}
+/* The caption after a flip: left of the switch, over the text (no layout space, no clicks) */
+.fs-typing-caption {
+  white-space: pre-line;
+  position: absolute;
+  top: 31px;
+  right: 47px;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 100px));
+  transform: translateY(-50%);
+  padding: .3rem .7rem;
+  border-radius: 14px;
+  background: rgba(30, 30, 46, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #cfe6ff;
+  font: 0.85rem/1.3 system-ui, sans-serif;
+  text-align: right;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+.fs-typing-caption.show {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fs-typing-caption { transition: none; }
 }
 .fs-typing-switch::before {
   content: '';

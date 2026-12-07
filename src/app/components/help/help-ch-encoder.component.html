@@ -61,16 +61,23 @@
 <p>
   The <strong>Mode</strong> dropdown lists <em>Key or Type</em>, the decoders
   (<em>Audio Decoder</em>, <em>Video Decoder</em>) and the practice modes.
-  In <strong>Key or Type</strong> the round switch right of the input box picks the
+  In <strong>Key or Type</strong> the round switch left of the input box picks the
   typing function, <em>Live</em> or <em>Send on Enter</em>, and the keyers work too.
+  Every flip shows a short caption beside the switch (&ldquo;Live: sends as you
+  type&rdquo; or &ldquo;Sends when you press Enter&rdquo;) that goes away at the
+  next press or key. Flipping to Live sends the text that was waiting in the box
+  or the full-screen draft, after the usual external-send confirmation if an
+  output could transmit it; the caption says when it was not sent.
   <strong>Audio Decoder</strong> is listed once it is switched on
   in Settings &rarr; Inputs (see <a href="#" class="help-link" data-section="s7-10">&sect;&nbsp;7.10</a>);
   it listens to sound instead of sending text, and Send on Enter or Live stays
   in effect underneath. The practice modes (<em>Copy practice</em>, <em>Send practice</em>) appear
   when the <strong>Copy Practice</strong> or <strong>Send Practice</strong>
   card is enabled in Settings &rarr; Practice. While Key or Type is the only
-  mode switched on, the Mode box does not open a list: it shows a note that says
-  where to switch the other modes on.
+  mode switched on, the Mode box does not open a list: it offers to start the
+  <em>Learn Morse code</em> guide (which sets up Copy practice) and says that
+  other modes, such as decoding from sound or practising sending, are in the
+  Setup Wizard.
   See <a href="#" class="help-link" data-section="s10-1">&sect;&nbsp;10.1</a>
   and <a href="#" class="help-link" data-section="s10-2">&sect;&nbsp;10.2</a>
   for full details.
@@ -78,13 +85,36 @@
 
 <p>
   <strong>Transmit control:</strong> Click the transmit button (radio-wave
-  icon) or press Enter in “Send on Enter” mode to begin sending.
+  icon, right of the input box; in a mode with no input box it sits at the right
+  of the audio row at the bottom) or press Enter in “Send on Enter” mode to begin sending.
   Click the button again to stop. While a message is sending in “Send on
   Enter” mode, pressing Enter with new text in the input box adds it to the end
   of the message; pressing Enter in an empty box pauses the send, and pressing
   it again resumes. In the full-screen conversation, pressing
   Escape stops active transmission; once stopped, press Escape again to close
   the view.
+</p>
+
+<h3>Sound starts by itself</h3>
+<p>
+  With audio stopped, the first action that needs sound turns it on, waits
+  until it can really be heard and then goes ahead: Enter, the transmit button,
+  typing in Live, Start, Resume, Retry or Replay in a practice, the Koch lesson
+  help and <em>Hear it first</em>. A &ldquo;Getting the sound ready&rdquo; popup
+  covers the screen meanwhile and closes by itself; if your browser needs a tap
+  it offers one button, and if the sound cannot start it says why and the text
+  you typed stays in the box. A press on the on-screen key or paddles, the
+  keyboard or mouse keyer or the full-screen touch keys does the same, but that
+  press is forgotten (no silent letter is left): press again once the sound is
+  on. Signals that come in, such as the microphone, camera, MIDI or serial
+  input, never start sound.
+</p>
+<p>
+  Sound does <strong>not</strong> start by itself when you stopped audio with
+  the speaker button (the choice is remembered on this device until you press
+  the button again), when the Audio Decoder or Video Decoder is on, when a serial,
+  MIDI, WinKeyer or relay output is switched on (so an operator is never
+  surprised), or when the sidetone would not play what you are sending.
 </p>
 
 <!-- 4.2 Encoder Speed -->

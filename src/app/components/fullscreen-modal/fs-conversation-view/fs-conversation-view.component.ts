@@ -24,6 +24,9 @@ import { ebookReaderColors } from '../../ebook-reader/ebook-colors';
 import { SendPracticeService } from '../../../services/send-practice.service';
 import { KochHelpService } from '../../../services/koch-help.service';
 import { StartCountdownService } from '../../../services/start-countdown.service';
+import { AudioGateService } from '../../../services/audio-gate.service';
+import { isTouchDevice } from '../../../services/settings-common';
+import { TYPING_CAPTION, TypingCaption } from '../../../services/typing-mode-caption';
 import { TranscriptSaveService } from '../../../services/transcript-save.service';
 import { AudioFileService } from '../../../services/audio-file.service';
 import { AudioFilePlayerComponent } from '../../audio-file-player/audio-file-player.component';
@@ -143,6 +146,13 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
     return this.settings.settings().encoderMode === 'send-practice' && this.inputMode === 'key';
   }
 
+  /** A Koch pass is on screen: a short fireworks show over the conversation (the full course ending uses `celebrating`) */
+  get passCelebrating(): boolean {
+    return this.practiceView && this.practice.passCelebration() && !this.celebrating;
+  }
+
+  private wasResultShown = false;
+
   /** The Koch course is finished on screen: fireworks play, the text changes colour and the on-screen keyboard stays closed */
   get celebrating(): boolean {
     return (this.practiceView && this.practice.kochFinished())
@@ -227,6 +237,7 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
     public ebook: EbookService,
     public kochHelp: KochHelpService,
     private startCountdown: StartCountdownService,
+    private audioGate: AudioGateService,
     public transcriptSave: TranscriptSaveService,
     public audioFile: AudioFileService,
     private clear: ClearService,
@@ -306,6 +317,9 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
     return this.inputMode === 'type' && (mode === 'enter' || mode === 'live');
   }
 
+  /** The caption beside the Send on Enter / Live switch after a flip */
+  readonly typingCaption = new TypingCaption();
+
   get typingModeLabel(): string {
     return this.settings.settings().encoderMode === 'live'
       ? 'Live: each letter is sent as you type. Switch to Send on Enter'
@@ -314,8 +328,35 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
 
   /** Switch between Send on Enter and Live (saved at once, like the main screen's Mode select) and keep typing. */
   toggleTypingMode(): void {
-    this.settings.updateAndPersist({ encoderMode: this.settings.settings().encoderMode === 'live' ? 'enter' : 'live' });
+    const toLive = this.settings.settings().encoderMode !== 'live';
+    this.settings.updateAndPersist({ encoderMode: toLive ? 'live' : 'enter' });
     this.requestTypeInputFocus();
+    if (!toLive) {
+      this.typingCaption.show(TYPING_CAPTION.enter);
+      return;
+    }
+    // Text waiting to be sent (typed in Send on Enter, or a draft) goes out now, as in Live it would have gone as typed
+    const hasDraft = this.clear.fullscreenDraft().trim() !== '';
+    const hasUnsent = !this.encoder.replayMode() && !this.encoder.isSending()
+      && this.encoder.buffer().length > this.encoder.sentIndex();
+    if (!hasDraft && !hasUnsent) {
+      this.typingCaption.show(TYPING_CAPTION.live);
+      return;
+    }
+    const send = (): void => {
+      if (hasDraft) this.sendDraft();
+      else if (!this.encoder.isSending()) this.encoder.startTx();
+      this.typingCaption.show(TYPING_CAPTION.liveSent);
+    };
+    if (this.audioGate.needsWake()) {
+      this.typingCaption.show(TYPING_CAPTION.live);
+      void this.audioGate.ensureSound().then(ok => {
+        if (ok) send();
+        else this.typingCaption.show(TYPING_CAPTION.liveNotSentFullscreen);
+      });
+    } else {
+      send();
+    }
   }
 
   /** The replay button is offered in Send on Enter and Live (above Save, like above Reveal while the text is blurred) and with blurred text. */
@@ -443,6 +484,7 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
   }
 
   ngOnDestroy(): void {
+    this.typingCaption.destroy();
     this.releaseKeyboardHeldButtons();
     // Detach mouse keyer from the conversation area
     if (this.mouseAttached && this.conversationAreaRef) {
@@ -470,6 +512,13 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
     // Close the on-screen keyboard once, so the fireworks get the whole screen
     if (celebrating && !this.wasCelebrating) this.focusMain();
     this.wasCelebrating = celebrating;
+    // A practice result needs the whole screen: on a touch device the keyboard is put away as the result appears
+    const resultShown = this.practiceView && this.practice.resultShown();
+    if (resultShown && !this.wasResultShown && isTouchDevice()) {
+      this.needsTypeInputFocus = false;
+      this.focusMain();
+    }
+    this.wasResultShown = resultShown;
     if (this.needsTypeInputFocus && !celebrating && this.focusTypeInput()) {
       this.needsTypeInputFocus = false;
     }
@@ -618,15 +667,25 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
           ? this.encoder.sentIndex() + 1 : this.encoder.sentIndex();
         if (buffer.length > minimum) this.encoder.setBuffer(buffer.slice(0, -1));
       } else if (inputEvent.data) {
-        for (const char of inputEvent.data) {
-          // Ignore a space at the start of a message or right after another space
-          const buffer = this.encoder.buffer();
-          if (/\s/.test(char) && (buffer.length <= this.encoder.sentIndex() || /\s$/.test(buffer))) continue;
-          this.encoder.enqueue(char);
+        const data = inputEvent.data;
+        if (this.settings.settings().encoderMode === 'live' && this.audioGate.needsWake()) {
+          // Live sends at once: the sound is turned on first, and the letters go in when it is audible (or the wait ends)
+          void this.audioGate.ensureSound().then(() => this.enqueueTyped(data));
+        } else {
+          this.enqueueTyped(data);
         }
       }
     }
     this.resetTypeInput(input);
+  }
+
+  private enqueueTyped(data: string): void {
+    for (const char of data) {
+      // Ignore a space at the start of a message or right after another space
+      const buffer = this.encoder.buffer();
+      if (/\s/.test(char) && (buffer.length <= this.encoder.sentIndex() || /\s$/.test(buffer))) continue;
+      this.encoder.enqueue(char);
+    }
   }
 
   /** Headset or media Play/Pause key: the same as Enter or the Play/Pause button for the current mode. */

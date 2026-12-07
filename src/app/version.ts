@@ -1,15 +1,15 @@
 /** Single source of truth for the application version displayed in the UI. */
-export const APP_VERSION = '2.32.0';
+export const APP_VERSION = '2.33.0';
 
 /** Release date of APP_VERSION (YYYY-MM-DD, as in CHANGELOG.md); shown in the "What's new" list. Update it on every version bump. */
-export const APP_RELEASE_DATE = '2026-12-06';
+export const APP_RELEASE_DATE = '2026-12-07';
 
 /**
  * A very short note (a phrase or one brief sentence; up to three short sentences when several very important changes ship together) about the main user-visible changes in APP_VERSION, shown once
  * after an update in "What's new in vX.X.X" and again from Settings → Other → Updates.
  * Rewrite it on every version bump (the owner confirms or edits it).
  */
-export const WHATS_NEW = 'Two new Setup Wizard lessons: Discover Morse code and Learn Morse code.';
+export const WHATS_NEW = 'Sound now starts by itself when you type or key. New visitors get a tour that leads into Discover and Learn. Koch lessons are kept between visits.';
 
 /** One entry of the "What's new" list: a version, its date and a short plain-language note about what a user can notice. */
 export interface VersionNote {
@@ -30,6 +30,7 @@ export const VERSION_HISTORY_MAX = 20;
  * the oldest entry drops off the end. Keep each text to about 150 characters (the average length of the list; 160 at most). The owner approves every entry; draft them from CHANGELOG.md.
  */
 const EARLIER_VERSION_NOTES: VersionNote[] = [
+  { version: '2.32.0', date: '2026-12-06', text: 'Two new Setup Wizard lessons: Discover Morse code, a short listening tour, and Learn Morse code, which sets up Koch practice by ear.' },
   { version: '2.31.0', date: '2026-12-06', text: 'The redesigned main screen brings typing and keying together in Key or Type mode. The sound and camera decoders are now called Audio Decoder and Video Decoder.' },
   { version: '2.30.0', date: '2026-12-05', text: 'Media Controls: choose what Play/Pause, Next, Previous and Stop on a headset or keyboard do, including replaying a word or line or clearing the session.' },
   { version: '2.29.0', date: '2026-12-03', text: 'Camera Decoder reads Morse from a blinking light, Flashlight Output flashes the rear flashlight or the screen, and a new Communicate using light guide.' },
@@ -48,7 +49,6 @@ const EARLIER_VERSION_NOTES: VersionNote[] = [
   { version: '2.16.0', date: '2026-11-13', text: 'E-book practice: load a text, Markdown, web page or EPUB file or a web address, then listen to it or key it, with your place remembered.' },
   { version: '2.15.0', date: '2026-11-10', text: 'A rebuilt CW tone detector for a phone or microphone next to a radio. It finds the tone and the speed by itself and shows a live scope of what it hears.' },
   { version: '2.13.0', date: '2026-11-07', text: 'A new Teach or demonstrate Morse guide in the Setup Wizard: 16 ready-made sessions for different audiences, each with a run sheet and optional rewards.' },
-  { version: '2.12.0', date: '2026-11-07', text: 'A Practice sending Morse guide in the Setup Wizard, and an experience level (Novice, Intermediate or Expert) that shows only the guide steps you need.' },
 ];
 
 /** The "What's new" list, newest first: the installed version (always, whatever its weight) and then the earlier notes. */

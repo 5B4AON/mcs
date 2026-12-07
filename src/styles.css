@@ -200,7 +200,7 @@ button.fs-float-btn.resume-attention {
 }
 @keyframes resume-pulse {
   0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(120, 255, 160, .8), 0 0 12px 2px rgba(120, 255, 160, .6); }
-  50% { transform: scale(1.14); box-shadow: 0 0 0 9px rgba(120, 255, 160, 0), 0 0 18px 4px rgba(120, 255, 160, .8); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 5px rgba(120, 255, 160, 0), 0 0 14px 3px rgba(120, 255, 160, .8); }
 }
 @media (prefers-reduced-motion: reduce) {
   button.tx-icon-btn.resume-attention,
@@ -445,30 +445,6 @@ input[type="color"].color-pill::-moz-color-swatch {
 }
 .update-banner .update-dismiss:hover { background: #3a4050; }
 .update-banner .update-dismiss:active { background: #5577aa; color: #fff; transform: scale(.92); }
-
-/* Install pill inside the Try Morse hint line, with the Help link beside it. Sized like the neighbouring Try Morse pills (.kebab-help-btn). The extra selectors beat the component-level `button` rule (square border, grey hover) and the 40/44px pill minimum. */
-.try-morse-note .pill-btn.pill-note {
-  margin-right: .6rem;
-  vertical-align: middle;
-  min-width: 0;
-  min-height: 0;
-  border: none;
-  border-radius: 999px;
-  padding: .45rem 1rem;
-  font-size: .78rem;
-  line-height: normal;
-  background: linear-gradient(180deg, #f0cc78 0%, #c99a2e 100%);
-}
-.try-morse-note .pill-btn.pill-note:hover:not(:disabled) {
-  background: linear-gradient(180deg, #f0cc78 0%, #c99a2e 100%);
-}
-/* iOS: the pill is alone on its line, so centre it */
-.try-morse-note.hint-centered {
-  text-align: center;
-}
-.try-morse-note.hint-centered .pill-btn.pill-note {
-  margin-right: 0;
-}
 
 /*
  * Outline of the straight-key sprite (public/morse-key-sprite.webp), measured from the

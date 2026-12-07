@@ -78,17 +78,24 @@
             <p class="wizard-hint">{{ step.intro }}</p>
             @if (lesson()) {
               @for (id of [step.id]; track id) {
-                <app-listening-slide [page]="id" [settings]="proposedSettings()" />
+                <app-listening-slide [page]="id" [settings]="proposedSettings()" (ready)="setSlideReady(id, $event)" />
               }
               @if (lesson() === 'discover' && eng.isLast) {
-                <button type="button" class="pill-btn" (click)="closed.emit()">Explore other goals</button>
+                <div class="lesson-actions">
+                  <button type="button" class="pill-btn" (click)="closed.emit()">Explore other goals</button>
+                  <button type="button" class="pill-btn pill-primary" (click)="openLearningLesson()">Learn Morse code</button>
+                </div>
               }
             }
             @if (step.help) {
               <p class="wizard-note">{{ step.help }}</p>
             }
 
-            @for (q of step.questions ?? []; track q.id) {
+            @if (step.adjust && step.questions?.length) {
+              <button type="button" class="pill-btn adjust-pill" [attr.aria-expanded]="adjustOpen() === step.id"
+                      (click)="adjustOpen.set(adjustOpen() === step.id ? null : step.id)">{{ adjustOpen() === step.id ? 'Hide adjustments' : 'Adjust' }}</button>
+            }
+            @for (q of (step.adjust && adjustOpen() !== step.id ? [] : (step.questions ?? [])); track q.id) {
               <fieldset class="wizard-fieldset">
                 <legend>{{ q.label }}</legend>
                 @if (q.hint) {
@@ -312,8 +319,9 @@
             </button>
           }
           @if (lesson() === 'discover' && engine()?.isLast) {
-            <button type="button" class="pill-btn" (click)="tryRequested.emit('discover')">Finish</button>
-            <button type="button" class="pill-btn pill-primary" (click)="openLearningLesson()">Learn Morse code</button>
+            <button type="button" class="wizard-pill wizard-primary" (click)="tryRequested.emit('discover')">
+              <span>Finish</span>
+            </button>
           } @else if (lesson() === 'learn' && stage() === 'review') {
             <button type="button" class="pill-btn" (click)="closed.emit()">Not now</button>
             <button type="button" class="pill-btn pill-primary" (click)="apply()">Open Copy Practice</button>
@@ -323,7 +331,7 @@
               <span>Apply</span>
             </button>
           } @else {
-            <button type="button" class="wizard-pill wizard-primary" [disabled]="problems().length > 0" (click)="next()">
+            <button type="button" class="wizard-pill" [class.wizard-primary]="nextLeads()" [disabled]="problems().length > 0" (click)="next()">
               <span>Next</span>
               <svg class="pill-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>
             </button>
