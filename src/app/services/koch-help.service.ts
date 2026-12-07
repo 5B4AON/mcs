@@ -142,6 +142,16 @@ export class KochHelpService {
     return false;
   }
 
+  /** The lesson was just heard (Learn's handoff, which plays it in the guide): the next Start begins the round without the help. */
+  skipIntroduction(kind: KochHelpKind): void {
+    this.introduced.add(this.key(kind));
+  }
+
+  /** True while the next Start of this Koch lesson plays the new characters first (not yet heard in this page session). */
+  introductionPending(kind: KochHelpKind): boolean {
+    return this.kind() === kind && !this.introduced.has(this.key(kind));
+  }
+
   /** Count down `seconds` numbers (one per `stepMs`) in the overlay, then call `proceed`. */
   showCountdown(seconds: number, stepMs: number, proceed: () => void): void {
     this.clearTimers();

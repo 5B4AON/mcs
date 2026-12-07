@@ -25,6 +25,7 @@ import { SendPracticeService } from '../../../services/send-practice.service';
 import { KochHelpService } from '../../../services/koch-help.service';
 import { StartCountdownService } from '../../../services/start-countdown.service';
 import { AudioGateService } from '../../../services/audio-gate.service';
+import { isTouchDevice } from '../../../services/settings-common';
 import { TYPING_CAPTION, TypingCaption } from '../../../services/typing-mode-caption';
 import { TranscriptSaveService } from '../../../services/transcript-save.service';
 import { AudioFileService } from '../../../services/audio-file.service';
@@ -144,6 +145,13 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
   get sendPracticeView(): boolean {
     return this.settings.settings().encoderMode === 'send-practice' && this.inputMode === 'key';
   }
+
+  /** A Koch pass is on screen: a short fireworks show over the conversation (the full course ending uses `celebrating`) */
+  get passCelebrating(): boolean {
+    return this.practiceView && this.practice.passCelebration() && !this.celebrating;
+  }
+
+  private wasResultShown = false;
 
   /** The Koch course is finished on screen: fireworks play, the text changes colour and the on-screen keyboard stays closed */
   get celebrating(): boolean {
@@ -504,6 +512,13 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
     // Close the on-screen keyboard once, so the fireworks get the whole screen
     if (celebrating && !this.wasCelebrating) this.focusMain();
     this.wasCelebrating = celebrating;
+    // A practice result needs the whole screen: on a touch device the keyboard is put away as the result appears
+    const resultShown = this.practiceView && this.practice.resultShown();
+    if (resultShown && !this.wasResultShown && isTouchDevice()) {
+      this.needsTypeInputFocus = false;
+      this.focusMain();
+    }
+    this.wasResultShown = resultShown;
     if (this.needsTypeInputFocus && !celebrating && this.focusTypeInput()) {
       this.needsTypeInputFocus = false;
     }

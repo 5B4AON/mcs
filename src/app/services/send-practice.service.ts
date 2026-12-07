@@ -475,7 +475,8 @@ export class SendPracticeService {
    */
   goToKochLesson(lesson: number): void {
     this.lessonJump = this.settings.settings().sendPracticeKochLesson !== lesson;
-    this.settings.update({ sendPracticeKochLesson: lesson });
+    // Kept at once on this device (a profile is created when there is none)
+    this.settings.updateAndSaveProfile({ sendPracticeKochLesson: lesson });
     this.abort();
     this.referenceText.set('');
     this.displayBuffers.clearAll();

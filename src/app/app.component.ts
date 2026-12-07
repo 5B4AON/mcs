@@ -54,6 +54,7 @@ import { KochHelpService } from './services/koch-help.service';
 import { StartCountdownService } from './services/start-countdown.service';
 import { AudioGateService } from './services/audio-gate.service';
 import { INSTALLED_AS_KEY } from './services/install-hint.service';
+import { KOCH_STARTED_KEY, kochStarted } from './services/koch-course';
 import { TYPING_CAPTION, TypingCaption } from './services/typing-mode-caption';
 import { AudioWaitDialogComponent } from './components/audio-wait-dialog/audio-wait-dialog.component';
 import { MediaControl, isTouchDevice } from './services/settings-common';
@@ -205,6 +206,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   readonly firstRunHint = signal(false);
   /** After the first success the card offers the next step, Learn Morse code (once per device) */
   readonly learnOffer = signal(false);
+  /** On return to a Koch course in progress the card offers to continue the lesson (once per page load) */
+  readonly continueOffer = signal(false);
+  private continueChecked = false;
   private learnOffered = false;
   private learnOfferTimer: ReturnType<typeof setTimeout> | null = null;
   private messageWasSending = false;
@@ -355,6 +359,29 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     effect(() => {
       this.viewport.height();
       this.correctHostHeight();
+    });
+
+    // Back with a Koch course in progress: once the saved profile is loaded, offer to continue the lesson
+    effect(() => {
+      if (!this.settings.profileLoaded() || this.continueChecked) return;
+      untracked(() => {
+        this.continueChecked = true;
+        const s = this.settings.settings();
+        // Already in Copy practice: the practice note shows the lesson, so nothing is offered
+        if (kochStarted() && !this.firstRun() && !this.showTryMorseGuide && !this.learnOffer()
+            && s.practiceEnabled && s.practiceContentMode === 'koch' && s.encoderMode !== 'practice') {
+          this.continueOffer.set(true);
+        }
+      });
+    });
+    // A practice result needs the whole screen (the Koch advice, fireworks, ...): a phone keyboard is put away as it appears
+    effect(() => {
+      if (this.practice.resultShown() && isTouchDevice()) untracked(() => this.releaseTextFocus());
+    });
+    // The offer goes when the learner starts the lesson themselves (Enter plays the lesson help first, or counts down, before the round)
+    effect(() => {
+      const started = this.practice.state() !== 'idle' || this.kochHelp.mode() !== null;
+      if (started && this.continueOffer()) untracked(() => this.continueOffer.set(false));
     });
 
     // The first message that finishes sending is the first success (the offer waits until typing has paused)
@@ -2060,9 +2087,20 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       : 'Type your name below,\npress Enter,\nand hear it in Morse.';
   }
 
+  /**
+   * Koch Copy practice waiting for Enter to begin the lesson: the blank paper says so, in grey. It goes when the lesson help
+   * or the Start Countdown shows, or the round begins (and while a session briefing is on screen).
+   */
+  get kochStartPrompt(): string {
+    const s = this.settings.settings();
+    if (s.encoderMode !== 'practice' || s.practiceContentMode !== 'koch') return '';
+    if (this.practice.state() !== 'idle' || this.practice.sessionStage() !== 'none' || this.kochHelp.mode() !== null) return '';
+    return this.kochHelp.introductionPending('copy') ? 'Press Enter for new symbol.' : 'Press Enter to begin.';
+  }
+
   /** The card is on screen: the first-run card or, once, the offer after the first success. */
   get guideShown(): boolean {
-    return this.showTryMorseGuide || this.learnOffer();
+    return this.showTryMorseGuide || this.learnOffer() || this.continueOffer();
   }
 
   /** "Take the tour": hides the card and opens Discover, which leads on to Learn. */
@@ -2083,6 +2121,21 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.learnOffer.set(false);
     this.dismissTryMorseGuide();
     this.openWizard('learn');
+  }
+
+  /** "Continue lesson N": Copy practice (switched to first when needed) and the lesson starts; its help plays once first, as on any first start. */
+  async continueKoch(): Promise<void> {
+    this.continueOffer.set(false);
+    if (this.settings.settings().encoderMode !== 'practice') {
+      if (!(await this.enterMode('practice'))) return;
+    }
+    const textarea = this.encoderInputRef?.nativeElement;
+    if (textarea) this.practiceStartOrNext(textarea);
+  }
+
+  /** "Not now": the card goes. */
+  dismissContinueOffer(): void {
+    this.continueOffer.set(false);
   }
 
   dismissLearnOffer(): void {
@@ -2402,6 +2455,11 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       if (!ok) el.value = this.modeSelectValue;
       return;
     }
+    await this.enterMode(value);
+  }
+
+  /** Switch the main screen to a mode other than a decoder (the Mode list's other entries); false when a question was declined. */
+  private async enterMode(value: string): Promise<boolean> {
     if (this.cwOn) {
       // Entering a practice mode asks its own sidetone question (see the practice effect); the screen question is asked here
       await this.cwControl.deactivate(this.audioRunning, value !== 'practice' && value !== 'send-practice');
@@ -2413,6 +2471,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     // The value chosen, not the select's: it was reset to the old mode while the decoder stopped.
     // "Key or Type" keeps the typing function underneath, or returns to the last one used
     this.applySetting('encoderMode', value === 'type' ? this.lastTypingMode : value);
+    return true;
   }
 
   /** The Send on Enter / Live toggle sits in the input box (only those two modes have one). */
@@ -2484,6 +2543,11 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
 
   /** The first shell waits for the end of the text colour change */
   readonly fireworksLaunchDelayMs = MAIN_LAUNCH_DELAY_MS;
+
+  /** A Koch pass is on screen: a short fireworks show over a dark veil (the full course ending uses `celebrating`) */
+  get passCelebrating(): boolean {
+    return this.practice.passCelebration() && this.settings.settings().encoderMode === 'practice' && !this.celebrating;
+  }
 
   /** The Koch course has just been completed on screen: the output area shows the fireworks at night */
   get celebrating(): boolean {
@@ -2648,6 +2712,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   /** What the Send practice note says; a hidden note shows again when this changes (for example a new warning). */
   get sendPracticeGuideKey(): string {
     const s = this.settings.settings();
+    if (s.sendPracticeContentMode === 'koch') {
+      return ['send', 'koch', this.sendPractice.inputsReady(), sendPracticeUi.sendPracticeExternalRouteNotice(s)].join('|');
+    }
     return ['send', sendPracticeUi.sendPracticeHeading(s, 'Send practice'), sendPracticeUi.sendPracticeSessionDescription(s),
       this.sendPractice.inputsReady(), sendPracticeUi.sendPracticeExternalRouteNotice(s)].join('|');
   }
@@ -2655,6 +2722,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   /** What the Copy practice note says; see `sendPracticeGuideKey`. */
   get copyPracticeGuideKey(): string {
     const s = this.settings.settings();
+    // A Koch session keeps one note for all its lessons: hiding it once hides it for the next lesson too (it returns after a mode change or a restart)
+    if (s.practiceContentMode === 'koch') return ['copy', 'koch', practiceUi.practiceExternalRouteNotice(s)].join('|');
     return ['copy', practiceUi.practiceHeading(s, 'Practice'), practiceUi.practiceHint(s),
       practiceUi.practiceExternalRouteNotice(s)].join('|');
   }
@@ -3194,6 +3263,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         localStorage.removeItem(FIRST_RUN_DONE_KEY);
         localStorage.removeItem(FIRST_RUN_HINT_DONE_KEY);
         localStorage.removeItem(INSTALLED_AS_KEY);
+        localStorage.removeItem(KOCH_STARTED_KEY);
         localStorage.removeItem(LEARN_OFFERED_KEY);
       } catch { }
       this.learnOffered = false;

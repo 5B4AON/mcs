@@ -2,10 +2,13 @@
  * Morse Code Studio
  */
 
-import { KOCH_DEFAULT_COUNT, KOCH_DEFAULT_GROUP_SIZE } from '../../settings-items/practice/practice-item.model';
 import { kochRoundsHint } from '../../settings-items/practice/practice-ui.utils';
 import { ConditionContext, StepQuestion, WizardFlow } from '../engine/flow-types';
 import type { AppSettings } from '../../../services/settings.service';
+
+/** Learn's first round is short, 3 groups of 4 (12 characters): a first reward within seconds. Never grows by itself. */
+const LEARN_GROUP_SIZE = 4;
+const LEARN_GROUP_COUNT = 3;
 
 /** A listening tour: all the interactions are examples, not settings. */
 export const DISCOVER_FLOW: WizardFlow = {
@@ -15,7 +18,8 @@ export const DISCOVER_FLOW: WizardFlow = {
     { id: 'silence', title: 'The silence carries meaning', intro: 'A short sound is a dit. A dah lasts three times as long. Listen to a dit followed by a dah twice. Can a pause turn one letter into two?' },
     { id: 'history', title: 'A message outruns a messenger', intro: 'Imagine news arriving before the train that carried it. A few pulses on a wire helped make that possible.' },
     { id: 'carrier', title: 'What actually crosses the air?', intro: 'On a CW (continuous wave) radio, holding the key sends a steady radio wave. Let go and it stops. The receiver makes those bursts audible as a tone.' },
-    { id: 'hands', title: 'Two ways to send one letter', intro: 'Say “dah-di-dah.” That is K. A straight key and a paddle make the same rhythm, but divide the work differently.' },
+    { id: 'hands', title: 'Two ways to send one letter', intro: 'Say “dah-di-dah.” That is K. A straight key and a paddle work differently.' },
+    { id: 'name', title: 'Type your name, hear it', intro: 'Your own name in Morse, played through this device’s speaker only. Nothing is sent anywhere.' },
     { id: 'calling', title: 'Someone is calling', intro: 'Imagine turning a radio dial and hearing CQ. An operator is asking, “Is anyone listening?” Learn to copy and you can understand the reply, too.' },
   ],
 };
@@ -55,13 +59,12 @@ export const LEARN_FLOW: WizardFlow = {
   steps: [
     { id: 'listen', title: 'Two sounds are enough to begin', intro: 'To copy is to understand what someone else sends. When you send, you already know the next letter. Start by listening to a voice you don’t control. No key or radio needed.' },
     { id: 'koch', title: 'Learn a sound, not a spelling', intro: 'Lesson 1 mixes K and M. In lesson 2, U joins them. Each later lesson adds one character and keeps familiar ones in play, with extra turns for the newcomer.' },
-    { id: 'pace', title: 'Keep the letter brisk. Give yourself space.', intro: 'At 15–20 words per minute (WPM) a letter sounds like one gesture, not taps to count. Farnsworth leaves more silence between letters and words. Compare the same pair, then choose your pace.',
+    { id: 'pace', title: 'A gentle start, ready for you', intro: 'The recommended setup: brisk letters with extra silence between them, in short rounds. Listen to the difference, or press Adjust to change the speeds and the round size.', adjust: true,
       questions: [choice('speed', 'Character speed (WPM)', [15, 16, 17, 18, 19, 20], 18),
-        choice('pace', 'Overall speed (WPM)', [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], 10)], helpSection: 's10-4' },
-    { id: 'routine', title: 'Make a little room in your day', intro: 'A group is one string of letters; a round is one batch of groups. Try five minutes after breakfast and a few more later. Returning after a break gives you a chance to recall the sounds afresh.',
-      questions: [choice('size', 'Characters per group', [1, 2, 3, 4, 5], KOCH_DEFAULT_GROUP_SIZE),
-        choice('count', 'Groups per round', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], KOCH_DEFAULT_COUNT),
-        choice('rounds', 'Rounds per session', [1, 2, 3, 4, 5], 1)] },
+        choice('pace', 'Overall speed (WPM)', [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], 10),
+        choice('size', 'Characters per group', [1, 2, 3, 4, 5], LEARN_GROUP_SIZE),
+        choice('count', 'Groups per round', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], LEARN_GROUP_COUNT),
+        choice('rounds', 'Rounds per session', [1, 2, 3, 4, 5], 1)], helpSection: 's10-4' },
     { id: 'controls', title: 'Your first round, one press at a time', intro: 'Turn on audio when you’re ready. Use Start or Enter. The first visit to a lesson plays its new sounds first; press again for practice. A multi-round session also gives you a briefing.',
       questions: [{ id: 'countdown', kind: 'boolean', label: 'Give me a countdown before a round', default: false,
         defaultFrom: s => s.startCountdownEnabled }], helpSection: 's10-1' },

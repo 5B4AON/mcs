@@ -588,6 +588,26 @@
 .decoded-text.input-gone.scope-above {
   height: calc(12em - 1.75rem);
 }
+/* A Koch pass: the paper darkens for a moment so the short fireworks show can be seen (it fades in and out, no clicks) */
+.pass-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(12, 14, 22, .88);
+  pointer-events: none;
+  animation: pass-veil-in .3s ease-out;
+  transition: opacity .45s ease-in;
+}
+.pass-veil.out {
+  opacity: 0;
+}
+@keyframes pass-veil-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pass-veil { animation: none; opacity: 0; }
+}
 /* Reveal button — parchment-themed */
 .blur-reveal-btn-main {
   position: absolute;
@@ -1122,6 +1142,27 @@
   outline: 2px solid #8bd6c9;
   outline-offset: 2px;
 }
+/* Idle Koch practice: where the first line of text will be, in grey. The block keeps the box's own font (the strut trick of the
+   Special Elite text) so the line sits on the ruled lines like decoded text. */
+.koch-start-prompt {
+  position: absolute;
+  top: .6rem;
+  left: 1.5rem;
+  right: 2.7rem;
+  z-index: 2;
+  font-family: 'American Typewriter', 'Courier Prime', 'Courier New', 'Lucida Console', monospace;
+  font-size: 1.08rem;
+  line-height: 1.35em;
+  letter-spacing: 0.03em;
+  color: rgba(70, 55, 40, .5);
+  pointer-events: none;
+}
+.koch-start-prompt .ksp-text {
+  font-family: 'Special Elite', 'Courier New', Courier, monospace;
+  font-size: .95em;
+  font-weight: 400;
+  line-height: 0;
+}
 /* First run: what to do, written on the empty paper (an overlay, so no layout space) */
 .first-run-line {
   position: absolute;
@@ -1143,10 +1184,12 @@
   display: flex;
   flex-wrap: nowrap;
   gap: 10px;
-  /* The audio row: the last item of the main screen, under the touch keyer, with no space above or beneath it.
+  /* The audio row: the last item of the main screen, under the touch keyer, with no space above it and only a sliver beneath.
      Its buttons line up with the parchment above (the panel's border and side padding) */
   margin-top: 0;
   padding-inline: calc(var(--panel-pad-x) + 1px);
+  /* A little room beneath: a pulsing button grows past its box, and at the very edge that made the page scrollbar flicker */
+  padding-bottom: .2rem;
   align-items: center;
 }
 
@@ -1834,7 +1877,8 @@ select { max-width: 300px; }
 .sprite-mode-btn {
   position: absolute;
   top: 1.5rem;
-  left: .5rem;
+  /* Lines up with the parchment's left edge above (the panel's border and side padding), like the audio button below */
+  left: calc(var(--panel-pad-x) + 1px);
   z-index: 1;
   width: 40px;
   min-width: 40px;

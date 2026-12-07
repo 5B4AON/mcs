@@ -96,6 +96,26 @@
 .fs-conversation.celebrate {
   color: #e6b95f !important;
 }
+/* A Koch pass: the area darkens for a moment so the short fireworks show can be seen */
+.pass-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(8, 10, 18, .85);
+  pointer-events: none;
+  animation: pass-veil-in .3s ease-out;
+  transition: opacity .45s ease-in;
+}
+.pass-veil.out {
+  opacity: 0;
+}
+@keyframes pass-veil-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pass-veil { animation: none; opacity: 0; }
+}
 .fs-conversation.celebrate .fs-line,
 .fs-conversation.celebrate .cursor,
 .fs-conversation.celebrate .fs-typed-text,

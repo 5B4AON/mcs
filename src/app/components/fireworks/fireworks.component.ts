@@ -2,7 +2,7 @@
  * Morse Code Studio
  */
 
-import { AfterViewInit, Component, ElementRef, Input, NgZone, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, ViewChild } from '@angular/core';
 import { FireworkSound, ShellKind } from './firework-sound';
 
 /** Burst colours as hues (red, orange, gold, green, cyan-blue, blue, purple, pink) */
@@ -22,6 +22,10 @@ export const LAUNCH_DELAY_MS = 2000 + AFTER_TEXT_CHANGE_MS;
 
 /** Main screen: the text starts changing 2 s into the darkening and takes 2 s (see `.decoded-parchment.night` in app.component.css) */
 export const MAIN_LAUNCH_DELAY_MS = 4000 + AFTER_TEXT_CHANGE_MS;
+
+/** A counted show: where each shell goes off (share of the width) and the pause between shells (simulation seconds, about 0.8 s on screen) */
+const SHELL_X = [0.28, 0.72, 0.5];
+const SHELL_GAP = 0.65;
 
 /** Simulation speed: 0.8 = 20 % slower, so every burst, trail and fade lasts 25 % longer */
 const SPEED = 0.8;
@@ -74,6 +78,14 @@ export class FireworksComponent implements AfterViewInit, OnDestroy {
   /** Time before the first shell, in milliseconds */
   @Input() launchDelayMs = LAUNCH_DELAY_MS;
 
+  /**
+   * How many shells to send, one after the other and never two at once (0 = the endless show). When the last one has
+   * faded `finished` is emitted and nothing more is launched.
+   */
+  @Input() shells = 0;
+
+  @Output() readonly finished = new EventEmitter<void>();
+
   @ViewChild('canvas', { static: true }) private canvasRef!: ElementRef<HTMLCanvasElement>;
 
   private ctx!: CanvasRenderingContext2D;
@@ -86,6 +98,8 @@ export class FireworksComponent implements AfterViewInit, OnDestroy {
   private starSprite?: HTMLCanvasElement;
   private readonly flashSprites = new Map<number, HTMLCanvasElement>();
   private untilNextBurst = 0;
+  private launched = 0;
+  private finishedEmitted = false;
   private observer?: ResizeObserver;
   private still = false;
   private started = false;
@@ -110,6 +124,7 @@ export class FireworksComponent implements AfterViewInit, OnDestroy {
         this.started = true;
         if (this.still) {
           this.drawStill();
+          if (this.shells) this.finishLater(1500);
         } else {
           this.frame = requestAnimationFrame(time => this.tick(time));
         }
@@ -135,7 +150,8 @@ export class FireworksComponent implements AfterViewInit, OnDestroy {
     canvas.height = height;
     this.unit = height / 160;
     this.particles = [];
-    this.untilNextBurst = 0;
+    // A counted show keeps its own rhythm: a resize (a phone keyboard closing) must not fire the next shell early
+    if (!this.shells) this.untilNextBurst = 0;
     if (this.still && this.started) this.drawStill();
   }
 
@@ -153,12 +169,27 @@ export class FireworksComponent implements AfterViewInit, OnDestroy {
     const { ctx } = this;
     const canvas = this.canvasRef.nativeElement;
 
-    this.untilNextBurst -= frames / 60;
-    if (this.untilNextBurst <= 0) {
-      this.burst();
-      // Fewer bursts in a small box so it never looks crowded
-      const small = canvas.width / this.unit < 300 ? 1.4 : 1;
-      this.untilNextBurst = (0.8 + Math.random() * 1) * small;
+    if (this.shells) {
+      if (this.launched < this.shells) {
+        this.untilNextBurst -= frames / 60;
+        if (this.untilNextBurst <= 0) {
+          // Spread across the box, so the shells are never on top of each other
+          this.burst(SHELL_X[this.launched % SHELL_X.length]);
+          this.launched++;
+          this.untilNextBurst = SHELL_GAP;
+        }
+      } else if (!this.particles.length && !this.finishedEmitted) {
+        // The last spark has gone; a short pause lets the last report die away
+        this.finishLater(400);
+      }
+    } else {
+      this.untilNextBurst -= frames / 60;
+      if (this.untilNextBurst <= 0) {
+        this.burst();
+        // Fewer bursts in a small box so it never looks crowded
+        const small = canvas.width / this.unit < 300 ? 1.4 : 1;
+        this.untilNextBurst = (0.8 + Math.random() * 1) * small;
+      }
     }
 
     // Fade what is already drawn instead of erasing it: this is the slowly vanishing light trail
@@ -283,12 +314,17 @@ export class FireworksComponent implements AfterViewInit, OnDestroy {
     return this.starSprite;
   }
 
-  /** Start one shell somewhere in the upper two thirds of the box */
-  private burst(): void {
+  private finishLater(ms: number): void {
+    this.finishedEmitted = true;
+    window.setTimeout(() => this.zone.run(() => this.finished.emit()), ms);
+  }
+
+  /** Start one shell somewhere in the upper two thirds of the box (at the given share of the width, when it is given) */
+  private burst(across?: number): void {
     const canvas = this.canvasRef.nativeElement;
     const { unit } = this;
     const width = canvas.width;
-    const x = width * (0.12 + Math.random() * 0.76);
+    const x = width * (across !== undefined ? across + (Math.random() - 0.5) * 0.06 : 0.12 + Math.random() * 0.76);
     const y = canvas.height * (0.2 + Math.random() * 0.4);
     const reach = Math.min((38 + Math.random() * 26) * unit, width * 0.4);
     const kind = ['peony', 'peony', 'ring', 'willow'][Math.floor(Math.random() * 4)];

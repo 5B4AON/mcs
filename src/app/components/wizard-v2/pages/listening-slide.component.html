@@ -24,9 +24,34 @@
       <p>The beep is what you hear, not what the antenna sends. A lamp switched in the same rhythm carries the same message.</p>
     }
     @case ('hands') {
-      <div class="tools" [attr.data-contact]="contact()"><figure><span class="straight"></span><figcaption>Straight key</figcaption></figure>
-      <figure><span class="paddles"></span><figcaption>Paddle</figcaption></figure></div>
-      <p>On the straight key, hold long, tap short, hold long. With paddles, select dah, dit, dah; the electronic keyer times the marks for you.</p>
+      <div class="tools" [attr.data-contact]="contact() || held()">
+        <figure>
+          <button type="button" class="straight tap" aria-label="Straight key: press and hold to hear it"
+                  (pointerdown)="pressKey($event)" (pointerup)="releaseKey()" (pointerleave)="releaseKey()" (pointercancel)="releaseKey()"
+                  (keydown)="keyKeydown($event)" (keyup)="keyKeyup($event)" (contextmenu)="$event.preventDefault()"></button>
+          <figcaption>Straight key</figcaption>
+        </figure>
+        <figure>
+          <span class="paddles">
+            <button type="button" class="half left" aria-label="Left paddle: dit, hold to repeat"
+                    (pointerdown)="tapPaddle('dit', $event)" (pointerup)="releasePaddle('dit')" (pointerleave)="releasePaddle('dit')" (pointercancel)="releasePaddle('dit')"
+                    (keydown.enter)="tapPaddle('dit', $event)" (keydown.space)="tapPaddle('dit', $event)" (keyup.enter)="releasePaddle('dit')" (keyup.space)="releasePaddle('dit')" (contextmenu)="$event.preventDefault()"></button>
+            <button type="button" class="half right" aria-label="Right paddle: dah, hold to repeat"
+                    (pointerdown)="tapPaddle('dah', $event)" (pointerup)="releasePaddle('dah')" (pointerleave)="releasePaddle('dah')" (pointercancel)="releasePaddle('dah')"
+                    (keydown.enter)="tapPaddle('dah', $event)" (keydown.space)="tapPaddle('dah', $event)" (keyup.enter)="releasePaddle('dah')" (keyup.space)="releasePaddle('dah')" (contextmenu)="$event.preventDefault()"></button>
+          </span>
+          <figcaption>Paddle</figcaption>
+        </figure>
+      </div>
+      <p class="try-it">Try it: hold the key. Hold the left paddle for dits, the right for dahs, or both together.</p>
+      <p>Straight key: hold long, tap short, hold long<br/>Paddles: select dah, dit, dah<br/>The auto keyer times the marks for you.</p>
+    }
+    @case ('name') {
+      <label class="name-field">Your name or call sign
+        <input type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"
+               [value]="name()" (input)="name.set($any($event.target).value)" placeholder="e.g. ANNA">
+      </label>
+      <p>Letters and digits are played; anything else is skipped.</p>
     }
     @case ('calling') {
       <p><b>CQ</b> &nbsp; −·−· &nbsp; −−·−</p>
@@ -39,8 +64,10 @@
       <p class="chain">K M → K M U → …</p>
       <p>Think of recognising a friend’s laugh: you know it without describing its pieces. Aim for that feeling with one letter first. With experience, familiar words may start to sound like units too.</p>
     }
-    @case ('pace') { <p>Listen for the quiet <em>between</em> K and M. Neither character slows down.</p> }
-    @case ('routine') { <p role="status">{{ roundHint() }}</p> }
+    @case ('pace') {
+      <p>Listen for the quiet <em>between</em> K and M. Neither character slows down.</p>
+      <p role="status">{{ roundHint() }}</p>
+    }
     @case ('controls') {
       <ol><li><b>Listen and type.</b> Miss a letter? Let it go and catch the next one.</li>
       <li><b>Pause / Resume</b> leaves your round in place. While paused, use <b>?</b> to hear the lesson sounds, or <b>Replay</b> to revisit what played.</li>
@@ -52,30 +79,36 @@
     }
   }
   @if (samples().length) {
+    @if (duration() > 0) {
     <svg class="trace" [attr.viewBox]="'0 0 ' + duration() + ' 14'" preserveAspectRatio="none" role="img" aria-label="Timing strip: marks are sound, spaces are silence">
       @for (mark of trace(); track $index) {
         <rect [attr.x]="mark.start" y="4" [attr.width]="mark.end-mark.start" height="6" rx="3" fill="currentColor"/>
       }
       @if (playing()) { <line class="playhead" [attr.x1]="elapsed()" [attr.x2]="elapsed()" y1="0" y2="14" stroke="#fc6" stroke-width="2" vector-effect="non-scaling-stroke"/> }
     </svg>
+    }
     @if (listening()) { <p>Sound examples are off while a microphone input is enabled. Follow the timing strip instead.</p> }
     <div class="actions">
       @for (sample of samples(); track sample.label) {
-        <button type="button" class="pill-btn" [disabled]="listening()" (click)="play(sample)">{{ sample.label }}</button>
+        <button type="button" class="pill-btn" [class.pill-primary]="nextLabel() === sample.label" [disabled]="listening() || (page() === 'name' && !sample.letters.length)" (click)="play(sample)">{{ sample.label }}</button>
       }
       @if (page() === 'mystery') {
-        <button type="button" class="pill-btn" (click)="revealed.set(true)">Reveal</button>
+        <button type="button" class="pill-btn" [class.pill-primary]="nextLabel() === 'Reveal'" (click)="reveal()">Reveal</button>
       }
       @if (page() === 'listen') {
-        <button type="button" class="pill-btn" [disabled]="listening()" aria-label="Play mystery letter" (click)="play({label: 'Mystery letter', letters: [mystery]})">Mystery</button>
+        <button type="button" class="pill-btn" [class.pill-primary]="nextLabel() === 'Mystery'" [disabled]="listening()" aria-label="Play mystery letter" (click)="playMystery()">{{ setDone() ? 'Play again' : rounds().length ? 'Next one' : 'Mystery' }}</button>
       }
     </div>
     @if (revealed()) { <br/><p role="status"><b>SOS!</b> Three short, three long, three short.<br/><br/>It is one continuous distress signal, without letter gaps.</p> }
     @if (page() === 'listen') {
-      <p>Which did you hear?</p><div class="actions">@for (letter of ['K', 'M']; track letter) {
-        <button type="button" class="pill-btn" [disabled]="!canGuess()" (click)="answer.set(letter)">{{ letter }}</button>
+      <p>Which did you hear? <span class="counter">{{ rounds().length }} of {{ mysteryRounds }}</span></p><div class="actions">@for (letter of ['K', 'M']; track letter) {
+        <button type="button" class="pill-btn" [class.pill-primary]="canGuess()" [disabled]="!canGuess()" (click)="guess(letter)">{{ letter }}</button>
       }</div>
-      @if (answer()) { <p role="status">{{ answer() === mystery ? 'That’s it!' : 'That one was ' + mystery + '. Listen to the pair again whenever you like.' }}</p> }
+      @if (setDone()) {
+        <p role="status"><b>You got {{ score() }} of {{ mysteryRounds }}.</b> That was Koch lesson 1.</p>
+      } @else if (answer()) {
+        <p role="status">{{ answer() === mystery() ? 'That’s it!' : 'That one was ' + mystery() + '. Listen to the pair again whenever you like.' }}</p>
+      }
     }
     @if (error()) { <p role="alert">{{ error() }}</p> }
   }

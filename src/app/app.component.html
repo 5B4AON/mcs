@@ -227,10 +227,16 @@
              [class.tx-line]="line.type === 'tx'">{{ mainLinePrefix($index) }}@if (mainPlayParts($index); as m) {<span class="line-text">{{ m.before }}<span class="play-now">{{ m.now }}</span>{{ m.after }}</span>} @else {<span class="line-text">{{ mainLineText(line.text) }}</span>}</span>}}@if (!ebookActive) {<span class="cursor"><app-morse-pattern [pattern]="decoder.currentPattern()" /></span>@for (playing of mainPlayingPatterns; track $index) {<span class="cursor"><app-morse-pattern [pattern]="playing.pattern" /></span>}}</div>
       @if (celebrating) {
         <app-fireworks [launchDelayMs]="fireworksLaunchDelayMs" />
+      } @else if (passCelebrating) {
+        <div class="pass-veil" [class.out]="practice.passFading()"></div>
+        <app-fireworks [launchDelayMs]="350" [shells]="2" (finished)="practice.endPassCelebration()" />
       }
       <app-koch-help-overlay />
       @if (firstRunLine; as line) {
         <div class="first-run-line">{{ line }}</div>
+      }
+      @if (kochStartPrompt; as prompt) {
+        <div class="koch-start-prompt"><span class="ksp-text">{{ prompt }}</span></div>
       }
       @if (ebookActive && ebook.info()?.href) {
         <button class="blur-reveal-btn-main blur-replay-btn-main" [class.above-replay]="sendPracticeActive" [class.beside-column]="!!mainBlurMode" [disabled]="ebook.loading()"
@@ -378,6 +384,12 @@
             <button type="button" class="pill-btn pill-primary" (click)="startLearnFromOffer()">Learn Morse code</button>
             <button type="button" class="pill-btn" (click)="dismissLearnOffer()">Not now</button>
           </div>
+        } @else if (continueOffer()) {
+          <p id="try-morse-title">Welcome back! Koch lesson {{ settings.settings().practiceKochLesson }} is ready.</p>
+          <div class="try-morse-actions">
+            <button type="button" class="pill-btn pill-primary" (click)="continueKoch()">Continue lesson {{ settings.settings().practiceKochLesson }}</button>
+            <button type="button" class="pill-btn" (click)="dismissContinueOffer()">Not now</button>
+          </div>
         } @else {
           <p id="try-morse-title">New to Morse code?<br>Hear what it sounds like in one minute.</p>
           <div class="try-morse-actions">
@@ -417,7 +429,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           </button>
         } @else if (practice.state() === 'finished') {
-          <button #practiceActionButton class="tx-icon-btn tx-ready" (click)="practiceStartOrNext(encoderInput)"
+          <button #practiceActionButton class="tx-icon-btn tx-ready" [class.resume-attention]="practice.kochRetry()" (click)="practiceStartOrNext(encoderInput)"
                   [title]="practice.feedbackMode() === 'typealong' ? practice.typeAlongActionLabel() : 'Next sequence'"
                   [attr.aria-label]="practice.feedbackMode() === 'typealong' ? practice.typeAlongActionLabel() : 'Next sequence'">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="7 3 21 12 7 21 7 3"/></svg>

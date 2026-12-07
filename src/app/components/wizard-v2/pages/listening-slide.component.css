@@ -26,7 +26,20 @@ svg { color: #8cf; width: 100%; max-height: 4rem; }
 figure { margin: 0 .4rem; font-size: .85rem; }
 figure span { display: block; margin: auto; height: 5.6rem; }
 .straight { width: 5.544rem; background: url('/morse-key-sprite.webp') center top / 100% 200%; }
-.paddles { width: 8.96rem; background: url('/morse-paddle-sprite.webp') center top / 100% 400%; }
+.paddles { position: relative; width: 8.96rem; background: url('/morse-paddle-sprite.webp') center top / 100% 400%; }
+/* The pictures can be tapped: the key sounds while held, each paddle half makes one dit or dah */
+button.tap, .half {
+  border: 0; padding: 0; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none;
+}
+button.tap { display: block; margin: auto; height: 5.6rem; background-color: transparent; }
+.half { position: absolute; top: 0; bottom: 0; width: 50%; background: transparent; }
+.half.left { left: 0; }
+.half.right { right: 0; }
+.tap:focus-visible, .half:focus-visible { outline: 2px solid #8cf; outline-offset: 2px; }
+.try-it { text-align: center; color: #fc6; font-size: .85rem; }
+.name-field { display: block; margin: .4rem 0; }
+.name-field input { display: block; width: 100%; box-sizing: border-box; margin-top: .3rem; text-transform: uppercase; }
+.counter { opacity: .75; margin-left: .4rem; }
 @media (prefers-reduced-motion: no-preference) {
   [data-contact="straight"] .straight { background-position: center bottom; }
   [data-contact="dit"] .paddles { background-position: center 33.333%; }

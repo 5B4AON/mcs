@@ -2,7 +2,7 @@
  * Morse Code Studio
  */
 
-import { Component, OnDestroy, computed, inject, input, signal } from '@angular/core';
+import { Component, OnDestroy, computed, effect, inject, input, output, signal } from '@angular/core';
 import { MORSE_TABLE, adjustGapTimings, timingsFromWpm } from '../../../morse-table';
 import { AppSettings, SettingsService } from '../../../services/settings.service';
 import { cwDecoderOn } from '../../../services/cw-decoder-state';
@@ -13,6 +13,15 @@ interface Sample {
   letters: string[];
   spaced?: boolean;
 }
+
+/** Pages that have sound examples (the wizard asks, to lead with the sound button until something has been played) */
+const PAGES_WITH_SOUND = ['mystery', 'silence', 'carrier', 'hands', 'name', 'calling', 'listen', 'koch', 'pace'];
+export function slideHasSound(page: string): boolean {
+  return PAGES_WITH_SOUND.includes(page);
+}
+
+/** How many mystery letters make a set in the Learn listening slide */
+const MYSTERY_ROUNDS = 5;
 
 const SAMPLES: Record<string, Sample[]> = {
   mystery: [{ label: 'Listen', letters: ['<SOS>'] }],
@@ -35,17 +44,49 @@ const SAMPLES: Record<string, Sample[]> = {
 export class ListeningSlideComponent implements OnDestroy {
   readonly page = input.required<string>();
   readonly settings = input.required<AppSettings>();
+  /**
+   * Whether the slide's buttons have all been pressed once, in order, and nothing waits for an answer: then the wizard's
+   * Next is the green button. Until then the one button to press next is green here.
+   */
+  readonly ready = output<boolean>();
+  /** The buttons pressed so far (by label) */
+  private readonly pressed = signal<ReadonlySet<string>>(new Set());
+  /** The buttons of this slide in the order they are meant to be pressed */
+  private readonly sequence = computed<string[]>(() => {
+    const labels = this.samples().map(sample => sample.label);
+    if (this.page() === 'mystery') labels.push('Reveal');
+    if (this.page() === 'listen') labels.push('Mystery');
+    return labels;
+  });
+  /** The next button to press: it is the green one */
+  readonly nextLabel = computed(() => this.sequence().find(label => !this.pressed().has(label)) ?? '');
+  private readonly readyEffect = effect(() => {
+    const ready = slideHasSound(this.page()) && this.nextLabel() === '' && !this.canGuess();
+    this.ready.emit(ready);
+  });
   readonly roundHint = computed(() => kochRoundsHint(this.settings()));
-  readonly samples = computed(() => SAMPLES[this.page()] ?? []);
+  /** The name typed on the "Type your name" slide */
+  readonly name = signal('');
+  /** The letters and digits of the name (anything else has no Morse code here and is skipped) */
+  readonly nameLetters = computed(() => [...this.name().toUpperCase()].filter(ch => /^[A-Z0-9]$/.test(ch)));
+  readonly samples = computed<Sample[]>(() => this.page() === 'name'
+    ? [{ label: 'Hear it', letters: this.nameLetters() }]
+    : (SAMPLES[this.page()] ?? []));
   readonly current = signal<Sample | null>(null);
   readonly revealed = signal(false);
-  readonly mystery = Math.random() < 0.5 ? 'K' : 'M';
+  /** The mystery letter of the Learn slide: a new one on every press, five in a row */
+  readonly mystery = signal<'K' | 'M'>(Math.random() < 0.5 ? 'K' : 'M');
+  readonly rounds = signal<boolean[]>([]);
+  readonly score = computed(() => this.rounds().filter(Boolean).length);
+  readonly mysteryRounds = MYSTERY_ROUNDS;
+  readonly setDone = computed(() => this.rounds().length >= MYSTERY_ROUNDS);
   readonly answer = signal('');
   readonly canGuess = signal(false);
   readonly playing = signal(false);
   readonly error = signal('');
   readonly trace = computed(() => {
-    const sample = this.current() ?? this.samples()[0];
+    // The name slide follows what is typed until it plays
+    const sample = this.page() === 'name' && !this.playing() ? this.samples()[0] : (this.current() ?? this.samples()[0]);
     if (!sample) return [];
     const s = this.settings();
     const speed = this.page() === 'pace' ? s.encoderWpm : this.page() === 'mystery' ? 15 : 18;
@@ -72,10 +113,132 @@ export class ListeningSlideComponent implements OnDestroy {
   readonly listening = computed(() => cwDecoderOn(this.live.settings()) || this.live.settings().micBiasInputEnabled);
   private context?: AudioContext;
 
+  /** The mystery button: a new random letter every time; after a set of five it starts a new set. */
+  async playMystery(): Promise<void> {
+    if (this.setDone()) this.rounds.set([]);
+    const letter: 'K' | 'M' = Math.random() < 0.5 ? 'K' : 'M';
+    this.mystery.set(letter);
+    this.markPressed('Mystery');
+    await this.play({ label: 'Mystery letter', letters: [letter] });
+  }
+
+  /** The answer to the mystery letter, scored in the set of five */
+  guess(letter: string): void {
+    if (!this.canGuess()) return;
+    this.answer.set(letter);
+    this.canGuess.set(false);
+    this.rounds.update(rounds => [...rounds, letter === this.mystery()]);
+  }
+
+  private markPressed(label: string): void {
+    if (!this.pressed().has(label)) this.pressed.update(set => new Set(set).add(label));
+  }
+
+  /** The Reveal button of the first slide */
+  reveal(): void {
+    this.revealed.set(true);
+    this.markPressed('Reveal');
+  }
+
+  // ---- Tapping the key and the paddles (Two ways to send one letter) ----
+
+  /** Which tool is being tapped now ('' = none), drawn pressed */
+  readonly held = signal<'' | 'straight' | 'dit' | 'dah'>('');
+  private tapContext?: AudioContext;
+  private tapGain?: GainNode;
+  private tapTimer = 0;
+
+  private async tapTone(on: boolean): Promise<void> {
+    if (this.listening()) return;
+    if (!this.tapContext) {
+      const context = new AudioContext();
+      const osc = context.createOscillator();
+      const gain = context.createGain();
+      osc.frequency.value = 650;
+      gain.gain.value = 0;
+      osc.connect(gain).connect(context.destination);
+      osc.start();
+      this.tapContext = context;
+      this.tapGain = gain;
+    }
+    if (this.tapContext.state !== 'running') await this.tapContext.resume();
+    const now = this.tapContext.currentTime;
+    this.tapGain!.gain.cancelScheduledValues(now);
+    this.tapGain!.gain.setTargetAtTime(on ? 1 : 0, now, .004);
+  }
+
+  /** Straight key: the tone lasts as long as the key is held */
+  pressKey(event: Event): void {
+    event.preventDefault();
+    if (this.held() === 'straight') return;
+    this.held.set('straight');
+    void this.tapTone(true);
+  }
+
+  releaseKey(): void {
+    if (this.held() !== 'straight') return;
+    this.held.set('');
+    void this.tapTone(false);
+  }
+
+  private readonly paddlesDown = new Set<'dit' | 'dah'>();
+  private lastElement: 'dit' | 'dah' | null = null;
+  private keying = false;
+  private gone = false;
+
+  /**
+   * Paddle: like an electronic keyer, holding a paddle repeats its element, timed for you (a dah is three dits, a dit of
+   * silence follows each element), and squeezing both alternates dits and dahs. Letting go ends it after the element.
+   */
+  tapPaddle(element: 'dit' | 'dah', event: Event): void {
+    event.preventDefault();
+    this.paddlesDown.add(element);
+    if (!this.keying) void this.keyPaddles();
+  }
+
+  releasePaddle(element: 'dit' | 'dah'): void {
+    this.paddlesDown.delete(element);
+  }
+
+  private pause(ms: number): Promise<void> {
+    return new Promise(resolve => { this.tapTimer = window.setTimeout(resolve, ms); });
+  }
+
+  private async keyPaddles(): Promise<void> {
+    this.keying = true;
+    const dit = timingsFromWpm(18).dit;
+    try {
+      while (this.paddlesDown.size && !this.gone) {
+        const element: 'dit' | 'dah' = this.paddlesDown.size > 1
+          ? (this.lastElement === 'dit' ? 'dah' : 'dit')
+          : [...this.paddlesDown][0];
+        this.lastElement = element;
+        this.held.set(element);
+        await this.tapTone(true);
+        await this.pause(element === 'dit' ? dit : dit * 3);
+        this.held.set('');
+        await this.tapTone(false);
+        await this.pause(dit);
+      }
+    } finally {
+      this.held.set('');
+      this.lastElement = null;
+      this.keying = false;
+    }
+  }
+
+  /** Space or Enter works the key like a press */
+  keyKeydown(event: KeyboardEvent): void {
+    if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) this.pressKey(event);
+  }
+  keyKeyup(event: KeyboardEvent): void {
+    if (event.key === ' ' || event.key === 'Enter') this.releaseKey();
+  }
+
   /** Play exactly the marks drawn in the diagram, on the system output after a click. */
   async play(sample: Sample): Promise<void> {
     this.stop();
-    if (this.listening()) return;
+    if (this.listening() || !sample.letters.length) return;
     this.canGuess.set(false);
     this.answer.set('');
     this.current.set(sample);
@@ -107,6 +270,7 @@ export class ListeningSlideComponent implements OnDestroy {
       const silentTail = .1 + (context.baseLatency ?? 0) + (context.outputLatency ?? 0);
       osc.stop(lastMarkEnd + silentTail);
       this.playing.set(true);
+      this.markPressed(sample.label);
       this.canGuess.set(sample.label === 'Mystery letter');
       const clock = context;
       const follow = () => {
@@ -132,5 +296,13 @@ export class ListeningSlideComponent implements OnDestroy {
     if (ctx && ctx.state !== 'closed') void ctx.close();
   }
 
-  ngOnDestroy(): void { this.stop(); }
+  ngOnDestroy(): void {
+    this.gone = true;
+    this.paddlesDown.clear();
+    this.stop();
+    window.clearTimeout(this.tapTimer);
+    const ctx = this.tapContext;
+    this.tapContext = undefined;
+    if (ctx && ctx.state !== 'closed') void ctx.close();
+  }
 }

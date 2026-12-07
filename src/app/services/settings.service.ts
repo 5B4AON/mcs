@@ -2,8 +2,9 @@
  * Morse Code Studio
  */
 
-import { Injectable, signal, computed, effect } from '@angular/core';
+import { Injectable, signal, computed, effect, inject } from '@angular/core';
 import { timingsFromWpm, registerCustomProsigns } from '../morse-table';
+import { AudioDeviceService } from './audio-device.service';
 import { DEFAULT_FULLSCREEN_FONT, FULLSCREEN_FONTS, FullscreenFontId } from '../fullscreen-fonts';
 import {
   MEDIA_ACTIONS, MediaAction, mergeFieldRules, PADDLE_MODES, PaddleMode, SettingsFieldRules,
@@ -400,6 +401,20 @@ export class SettingsService {
     }
     this.savedBaseline = { ...this.savedBaseline, ...patch };
     this.refreshDirty();
+  }
+
+  private readonly deviceService = inject(AudioDeviceService);
+
+  /**
+   * Like `updateAndPersist()`, and when this device has no saved profile yet the profile is created (the whole live
+   * settings are saved), so progress made on the main screen is kept without a visit to Settings. Without a device
+   * fingerprint (no profile can exist yet) the change stays in memory.
+   */
+  updateAndSaveProfile(patch: Partial<AppSettings>): void {
+    this.update(patch);
+    if (!this.currentFingerprint()) return;
+    if (this.savedBaseline) this.updateAndPersist(patch);
+    else this.save(this.deviceService.inputDevices(), this.deviceService.outputDevices());
   }
 
   /** Unsaved changes exist only while the live settings differ from the saved profile, so undoing a change by hand clears the flag */

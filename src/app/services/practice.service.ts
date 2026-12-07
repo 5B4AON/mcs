@@ -19,7 +19,8 @@ import { PracticeFeedback, alignPractice, practiceAccuracy } from './practice-sc
 import { effectivePracticeFeedbackMode } from '../components/settings-items/practice/practice-item.model';
 import { ReplayUnit, lastReplayPart } from './replay-units';
 import { replayMarkRange } from './replay-mark';
-import { kochRecommendation } from '../components/settings-items/practice/practice-ui.utils';
+import { markKochStarted } from './koch-course';
+import { KOCH_ADVANCE_ACCURACY, kochRecommendation } from '../components/settings-items/practice/practice-ui.utils';
 
 export type { PracticeFeedback } from './practice-scoring';
 
@@ -94,13 +95,49 @@ export class PracticeService {
   /** Whether a multi-round briefing or summary is on screen (only those stages show prompt text) */
   readonly promptShowing = computed(() => this.sessionStage() === 'briefing' || this.sessionStage() === 'summary');
 
+  /** A Copy practice result (a round's feedback or the session summary) is on screen */
+  readonly resultShown = computed(() => this.feedback().length > 0 || this.sessionStage() === 'summary');
+
+  /** The accuracy of the result on screen (a round, or the average of a session), or null when no result is shown */
+  private readonly resultAccuracy = computed<number | null>(() => {
+    if (this.sessionStage() === 'summary') return this.averageRoundScore();
+    return !this.isMultiRoundTypeAlong() && this.feedback().length > 0 ? this.accuracy() : null;
+  });
+
   /** The result on screen completes the last Koch lesson with a recommendation to celebrate (drives the fireworks) */
   readonly kochFinished = computed(() => {
-    const accuracy = this.sessionStage() === 'summary'
-      ? this.averageRoundScore()
-      : (!this.isMultiRoundTypeAlong() && this.feedback().length > 0 ? this.accuracy() : 0);
-    return kochRecommendation(this.settings.settings(), accuracy)?.kind === 'complete';
+    const accuracy = this.resultAccuracy();
+    return accuracy !== null && kochRecommendation(this.settings.settings(), accuracy)?.kind === 'complete';
   });
+
+  /** The result on screen is a Koch pass (above 90 %, not the last lesson) */
+  readonly kochPassed = computed(() => {
+    const accuracy = this.resultAccuracy();
+    return accuracy !== null && kochRecommendation(this.settings.settings(), accuracy)?.kind === 'next';
+  });
+
+  /** The result on screen is a Koch round below the pass mark: playing it again is the main next step */
+  readonly kochRetry = computed(() => {
+    const accuracy = this.resultAccuracy();
+    return accuracy !== null && this.settings.settings().practiceContentMode === 'koch' && accuracy <= KOCH_ADVANCE_ACCURACY;
+  });
+
+  /** The fireworks (two shells, one after the other) and the dark veil behind them for a Koch pass; they follow each new pass */
+  readonly passCelebration = signal(false);
+  /** The show has ended: the veil fades out before it is removed */
+  readonly passFading = signal(false);
+  private passTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** The three shells have faded: the veil fades out, then the celebration is over. */
+  endPassCelebration(): void {
+    if (!this.passCelebration() || this.passFading()) return;
+    this.passFading.set(true);
+    if (this.passTimer) clearTimeout(this.passTimer);
+    this.passTimer = setTimeout(() => {
+      this.passCelebration.set(false);
+      this.passFading.set(false);
+    }, 450);
+  }
 
   /** Unweighted average of the completed round percentages */
   readonly averageRoundScore = computed(() => {
@@ -149,6 +186,18 @@ export class PracticeService {
     private countdown: StartCountdownService,
     private ebook: EbookService,
   ) {
+    // A pass on the result shows the two-shell show; a new round or a new lesson ends it
+    effect(() => {
+      const passed = this.kochPassed();
+      untracked(() => {
+        if (this.passTimer) clearTimeout(this.passTimer);
+        this.passTimer = null;
+        this.passFading.set(false);
+        this.passCelebration.set(passed);
+        // A safety net: the show reports its own end
+        if (passed) this.passTimer = setTimeout(() => this.endPassCelebration(), 9000);
+      });
+    });
     // The reader follows the character that is sounding, and the encoder is topped up as it plays
     effect(() => {
       const sent = this.encoder.sentIndex();
@@ -179,6 +228,7 @@ export class PracticeService {
   }
 
   private begin(): void {
+    if (this.settings.settings().practiceContentMode === 'koch') markKochStarted();
     if (this.settings.settings().practiceContentMode === 'ebook') {
       this.beginEbook();
       return;
@@ -390,7 +440,9 @@ export class PracticeService {
    * state, so the next Start plays the new lesson. Starts no output.
    */
   goToKochLesson(lesson: number): void {
-    this.settings.update({ practiceKochLesson: lesson });
+    // Kept at once on this device (a profile is created when there is none)
+    this.settings.updateAndSaveProfile({ practiceKochLesson: lesson });
+    markKochStarted();
     this.abort();
     this.referenceText.set('');
     this.displayBuffers.clearAll();
@@ -426,7 +478,7 @@ export class PracticeService {
       return this.state() === 'finished' && this.feedback().length === 0
         ? 'Validate'
         : this.state() === 'finished'
-          ? 'Next sequence'
+          ? (this.kochRetry() ? 'Play again' : 'Next sequence')
           : 'Start';
     }
     switch (this.sessionStage()) {

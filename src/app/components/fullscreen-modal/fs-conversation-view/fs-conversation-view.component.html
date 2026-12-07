@@ -146,6 +146,9 @@
 }
 @if (celebrating) {
   <app-fireworks />
+} @else if (passCelebrating) {
+  <div class="pass-veil" [class.out]="practice.passFading()"></div>
+  <app-fireworks [launchDelayMs]="350" [shells]="2" (finished)="practice.endPassCelebration()" />
 } @else if (showEmojiActive) {
   <app-fireworks [launchDelayMs]="0" />
 }
@@ -326,9 +329,9 @@
     </button>
     }
   } @else if (practiceView) {
-    <button class="fs-float-btn fs-float-play" [class.resume-attention]="practice.awaitingResume()" (click)="practiceAction()"
-            [title]="encoder.replayPending() ? (encoder.isSending() ? 'Pause replay' : 'Resume replay') : practiceUi.practiceActionLabel(practice.state(), settings.settings(), practice.feedback().length > 0)"
-            [attr.aria-label]="encoder.replayPending() ? (encoder.isSending() ? 'Pause replay' : 'Resume replay') : practiceUi.practiceActionLabel(practice.state(), settings.settings(), practice.feedback().length > 0)">
+    <button class="fs-float-btn fs-float-play" [class.resume-attention]="practice.awaitingResume() || practice.kochRetry()" (click)="practiceAction()"
+            [title]="encoder.replayPending() ? (encoder.isSending() ? 'Pause replay' : 'Resume replay') : practiceUi.practiceActionLabel(practice.state(), settings.settings(), practice.feedback().length > 0, practice.kochRetry())"
+            [attr.aria-label]="encoder.replayPending() ? (encoder.isSending() ? 'Pause replay' : 'Resume replay') : practiceUi.practiceActionLabel(practice.state(), settings.settings(), practice.feedback().length > 0, practice.kochRetry())">
       @if (ebookView && practice.state() === 'playing') {
         <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
       } @else {

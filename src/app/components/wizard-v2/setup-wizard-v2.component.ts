@@ -51,7 +51,8 @@ import { WizardPreferencesService } from '../../services/wizard-preferences.serv
 import { flowForGoal } from './flows/flow-registry';
 import { BackdropClickDirective } from '../backdrop-click.directive';
 import { PracticeService } from '../../services/practice.service';
-import { ListeningSlideComponent } from './pages/listening-slide.component';
+import { KochHelpService } from '../../services/koch-help.service';
+import { ListeningSlideComponent, slideHasSound } from './pages/listening-slide.component';
 
 /** Where the user is: answering steps or reviewing. */
 type Stage = 'steps' | 'review';
@@ -103,6 +104,7 @@ export class SetupWizardV2Component implements OnInit, AfterViewInit, OnDestroy 
 
   readonly settings = inject(SettingsService);
   private readonly practice = inject(PracticeService);
+  private readonly kochHelp = inject(KochHelpService);
   private readonly clear = inject(ClearService);
   readonly presets = inject(PresetService);
   private readonly wizardLevel = inject(WizardLevelService);
@@ -123,6 +125,27 @@ export class SetupWizardV2Component implements OnInit, AfterViewInit, OnDestroy 
     const goal = this.engine()?.flow.goal;
     return goal === 'learn' || goal === 'discover' ? goal : null;
   });
+  /** Lesson slides whose buttons have all been pressed in turn (each slide leads with the next button to press, then Next does) */
+  private readonly readySlides = signal<ReadonlySet<string>>(new Set());
+  /** The step whose "Adjust" questions are open */
+  readonly adjustOpen = signal<string | null>(null);
+
+  setSlideReady(id: string, ready: boolean): void {
+    this.readySlides.update(set => {
+      if (set.has(id) === ready) return set;
+      const next = new Set(set);
+      if (ready) next.add(id); else next.delete(id);
+      return next;
+    });
+  }
+
+  /** Next is the green button, except on a lesson slide with sound examples that have not been played yet */
+  nextLeads(): boolean {
+    if (!this.lesson() || this.stage() !== 'steps') return true;
+    const id = this.engine()?.step().id;
+    return !id || !slideHasSound(id) || this.readySlides().has(id);
+  }
+
   readonly proposedSettings = computed(() => ({ ...this.scope.value(), ...this.engine()?.applyPatch() }));
   readonly flowTitle = signal('');
   readonly confirmDiscard = signal(false);
@@ -194,6 +217,8 @@ export class SetupWizardV2Component implements OnInit, AfterViewInit, OnDestroy 
 
   private startFlow(flow: WizardFlow): void {
     this.scope.seed(this.settings.settings());
+    this.readySlides.set(new Set());
+    this.adjustOpen.set(null);
     this.engine.set(new WizardEngine(flow, this.scope, id => ITEM_REGISTRY[id].descriptor, mappingKind, this.wizardLevel.level(), this.wizardPreferences.all()));
     this.flowTitle.set(flow.title);
     this.presetNotice.set('');
@@ -470,7 +495,10 @@ export class SetupWizardV2Component implements OnInit, AfterViewInit, OnDestroy 
     if (engine.flow.goal === 'learn') {
       if (engine.validateFlow().length) return;
       this.practice.reset();
-      this.settings.update(engine.applyPatch());
+      // The course setup is kept at once on this device, so it is still there on the next visit
+      this.settings.updateAndSaveProfile(engine.applyPatch());
+      // The guide has just played this lesson's sounds: the first Start goes straight into the round
+      this.kochHelp.skipIntroduction('copy');
       this.applied = true;
       this.tryRequested.emit('practice');
       return;

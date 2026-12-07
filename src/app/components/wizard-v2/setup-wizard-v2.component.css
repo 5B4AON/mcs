@@ -404,3 +404,8 @@
   gap: .5rem;
   margin-top: .75rem;
 }
+
+/* The pill that opens a step's recommended-setup questions */
+.adjust-pill {
+  margin: .5rem 0;
+}
