@@ -15,6 +15,7 @@ import { MidiOutputService } from './midi-output.service';
 import { LoopDetectionService } from './loop-detection.service';
 import { LensService } from './lens.service';
 import { SendPracticeGateService } from './send-practice-gate.service';
+import { AudioGateService } from './audio-gate.service';
 import {
   analyseElements, MAX_ELEMENT_MS, MIN_ELEMENT_MS, pushElement, unitFromDitDah,
 } from './decoder-calibration';
@@ -82,6 +83,8 @@ interface DecoderPipeline {
   fromMidi: boolean;
   fromSerial: boolean;
   fromFile: boolean;
+  /** The key-down that is going on was dropped because sound was being turned on; its key-up is dropped too */
+  swallowed: boolean;
   name: string;
   color: string;
   keyDownTime: number;
@@ -266,6 +269,7 @@ export class MorseDecoderService {
     private loopDetection: LoopDetectionService,
     private lens: LensService,
     private sendPracticeGate: SendPracticeGateService,
+    private audioGate: AudioGateService,
   ) {
     this.resetCalibration();
   }
@@ -307,6 +311,14 @@ export class MorseDecoderService {
    */
   onKeyDown(path: InputPath, source: 'rx' | 'tx', opts?: DecoderKeyOptions): void {
     const pipeline = this.getOrCreatePipeline(path, source, opts);
+    // A local key pressed while sound is stopped turns the sound on and is itself dropped (no silent stray letter);
+    // received signals (microphone, camera, MIDI and serial input, a file) never do
+    const isReceiveInput = path === 'cwAudio' || path === 'camera' || pipeline.fromMidi || pipeline.fromSerial || pipeline.fromFile;
+    pipeline.swallowed = !isReceiveInput && this.audioGate.needsWake(source);
+    if (pipeline.swallowed) {
+      void this.audioGate.ensureSound();
+      return;
+    }
     const now = performance.now();
     this.keyDown$.next({ path, fromFile: pipeline.fromFile });
 
@@ -405,6 +417,10 @@ export class MorseDecoderService {
    */
   onKeyUp(path: InputPath, source: 'rx' | 'tx', opts?: DecoderKeyOptions): void {
     const pipeline = this.getOrCreatePipeline(path, source, opts);
+    if (pipeline.swallowed) {
+      pipeline.swallowed = false;
+      return;
+    }
     const now = performance.now();
     if (pipeline.keyDownTime === 0) return;
 
@@ -558,6 +574,7 @@ export class MorseDecoderService {
         fromMidi: opts?.fromMidi ?? false,
         fromSerial: opts?.fromSerial ?? false,
         fromFile: opts?.fromFile ?? false,
+        swallowed: false,
         name: opts?.name ?? '',
         color: opts?.color ?? '',
         keyDownTime: 0,

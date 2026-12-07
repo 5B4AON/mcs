@@ -5,6 +5,7 @@
 import { Injectable, computed, effect, signal, untracked } from '@angular/core';
 import { SettingsService } from './settings.service';
 import { MorseEncoderService } from './morse-encoder.service';
+import { AudioGateService } from './audio-gate.service';
 import { MORSE_TABLE } from '../morse-table';
 import { kochNewChars } from '../data/koch-lessons';
 
@@ -84,6 +85,7 @@ export class KochHelpService {
   constructor(
     private settings: SettingsService,
     private encoder: MorseEncoderService,
+    private audioGate: AudioGateService,
   ) {
     encoder.replayCompleted$.subscribe(() => this.onCompleted());
     // A replay that ends without completing was stopped or cleared: close the overlay
@@ -177,6 +179,19 @@ export class KochHelpService {
   }
 
   private play(lesson: number, kind: KochHelpKind): boolean {
+    // With sound stopped it is turned on first; the help plays when it is audible. A wait that ends without
+    // sound leaves the introduction unplayed, so it is offered again.
+    if (this.audioGate.needsWake()) {
+      void this.audioGate.ensureSound().then(ok => {
+        if (ok) this.playNow(lesson, kind);
+        else this.introduced.delete(this.key(kind));
+      });
+      return true;
+    }
+    return this.playNow(lesson, kind);
+  }
+
+  private playNow(lesson: number, kind: KochHelpKind): boolean {
     const chars = [...kochNewChars(lesson)];
     // Send practice plays at the speed the learner keys at, as it is the hint for what to key
     const wpm = kind === 'send' ? this.settings.settings().keyerWpm : null;

@@ -16,9 +16,28 @@
   launches are instant with or without an internet connection.
 </p>
 
+@if (installedNote; as note) {
+  <div class="example-box">
+    <div class="example-title">Already installed</div>
+    <p>{{ note }}</p>
+  </div>
+}
+@if (installHint.canPrompt()) {
+  <p>
+    Your browser offers to install the app now:
+    <button type="button" class="pill-btn pill-primary" (click)="installHint.install()">Install the app</button>
+  </p>
+}
+
 <!-- 2.2 Installing on Mobile -->
 <h2 id="s2-2">2.2 &nbsp;Installing on Mobile</h2>
 
+@if (installedNote; as note) {
+  <div class="example-box">
+    <div class="example-title">Already installed</div>
+    <p>{{ note }}</p>
+  </div>
+}
 
 <h3>Android (Chrome / Edge / Brave)</h3>
 <ol>
@@ -58,18 +77,24 @@
 </p>
 
 <p>
-  <strong>Install hint.</strong> On a phone or tablet where the app is not yet
-  installed, the <em>Try Morse</em> guide on the main screen shows a yellow
-  button: <strong>Use it as an app</strong> on Android, where it opens the
-  browser's install dialog (with a <em>More in Help</em> link beside it), and
-  <strong>Add to Home Screen</strong> on iPhone and iPad, where it opens these
-  steps, because Safari has no install button to call. The
-  hint never appears in the installed app. After you close the guide it stays
-  closed; reopen it from the main menu with <em>Try Morse</em>.
+  <strong>Install button.</strong> When your browser offers to install the app
+  (Chrome or Edge, on Android and on a computer), an <em>Install the app</em>
+  button appears at the end of section 2.1 and opens the browser's own
+  install dialog. On iPhone and iPad Safari has no install button for a page
+  to call, so use the Share steps above. Nothing appears once the app is
+  installed. Install the app only once, from one place: from Google Play or
+  to the Home screen, not both.
 </p>
 
 <!-- 2.3 Installing on Desktop -->
 <h2 id="s2-3">2.3 &nbsp;Installing on Desktop</h2>
+
+@if (installedNote; as note) {
+  <div class="example-box">
+    <div class="example-title">Already installed</div>
+    <p>{{ note }}</p>
+  </div>
+}
 
 
 <p>Open this address in Chrome, Edge or another Chromium browser (these also support

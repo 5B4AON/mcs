@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit, HostBinding, HostListener, NgZone, computed, effect, inject, untracked } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit, HostBinding, HostListener, NgZone, computed, effect, inject, signal, untracked } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription, merge } from 'rxjs';
 import type { PaddleContactEvent } from './services/paddle-contacts';
@@ -35,7 +36,6 @@ import { HelpLinkService } from './services/help-link.service';
 import { WakeLockService } from './services/wake-lock.service';
 import { AutoFullscreenService } from './services/auto-fullscreen.service';
 import { ViewportService } from './services/viewport.service';
-import { InstallHintService } from './services/install-hint.service';
 import { ClearService } from './services/clear.service';
 import { PracticeService } from './services/practice.service';
 import { SendPracticeService } from './services/send-practice.service';
@@ -52,6 +52,10 @@ import { MorsePatternComponent } from './components/morse-pattern/morse-pattern.
 import { KochHelpOverlayComponent } from './components/koch-help-overlay/koch-help-overlay.component';
 import { KochHelpService } from './services/koch-help.service';
 import { StartCountdownService } from './services/start-countdown.service';
+import { AudioGateService } from './services/audio-gate.service';
+import { INSTALLED_AS_KEY } from './services/install-hint.service';
+import { TYPING_CAPTION, TypingCaption } from './services/typing-mode-caption';
+import { AudioWaitDialogComponent } from './components/audio-wait-dialog/audio-wait-dialog.component';
 import { MediaControl, isTouchDevice } from './services/settings-common';
 import { FireworksComponent, MAIN_LAUNCH_DELAY_MS } from './components/fireworks/fireworks.component';
 import { CollapseDirective } from './components/collapse.directive';
@@ -95,9 +99,14 @@ import * as sendPracticeUi from './components/settings-items/send-practice/send-
  *  - MorseEncoderService ? AudioOutputService + SerialKeyOutputService
  *  - All settings changes ? SettingsService ? auto-persisted profiles
  */
+/** Device flags of the first-run experience (issue #166 WP04) */
+const FIRST_RUN_DONE_KEY = 'mcsFirstRunDone';
+const LEARN_OFFERED_KEY = 'mcsLearnOffered';
+const FIRST_RUN_HINT_DONE_KEY = 'mcsFirstRunHintDone';
+
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, CollapseDirective, MorsePatternComponent, KochHelpOverlayComponent, SendPromptComponent, EbookReaderComponent, BookDialogComponent, CwScopeComponent, AudioFilePlayerComponent, PracticeNextLessonComponent, PracticeCompareComponent, FireworksComponent, MorseSpeedsComponent, ConfirmDialogComponent, FlashlightScreenComponent, HelpComponent, SettingsModalComponent, FullscreenModalComponent, SymbolsRefComponent, SetupWizardV2Component, GoalNavigatorModalComponent],
+  imports: [FormsModule, NgTemplateOutlet, CollapseDirective, MorsePatternComponent, KochHelpOverlayComponent, SendPromptComponent, EbookReaderComponent, BookDialogComponent, CwScopeComponent, AudioFilePlayerComponent, PracticeNextLessonComponent, PracticeCompareComponent, FireworksComponent, MorseSpeedsComponent, ConfirmDialogComponent, AudioWaitDialogComponent, FlashlightScreenComponent, HelpComponent, SettingsModalComponent, FullscreenModalComponent, SymbolsRefComponent, SetupWizardV2Component, GoalNavigatorModalComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
@@ -106,6 +115,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly cwControl = inject(CwDecoderControlService);
   private readonly cameraControl = inject(CameraDecoderControlService);
   private readonly cameraInput = inject(CameraInputService);
+  readonly audioGate = inject(AudioGateService);
+  /** The caption beside the Send on Enter / Live switch after a flip */
+  readonly typingCaption = new TypingCaption();
   readonly cameraService = inject(CameraService);
   readonly practiceUi = practiceUi;
   readonly sendPracticeUi = sendPracticeUi;
@@ -182,13 +194,23 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     return { sounding: buffer.slice(index, endIdx), rest: buffer.slice(endIdx) };
   });
 
-  /** Whether the first-use Morse guide is visible */
+  /** Whether the first-use card ("Start here") is visible */
   showTryMorseGuide = true;
-  /** The Try Morse example was loaded and not sent yet: the send button pulses */
-  tryExamplePending = false;
+  /**
+   * First run: nothing has been played on this device yet (no saved profile, card never dismissed, no first success).
+   * While it lasts the header shows only the essentials. It ends with the card or the first success.
+   */
+  readonly firstRun = signal(false);
+  /** The line on the empty output: it stays until the first success, whatever the card did */
+  readonly firstRunHint = signal(false);
+  /** After the first success the card offers the next step, Learn Morse code (once per device) */
+  readonly learnOffer = signal(false);
+  private learnOffered = false;
+  private learnOfferTimer: ReturnType<typeof setTimeout> | null = null;
+  private messageWasSending = false;
 
-  /** Active confirmation action for example replacement or external TX */
-  tryMorseConfirmAction: 'replace' | 'external-send' | 'live-send' | 'replay' | null = null;
+  /** Active confirmation action for external TX */
+  tryMorseConfirmAction: 'external-send' | 'live-send' | 'replay' | null = null;
   /** Line waiting for the external-send confirmation of a replay */
   private pendingReplay: ReplayRequest = { text: '', shown: null };
   tryMorseConfirmMessage = '';
@@ -238,17 +260,16 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   @HostBinding('class.sprite-fit')
   get spriteShown(): boolean {
     return this.settings.settings().spriteButtonEnabled && !this.mainPracticeActive
-      && !this.showTryMorseGuide && this.spriteReady;
+      && this.spriteReady;
   }
 
   /**
-   * True when no touch keyer sprite is meant to be on the main screen (the touch keyer is off, Copy practice, or the
-   * Try Morse guide is open). The CSS then lets the output panel and the text box grow to use the whole height of
+   * True when no touch keyer sprite is meant to be on the main screen (the touch keyer is off or Copy practice). The CSS then lets the output panel and the text box grow to use the whole height of
    * the screen (`fill-fit`); while the sprite is still waiting to appear the layout stays as it is, so nothing jumps.
    */
   @HostBinding('class.fill-fit')
   get fillFit(): boolean {
-    return !(this.settings.settings().spriteButtonEnabled && !this.mainPracticeActive && !this.showTryMorseGuide);
+    return !(this.settings.settings().spriteButtonEnabled && !this.mainPracticeActive);
   }
 
   private subs: Subscription[] = [];
@@ -321,7 +342,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     private startCountdown: StartCountdownService,
     private sendPracticeGate: SendPracticeGateService,
     public viewport: ViewportService,
-    public installHint: InstallHintService,
     public clear: ClearService,
   ) {
     // Unsaved settings put a guard entry under Back (see `ensureGuard`); saving or reverting lifts a "Leave" answer
@@ -337,9 +357,19 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       this.correctHostHeight();
     });
 
-    // The example has been sent: the send button stops pulsing
+    // The first message that finishes sending is the first success (the offer waits until typing has paused)
     effect(() => {
-      if (this.encoder.isSending()) this.tryExamplePending = false;
+      const sending = this.encoder.isSending() && !this.encoder.replayMode();
+      untracked(() => {
+        if (sending) this.clearLearnOfferTimer();
+        else if (this.messageWasSending && this.firstRunHint() && this.encoder.sentIndex() > 0
+            && this.soundHeard(this.settings.settings().encoderSource)) {
+          // In Send on Enter nothing is left to type: put a phone keyboard away at once so the offer is not hidden behind it
+          if (this.settings.settings().encoderMode === 'enter' && isTouchDevice()) this.releaseTextFocus();
+          this.onFirstSuccess(500);
+        }
+        this.messageWasSending = sending;
+      });
     });
 
     // Copy and Send practice never use the CW tone detector and it would hear the practice's own sidetone, so
@@ -424,6 +454,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
             if (!sendPracticeKeying) this.displayBuffers.pushDecodedNewLine(entry.type, displayName, entry.color);
             continue;
           }
+          this.noteFirstKeyed(entry);
           if (!sendPracticeKeying || entry.fromRtdb) {
             this.showDecoded(entry, displayName);
           }
@@ -680,6 +711,12 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   };
 
   ngOnInit(): void {
+    this.audioGate.register({
+      running: () => this.audioRunning,
+      starting: () => this.audioStarting,
+      start: () => this.startAudio(),
+      failure: () => this.audioFailureMessage,
+    });
     this.dropStaleModalEntries();
     document.addEventListener('pointerdown', this.outsidePressHandler, true);
     this.ngZone.runOutsideAngular(() => {
@@ -698,9 +735,18 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       if (this.encoderInputRef) this.encoderInputRef.nativeElement.value = '';
     }));
     try {
-      this.showTryMorseGuide = localStorage.getItem('mcsTryMorseGuideDismissed') !== '1';
+      const guideDismissed = localStorage.getItem('mcsTryMorseGuideDismissed') === '1';
+      this.showTryMorseGuide = !guideDismissed;
+      // A device with saved profiles, or one that dismissed the card before the first-run flags existed, is not a first run
+      const headerDone = localStorage.getItem(FIRST_RUN_DONE_KEY) === '1';
+      const used = localStorage.getItem('morseProfiles') !== null || (guideDismissed && !headerDone);
+      this.firstRun.set(!used && !headerDone);
+      this.firstRunHint.set(!used && localStorage.getItem(FIRST_RUN_HINT_DONE_KEY) !== '1');
+      this.learnOffered = localStorage.getItem(LEARN_OFFERED_KEY) === '1' || used;
     } catch {
       this.showTryMorseGuide = true;
+      this.firstRun.set(true);
+      this.firstRunHint.set(true);
     }
 
     this.refreshDeviceConfig();
@@ -911,6 +957,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnDestroy(): void {
     document.removeEventListener('pointerdown', this.outsidePressHandler, true);
     this.clearAudioAttention();
+    this.clearLearnOfferTimer();
+    this.typingCaption.destroy();
     for (const type of this.gestureEvents) document.removeEventListener(type, this.gestureResumeHandler, true);
     this.subs.forEach(s => s.unsubscribe());
     this.mouseKeyer.detachAll();
@@ -1481,10 +1529,13 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.audioAttention = false;
   }
 
+  /** The speaker button. Turning audio off is remembered on this device: sound then no longer starts by itself. */
   async toggleAudio(): Promise<void> {
     if (this.audioRunning) {
+      this.audioGate.setUserTurnedOff(true);
       await this.stopAudio();
     } else {
+      this.audioGate.setUserTurnedOff(false);
       await this.startAudio();
     }
   }
@@ -1919,6 +1970,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
 
   /** Live mode: typed text goes to the end of the encoder buffer at once and leaves the box, as in the full screen. */
   private sendLiveText(textarea: HTMLTextAreaElement): void {
+    // With audio stopped the sound is turned on first; the text stays in the box until it is audible
+    if (this.audioGate.needsWake()) {
+      void this.audioGate.ensureSound().then(ok => {
+        if (ok) this.sendLiveText(textarea);
+        else this.typingCaption.show(TYPING_CAPTION.liveNotSent);
+      });
+      return;
+    }
     // Runs of white space become one space; none at the start of a message or after another space
     let text = textarea.value.toUpperCase().replace(/\s+/g, ' ');
     const buffer = this.encoder.buffer();
@@ -1971,32 +2030,123 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  /** Dismiss the guide without changing Morse settings or buffers. */
+  /** Dismiss the guide without changing Morse settings or buffers. It also ends the first run. */
   dismissTryMorseGuide(): void {
     this.showTryMorseGuide = false;
     try { localStorage.setItem('mcsTryMorseGuideDismissed', '1'); } catch { }
+    this.endFirstRun();
+  }
+
+  /**
+   * The TX / Play / practice button stands right of the input box while the box is shown (Send on Enter, Live, a Send
+   * practice prompt); with no box (Copy practice, an e-book without prompt, an audio file) it sits at the right of the audio row.
+   */
+  get txInInputRow(): boolean {
+    if (this.copyPractice || this.audioFile.loaded()) return false;
+    if (this.sendPracticeActive) return !this.ebookActive || this.sendPractice.ebookAssist();
+    return this.typingModeShown;
+  }
+
+  /** The input box is not drawn: Send practice shows its prompt instead, and Copy practice (not Type-along) has no box. */
+  get encoderBoxHidden(): boolean {
+    return this.sendPracticeActive || (this.copyPractice && this.practice.feedbackMode() !== 'typealong');
+  }
+
+  /** On the first run the empty output says what to do (nothing once text is shown, or outside Send on Enter and Live). */
+  get firstRunLine(): string {
+    if (!this.firstRunHint() || !this.typingModeShown || this.audioFile.loaded() || this.displayBuffers.mainOutput.hasText()) return '';
+    return this.settings.settings().encoderMode === 'live'
+      ? 'Type your name below,\nand hear it in Morse\nas you type.'
+      : 'Type your name below,\npress Enter,\nand hear it in Morse.';
+  }
+
+  /** The card is on screen: the first-run card or, once, the offer after the first success. */
+  get guideShown(): boolean {
+    return this.showTryMorseGuide || this.learnOffer();
+  }
+
+  /** "Take the tour": hides the card and opens Discover, which leads on to Learn. */
+  startTour(): void {
+    this.rememberLearnOffered();
+    this.dismissTryMorseGuide();
+    this.openWizard('discover');
+  }
+
+  /** "I'll just play": hides the card; the cursor goes to the box where that does not raise a phone keyboard. */
+  justPlay(): void {
+    this.dismissTryMorseGuide();
+    if (!isTouchDevice()) this.encoderInputRef?.nativeElement.focus({ preventScroll: true });
+  }
+
+  /** The offer after the first success: open Learn */
+  startLearnFromOffer(): void {
+    this.learnOffer.set(false);
+    this.dismissTryMorseGuide();
+    this.openWizard('learn');
+  }
+
+  dismissLearnOffer(): void {
+    this.learnOffer.set(false);
+    this.dismissTryMorseGuide();
+  }
+
+  /** The card is gone: the header shows everything. (The output line goes only at the first success.) */
+  private endFirstRun(): void {
+    this.firstRun.set(false);
+    try { localStorage.setItem(FIRST_RUN_DONE_KEY, '1'); } catch { }
+  }
+
+  private rememberLearnOffered(): void {
+    this.learnOffered = true;
+    try { localStorage.setItem(LEARN_OFFERED_KEY, '1'); } catch { }
+  }
+
+  private clearLearnOfferTimer(): void {
+    if (this.learnOfferTimer !== null) clearTimeout(this.learnOfferTimer);
+    this.learnOfferTimer = null;
+  }
+
+  /** A keyed character from a local key in Key or Type counts as a first success; the offer follows 1.5 s later, so the letter can finish sounding. */
+  private noteFirstKeyed(entry: TaggedEntry): void {
+    if (!this.soundHeard(entry.type)) return;
+    if (!this.firstRunHint() || entry.fromRtdb || entry.fromFile || entry.inputPath === 'cwAudio' || entry.inputPath === 'camera' || !entry.char.trim()) return;
+    const mode = this.settings.settings().encoderMode;
+    if (mode === 'enter' || mode === 'live') this.onFirstSuccess(1500);
+  }
+
+  /** A first success has to be heard: the sound is audible and the sidetone plays that direction. */
+  private soundHeard(source: 'rx' | 'tx'): boolean {
+    return this.audioOutput.soundReady() && sidetonePlaysEncoder({ ...this.settings.settings(), encoderSource: source });
+  }
+
+  /** First message sent or first character keyed: the first-run line goes and, once, Learn is offered after `delayMs` of quiet. */
+  private onFirstSuccess(delayMs: number): void {
+    this.endFirstRun();
+    this.firstRunHint.set(false);
+    try { localStorage.setItem(FIRST_RUN_HINT_DONE_KEY, '1'); } catch { }
+    if (this.learnOffered) return;
+    // Later letters do not postpone an offer that is already on its way (the message path clears the timer while sending)
+    if (this.learnOfferTimer !== null) return;
+    this.learnOfferTimer = setTimeout(() => {
+      this.learnOfferTimer = null;
+      if (this.learnOffered) return;
+      if (this.encoder.isSending()) {
+        this.onFirstSuccess(1500);
+        return;
+      }
+      this.ngZone.run(() => {
+        this.rememberLearnOffered();
+        this.learnOffer.set(true);
+        // The offer is hidden while a phone keyboard is up: put the keyboard away (desktop focus stays)
+        if (isTouchDevice()) this.releaseTextFocus();
+      });
+    }, delayMs);
   }
 
   /** Reopen the guide and remember that it is wanted on the next visit. */
   reopenTryMorseGuide(): void {
     this.showTryMorseGuide = true;
     try { localStorage.removeItem('mcsTryMorseGuideDismissed'); } catch { }
-  }
-
-  /** Load a supported sample into the text field without invoking live input. */
-  loadTryMorseExample(): void {
-    if (this.encoder.isSending()) return;
-    const textarea = this.encoderInputRef?.nativeElement;
-    if (!textarea) return;
-    if (textarea.value.length > 0) {
-      this.tryMorseConfirmAction = 'replace';
-      this.tryMorseConfirmTitle = 'Replace encoder text?';
-      this.tryMorseConfirmMessage = 'Replace the text in the encoder with CQ TEST?';
-      this.tryMorseConfirmLabel = 'Replace text';
-      return;
-    }
-    this.selectExampleEncoderMode();
-    this.fillTryMorseExample(textarea);
   }
 
   /** True when there is text to transmit: typed in the textarea or waiting (also paused) in the encoder buffer. */
@@ -2021,20 +2171,12 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.toggleEncoderTx(textarea);
   }
 
-  /** Handle the example replacement and external-send confirmation dialog. */
+  /** Handle the external-send confirmation dialog. */
   onTryMorseConfirmation(confirmed: boolean): void {
     const action = this.tryMorseConfirmAction;
     this.tryMorseConfirmAction = null;
+    if (!confirmed && action === 'live-send') this.typingCaption.show(TYPING_CAPTION.liveNotSent);
     if (!confirmed || !action) return;
-
-    if (action === 'replace') {
-      const textarea = this.encoderInputRef?.nativeElement;
-      if (textarea && !this.encoder.isSending()) {
-        this.selectExampleEncoderMode();
-        this.fillTryMorseExample(textarea);
-      }
-      return;
-    }
 
     const destinations = this.getExternalEncoderDestinations();
     if (destinations.length && !this.sameDestinations(destinations, this.pendingExternalDestinations)) {
@@ -2052,17 +2194,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     } else if (this.encoderInputRef) {
       this.toggleEncoderTx(this.encoderInputRef.nativeElement);
     }
-  }
-
-  private fillTryMorseExample(textarea: HTMLTextAreaElement): void {
-    textarea.value = 'CQ TEST';
-    this.encoderInputHasText = true;
-    this.tryExamplePending = true;
-  }
-
-  private selectExampleEncoderMode(): void {
-    if (this.settings.settings().encoderMode === 'practice') this.practice.reset();
-    this.settings.update({ encoderMode: 'enter' });
   }
 
   private openExternalConfirmation(action: 'external-send' | 'live-send' | 'replay', destinations: string[]): void {
@@ -2230,13 +2361,13 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.modeInfoOpen) return;
     this.modeInfoOpen = true;
     void this.confirmService.ask({
-      title: 'More modes',
-      message: 'Key or Type is the only mode switched on. To get more modes, switch them on in Settings:\n\n'
-        + '• Settings → Inputs → Audio Decoder or Video Decoder (decode Morse from sound or from a blinking light)\n'
-        + '• Settings → Practice → Copy Practice or Send Practice',
-      confirmLabel: 'OK',
-      singleAction: true,
-    }).finally(() => { this.modeInfoOpen = false; });
+      title: 'Learn Morse code',
+      message: 'Learn sets up Copy practice for you: short listening rounds, a few new letters at a time.\n\n'
+        + 'Other modes, such as decoding from sound or practising sending, are in the Setup Wizard in the menu.',
+      confirmLabel: 'Start learning',
+      cancelLabel: 'Not now',
+    }).then(start => { if (start) this.openWizard('learn'); })
+      .finally(() => { this.modeInfoOpen = false; });
   }
 
   private modeInfoOpen = false;
@@ -2298,8 +2429,19 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
 
   /** Switch between Send on Enter and Live (saved at once, like the Mode select) and keep typing in the box. */
   toggleTypingMode(): void {
-    this.settings.updateAndPersist({ encoderMode: this.settings.settings().encoderMode === 'live' ? 'enter' : 'live' });
-    this.encoderInputRef?.nativeElement.focus({ preventScroll: true });
+    const toLive = this.settings.settings().encoderMode !== 'live';
+    this.settings.updateAndPersist({ encoderMode: toLive ? 'live' : 'enter' });
+    const textarea = this.encoderInputRef?.nativeElement;
+    textarea?.focus({ preventScroll: true });
+    if (!toLive) {
+      this.typingCaption.show(TYPING_CAPTION.enter);
+    } else if (textarea?.value.trim()) {
+      // Text already in the box goes out as if it had just been typed (confirmation and sound wake-up included)
+      this.onEncoderInput(textarea);
+      this.typingCaption.show(textarea.value ? TYPING_CAPTION.live : TYPING_CAPTION.liveSent);
+    } else {
+      this.typingCaption.show(TYPING_CAPTION.live);
+    }
   }
 
   /** Open the Book dialog; a Copy practice that is playing is paused first. */
@@ -3043,9 +3185,20 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.defaultsResetInSettings = true;
     this.defaultsResetSaved = false;
     if (savedDataDeleted) {
-      // The other small flags kept in this browser: the dismissed Try Morse hint and the audio autostart
+      // The other small flags kept in this browser: the dismissed Try Morse card, the first-run flags and the audio autostart
       try { localStorage.removeItem('mcsTryMorseGuideDismissed'); } catch { }
       this.clearRememberedAudioRunning();
+      this.audioGate.setUserTurnedOff(false);
+      // The device is as good as new: the first-run experience starts again
+      try {
+        localStorage.removeItem(FIRST_RUN_DONE_KEY);
+        localStorage.removeItem(FIRST_RUN_HINT_DONE_KEY);
+        localStorage.removeItem(INSTALLED_AS_KEY);
+        localStorage.removeItem(LEARN_OFFERED_KEY);
+      } catch { }
+      this.learnOffered = false;
+      this.firstRun.set(true);
+      this.firstRunHint.set(true);
     }
   }
 
@@ -3091,11 +3244,32 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   onSpriteTouch(down: boolean, event: TouchEvent): void {
     event.preventDefault();
     if (down) this.releaseTextFocus();
+    if (this.ignoreSpritePress('straight', down)) return;
     this.spriteKeyDown = down;
     const s = this.settings.settings();
     this.keyer.straightKeyInput(down, s.spriteSource, false, 'touchStraightKey',
       { name: s.spriteName || undefined, color: s.spriteColor || undefined });
   }
+
+  /**
+   * With sound stopped the first touch of the touch keyer starts turning it on and is forgotten, and so is every touch
+   * until the sound is audible (the wait popup covers the screen meanwhile): nothing is keyed, drawn pressed or decoded.
+   * A touch that began during the wait stays ignored until it is released. Returns true when this press or release is ignored.
+   */
+  private ignoreSpritePress(control: string, down: boolean): boolean {
+    if (down) {
+      if (this.audioGate.needsWake(this.settings.settings().spriteSource)) {
+        this.spriteIgnored.add(control);
+        void this.audioGate.ensureSound();
+        return true;
+      }
+      this.spriteIgnored.delete(control);
+      return false;
+    }
+    return this.spriteIgnored.has(control);
+  }
+
+  private spriteIgnored = new Set<string>();
 
   /** Handle mouse events on the sprite key button (desktop fallback) */
   onSpriteMouse(down: boolean, event: MouseEvent): void {
@@ -3109,6 +3283,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       if (!this.spriteMouseActive) return;
       this.spriteMouseActive = false;
     }
+    if (this.ignoreSpritePress('straight', down)) return;
     this.spriteKeyDown = down;
     const s = this.settings.settings();
     this.keyer.straightKeyInput(down, s.spriteSource, false, 'touchStraightKey',
@@ -3175,6 +3350,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   private setSpritePaddle(side: 'left' | 'right', down: boolean): void {
     const s = this.settings.settings();
     let element: 'dit' | 'dah';
+    if (this.ignoreSpritePress(side, down)) return;
     if (down) {
       if (this.spriteTouched.has(side)) return;
       element = this.spritePaddleElement(side);

@@ -5,6 +5,7 @@
 import { Injectable, computed } from '@angular/core';
 import { SettingsService } from './settings.service';
 import { KochHelpService } from './koch-help.service';
+import { AudioGateService } from './audio-gate.service';
 
 /** How long each number of the Start Countdown is shown. */
 const STEP_MS = 1000;
@@ -16,7 +17,8 @@ const STEP_MS = 1000;
  * and optionally the start after a pause and a replay. With the setting off it calls the action at once; with it
  * on, the big numbers appear in the Koch help overlay (`KochHelpService`) and the action runs when
  * they have counted down.
- * Pressing the start button again during the countdown skips the rest of it.
+ * Pressing the start button again during the countdown skips the rest of it. Before either, `AudioGateService`
+ * turns the sound on when it is stopped (and waits until it is audible); if that is cancelled or fails, nothing starts.
  */
 @Injectable({ providedIn: 'root' })
 export class StartCountdownService {
@@ -26,6 +28,7 @@ export class StartCountdownService {
   constructor(
     private settings: SettingsService,
     private kochHelp: KochHelpService,
+    private audioGate: AudioGateService,
   ) {}
 
   /**
@@ -37,6 +40,10 @@ export class StartCountdownService {
   run(start: () => void, kind: { resuming?: boolean; replay?: boolean } = {}): void {
     if (this.counting()) {
       this.kochHelp.skipCountdown();
+      return;
+    }
+    if (this.audioGate.needsWake()) {
+      void this.audioGate.ensureSound().then(ok => { if (ok) this.run(start, kind); });
       return;
     }
     const s = this.settings.settings();

@@ -7,6 +7,7 @@ import { SettingsService } from './settings.service';
 import { MorseEncoderService } from './morse-encoder.service';
 import { KochHelpService } from './koch-help.service';
 import { StartCountdownService } from './start-countdown.service';
+import { AudioGateService } from './audio-gate.service';
 import { MorseDecoderService, TaggedEntry } from './morse-decoder.service';
 import { DisplayBufferService } from './display-buffer.service';
 import { EbookService } from './ebook.service';
@@ -275,6 +276,7 @@ export class SendPracticeService {
     private kochHelp: KochHelpService,
     private countdown: StartCountdownService,
     private ebook: EbookService,
+    private audioGate: AudioGateService,
   ) {
     // Collect the keying of the picked keys while a prompt waits to be keyed
     effect(() => {
@@ -428,6 +430,11 @@ export class SendPracticeService {
   /** Play the character to key next as sound on this device only ("Hear it first"). */
   playPrompt(): void {
     if (!this.canPlayPrompt()) return;
+    // With sound stopped it is turned on first, then the character plays
+    if (this.audioGate.needsWake()) {
+      void this.audioGate.ensureSound().then(ok => { if (ok) this.playPrompt(); });
+      return;
+    }
     const next = this.ebookMode() ? this.ebookNextChar() : this.hintChar();
     this.encoder.startReplay(next, true, this.settings.settings().keyerWpm);
   }

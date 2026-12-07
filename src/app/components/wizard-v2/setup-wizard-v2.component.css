@@ -396,3 +396,11 @@
   font-size: .9rem;
 }
 .wizard-route-list li { margin: .3rem 0; }
+
+/* The two choices at the end of Discover: side by side, wrapping when the width is short */
+.lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .75rem;
+}

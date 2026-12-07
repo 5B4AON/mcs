@@ -78,12 +78,12 @@ html.ios-layout body {
   min-height: 100dvh;
 }
 
-/* Main shell: same padding as the component rules (1.5rem; .6rem/.5rem at 480px; .4rem/.5rem short landscape), never under a cutout */
+/* Main shell: same padding as the component rules (1.5rem; .6rem/.5rem at 480px; .4rem/.5rem short landscape), never under a cutout; no padding beneath except the safe area, so the audio row touches the bottom edge */
 html.ios-layout app-root {
   padding:
     max(1.5rem, var(--safe-top))
     max(1.5rem, var(--safe-right))
-    max(1.5rem, var(--safe-bottom))
+    var(--safe-bottom)
     max(1.5rem, var(--safe-left));
 }
 @media (max-width: 480px) {
@@ -91,7 +91,7 @@ html.ios-layout app-root {
     padding:
       max(.6rem, var(--safe-top))
       max(.5rem, var(--safe-right))
-      max(.6rem, var(--safe-bottom))
+      var(--safe-bottom)
       max(.5rem, var(--safe-left));
   }
 }
@@ -100,7 +100,7 @@ html.ios-layout app-root {
     padding:
       max(.4rem, var(--safe-top))
       max(.5rem, var(--safe-right))
-      max(.4rem, var(--safe-bottom))
+      var(--safe-bottom)
       max(.5rem, var(--safe-left));
   }
 }

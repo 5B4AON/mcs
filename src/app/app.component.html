@@ -3,7 +3,8 @@
     <svg class="header-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="18" width="20" height="3.5" rx="1"/><line x1="13" y1="18" x2="13" y2="13.5"/><line x1="3" y1="13.5" x2="21" y2="13.5"/><line x1="6" y1="13.5" x2="6" y2="9"/><path d="M2.5 8.5a3.5 2 0 0 1 7 0z" fill="currentColor"/><line x1="19" y1="13.5" x2="19" y2="18"/></svg>
     <h1>Morse Code Studio</h1>
     <span class="header-spacer"></span>
-    <!-- Same pills, same place as in the full-screen toolbar (hidden on narrow screens) -->
+    <!-- Same pills, same place as in the full-screen toolbar (hidden on narrow screens). On the first run the header shows only the essentials. -->
+    @if (!firstRun()) {
     <div class="wpm-indicators">
       <span class="wpm-indicator" title="RX Decoder WPM">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22C6.5 22 2 17.5 2 12S6.5 2 12 2s10 4.5 10 10"/><path d="M12 6v6l4 2"/></svg>
@@ -30,6 +31,7 @@
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
       <span class="rtdb-label">RTDB</span>
     </span>
+    }
     <div class="clear-menu-wrapper" (click)="$event.stopPropagation()">
       <button class="clear-icon-btn" (click)="toggleClearMenu()" [disabled]="!clear.canClear()" title="Clear" aria-label="Clear">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
@@ -65,9 +67,9 @@
           <span>Morse Speeds</span>
         </button>
         <app-morse-speeds *appCollapse="speedsOpen" />
-        <button class="kebab-help-btn" (click)="reopenTryMorseGuide(); controlsKebabOpen = false" title="Try Morse" aria-label="Try Morse">
+        <button class="kebab-help-btn" (click)="reopenTryMorseGuide(); controlsKebabOpen = false" title="Start here" aria-label="Start here">
           <svg class="pill-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16" fill="currentColor"/></svg>
-          <span>Try Morse</span>
+          <span>Start here</span>
         </button>
         <button class="kebab-help-btn" (click)="openGoals(); controlsKebabOpen = false" title="Setup Wizard" aria-label="Setup Wizard">
           <svg class="pill-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="20" x2="15" y2="9"/><line x1="14" y1="10" x2="16" y2="12" stroke-width="3.2"/><path d="M17.500 3l.9 2.100 2.100.9-.9 2.100-.9 2.100-.9-2.100-2.100-.9 2.100-.9z" fill="currentColor" stroke="none"/><path d="M8 3.500l.6 1.400 1.400.6-1.400.6-.6 1.400-.6-1.400-1.400-.6 1.400-.6z" fill="currentColor" stroke="none"/><path d="M19 14.500l.5 1.100 1.100.5-1.100.5-.5 1.100-.5-1.100-1.100-.5 1.100-.5z" fill="currentColor" stroke="none"/></svg>
@@ -227,6 +229,9 @@
         <app-fireworks [launchDelayMs]="fireworksLaunchDelayMs" />
       }
       <app-koch-help-overlay />
+      @if (firstRunLine; as line) {
+        <div class="first-run-line">{{ line }}</div>
+      }
       @if (ebookActive && ebook.info()?.href) {
         <button class="blur-reveal-btn-main blur-replay-btn-main" [class.above-replay]="sendPracticeActive" [class.beside-column]="!!mainBlurMode" [disabled]="ebook.loading()"
                 (mousedown)="$event.preventDefault()" (click)="reloadBook()"
@@ -365,150 +370,26 @@
         }
       }
     </div>
-    @if (showTryMorseGuide) {
+    @if (guideShown) {
       <section class="try-morse-guide" aria-labelledby="try-morse-title">
-        <div class="try-morse-guide-heading">
-          <h2 id="try-morse-title">Try Morse</h2>
-          <button type="button" class="guide-dismiss" (click)="dismissTryMorseGuide()" title="Hide this guide" aria-label="Dismiss Try Morse guide">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
-        <p>Type below to turn text into Morse. Load the example, then choose the send control. Live mode sends as you type. Setup Wizard helps you choose the right settings.</p>
-        @if (installHint.hint(); as hint) {
-          <p class="try-morse-note" [class.hint-centered]="hint === 'ios'">
-            <!-- Android: opens the browser's install dialog. iOS has no install API, so the same pill opens the Add to Home Screen steps in Help. -->
-            <button type="button" class="pill-btn pill-note"
-                    [title]="hint === 'ios' ? 'How to add Morse Code Studio to your Home Screen' : 'Install Morse Code Studio as an app'"
-                    (click)="hint === 'ios' ? openHelp('s2-2') : installHint.install()">{{ hint === 'ios' ? 'Add to Home Screen' : 'Use it as an app' }}</button>
-            @if (hint === 'prompt') {
-              <a href="#" class="hint-link" (click)="$event.preventDefault(); openHelp('s2-2')">More in Help</a>
-            }
-          </p>
-        }
-        <div class="try-morse-actions">
-          <button class="kebab-help-btn try-morse-load" (click)="loadTryMorseExample()"
-                  [disabled]="encoder.isSending()">
-            <span>Load example</span>
-          </button>
-          <button class="kebab-help-btn try-morse-setup" (click)="dismissTryMorseGuide(); openGoals()">
-            <span>Setup Wizard</span>
-          </button>
-        </div>
-      </section>
-    }
-
-    <div class="encoder-input-row" [class.input-hidden]="copyPractice" [class.file-hidden]="audioFile.loaded()" [class.has-switch]="typingModeShown">
-      @if (sendPracticeActive && (!ebookActive || sendPractice.ebookAssist())) {
-        <app-send-prompt />
-      }
-      <!-- Copy practice has no visible box: the answer appears under the challenge text, as in the full screen; this one only catches the typing -->
-      <textarea #encoderInput rows="2" [class.catch-typing]="copyPractice" [class.has-pending]="!!mainPending()" [class.two-line]="settings.settings().encoderMode === 'enter' || settings.settings().encoderMode === 'live'"
-                [style.display]="sendPracticeActive || (copyPractice && practice.feedbackMode() !== 'typealong') ? 'none' : null"
-                style="text-transform: uppercase"
-                [placeholder]="settings.settings().encoderMode === 'practice'
-                  ? (practice.feedbackMode() === 'typealong'
-                    ? (practice.isMultiRoundTypeAlong() && practice.sessionStage() === 'none'
-                      ? 'Press Enter to view the session briefing...'
-                      : practice.isMultiRoundTypeAlong() && practice.sessionStage() === 'briefing'
-                        ? 'Press Enter to start round 1...'
-                        : ebookActive
-                          ? 'Type what you hear; Enter pauses and resumes the book...'
-                          : 'Type what you hear, then press Enter to continue...')
-                    : 'Practice answer entry is unavailable for this feedback mode.')
-                  : (settings.settings().encoderMode === 'live' ? 'Send live as you type...' : mainPending() ? 'Type more, press Enter to queue it...' : 'Type and send on enter...')"
-                [disabled]="settings.settings().encoderMode === 'practice' && practice.feedbackMode() !== 'typealong'"
-                (keydown)="onEncoderKeydown($event, encoderInput)"
-                (input)="onEncoderInput(encoderInput)"></textarea>
-      <!-- The text waiting in the encoder, in the first line of the box (the textarea's own text goes below it) -->
-      @if (mainPending(); as pending) {
-        <div class="encoder-pending">@if (pending.sounding) {<span class="play-now">{{ pending.sounding }}</span>}<span [style.color]="settings.modalDisplay().bufferForeground">{{ pending.rest }}</span></div>
-      }
-      <!-- Typing mode: a vertical switch right of the box, Live at the top and Send on Enter at the bottom -->
-      @if (typingModeShown) {
-        <button type="button" role="switch" class="typing-mode-btn" [class.live]="settings.settings().encoderMode === 'live'"
-                [attr.aria-checked]="settings.settings().encoderMode === 'live'"
-                (mousedown)="$event.preventDefault()" (click)="toggleTypingMode()"
-                [title]="typingModeLabel" [attr.aria-label]="typingModeLabel">
-          <span class="ts-ico ts-live" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><polygon points="14 1.5 7 13 11.5 13 9.5 22.5 17 10.5 12.5 10.5 14 1.5"/></svg></span>
-          <span class="ts-ico ts-enter" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span>
-          <span class="ts-knob" aria-hidden="true"></span>
-        </button>
-      }
-    </div>
-
-    @if (sendPracticeActive && !guideDismissed(sendPracticeGuideKey)) {
-      <section class="practice-guide" aria-live="polite">
-        <button type="button" class="guide-dismiss" (click)="dismissGuide(sendPracticeGuideKey)" title="Hide this note" aria-label="Hide this note">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-        <div><strong>{{ sendPracticeUi.sendPracticeHeading(settings.settings(), 'Send practice') }}</strong></div>
-        <div>{{ sendPracticeUi.sendPracticeSessionDescription(settings.settings()) }}. Key what you see.</div>
-        @if (!sendPractice.inputsReady()) {
-          <div>No key input is active. Pick keys in Settings → Practice → Send Practice.</div>
-        }
-        @if (sendPracticeUi.sendPracticeExternalRouteNotice(settings.settings()); as routeNotice) {
-          <div>{{ routeNotice }}</div>
-        }
-      </section>
-    }
-    @if (settings.settings().encoderMode === 'practice' && !guideDismissed(copyPracticeGuideKey)) {
-      <section class="practice-guide" aria-live="polite">
-        <button type="button" class="guide-dismiss" (click)="dismissGuide(copyPracticeGuideKey)" title="Hide this note" aria-label="Hide this note">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-        <div><strong>{{ practiceUi.practiceHeading(settings.settings(), 'Practice') }}</strong></div>
-        <div>{{ practiceUi.practiceHint(settings.settings()) }}</div>
-        @if (practiceUi.practiceExternalRouteNotice(settings.settings()); as routeNotice) {
-          <div>{{ routeNotice }}</div>
-        }
-      </section>
-    }
-
-    <div class="encoder-actions">
-      <button #audioToggleButton class="audio-toggle-btn" [class.audio-running]="audioRunning" [class.audio-failed]="audioState === 'failed'" [class.audio-attention]="audioAttention" (click)="toggleAudio()" [disabled]="audioStarting"
-              [attr.aria-label]="audioState === 'starting' ? 'Starting audio' : audioState === 'stopping' ? 'Stopping audio' : audioState === 'failed' && audioRunning ? 'Audio cleanup incomplete; retry stopping audio' : audioRunning ? 'Stop audio; audio is running' : 'Start audio; audio is stopped'"
-              [attr.aria-pressed]="audioRunning"
-              [title]="audioStarting ? audioStatusMessage : audioState === 'failed' && audioRunning ? 'Audio cleanup incomplete. Retry stopping audio' : audioRunning ? 'Audio is running. Stop Audio' : 'Audio is stopped. Start Audio'">
-        @if (audioStarting) {
-          <span class="spinner"></span>
-        } @else if (cwOn) {
-          <!-- CW tone detector listens through the microphone, so the button shows a microphone -->
-          @if (audioRunning) {
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          } @else {
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
-          }
-        } @else if (audioRunning) {
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        @if (learnOffer()) {
+          <p id="try-morse-title">Nice, that was Morse!<br>Want to learn it letter by letter?</p>
+          <div class="try-morse-actions">
+            <button type="button" class="pill-btn pill-primary" (click)="startLearnFromOffer()">Learn Morse code</button>
+            <button type="button" class="pill-btn" (click)="dismissLearnOffer()">Not now</button>
+          </div>
         } @else {
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+          <p id="try-morse-title">New to Morse code?<br>Hear what it sounds like in one minute.</p>
+          <div class="try-morse-actions">
+            <button type="button" class="pill-btn pill-primary" (click)="startTour()">Take the tour</button>
+            <button type="button" class="pill-btn" (click)="justPlay()">I'll just play</button>
+          </div>
         }
-      </button>
-      <div class="audio-inline-status" [class.audio-status-stopped]="audioState === 'stopped'"
-           [class.audio-status-progress]="audioState === 'starting' || audioState === 'stopping' || audioNeedsTap || audioWarming"
-           [class.audio-status-running]="audioState === 'running' && !audioNeedsTap && !audioWarming"
-           [class.audio-status-failed]="audioState === 'failed'"
-           [class.audio-attention]="audioAttention" role="status" aria-live="polite" aria-atomic="true">
-        @if (audioState === 'stopped' && !audioNeedsTap) {
-          <span>Audio is stopped. Press
-          @if (cwOn) {
-            <svg class="audio-inline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="the muted microphone button"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
-          } @else {
-            <svg class="audio-inline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="the muted speaker button"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
-          }
-          to begin.</span>
-        } @else {
-          <span>{{ audioNeedsTap ? audioNeedsTapMessage : audioWarming ? 'Waiting for sound wake up...' : audioStatusMessage }}</span>
-        }
-        @if (audioNeedsTap) {
-          <button class="audio-retry-stop-btn" (click)="resumeAudio()">{{ viewport.iosLayout ? 'Tap to resume audio' : 'Resume audio' }}</button>
-        }
-        @if (audioState === 'failed' && audioRunning) {
-          <button class="audio-retry-stop-btn" (click)="retryStopAudio()" [disabled]="audioStarting">
-            Retry stopping audio
-          </button>
-        }
-      </div>
+      </section>
+    }
+
+    <!-- The TX / Play / practice button: right of the input box while the box is shown, else at the right of the audio row -->
+    <ng-template #txSlot>
       <span class="tx-slot">
       @if (sendPracticeActive) {
         <!-- Send practice control: start, check, next. A book has none (kept disabled): the first correct key starts it -->
@@ -556,7 +437,6 @@
         }
       } @else {
         <button class="tx-icon-btn" [class.tx-active]="encoder.isSending()" [class.tx-ready]="canStartTx"
-                [class.resume-attention]="tryExamplePending && showTryMorseGuide && canStartTx"
                 [disabled]="!encoder.isSending() && !canStartTx" (click)="requestEncoderTx(encoderInput)"
                 [title]="encoder.replayPending() ? (encoder.isSending() ? 'Pause replay' : 'Resume replay') : (encoder.isSending() ? 'Stop transmitting' : 'Start transmitting')"
                 [attr.aria-label]="encoder.replayPending() ? (encoder.isSending() ? 'Pause replay' : 'Resume replay') : (encoder.isSending() ? 'Stop transmitting' : 'Start transmitting')">
@@ -564,7 +444,82 @@
         </button>
       }
       </span>
+    </ng-template>
+
+    <div class="encoder-input-row" [class.input-hidden]="copyPractice" [class.file-hidden]="audioFile.loaded()" [class.has-switch]="typingModeShown">
+      <!-- Typing mode: a vertical switch left of the box, Live at the top and Send on Enter at the bottom -->
+      @if (typingModeShown) {
+        <button type="button" role="switch" class="typing-mode-btn" [class.live]="settings.settings().encoderMode === 'live'"
+                [attr.aria-checked]="settings.settings().encoderMode === 'live'"
+                (mousedown)="$event.preventDefault()" (click)="toggleTypingMode()"
+                [title]="typingModeLabel" [attr.aria-label]="typingModeLabel">
+          <span class="ts-ico ts-live" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><polygon points="14 1.5 7 13 11.5 13 9.5 22.5 17 10.5 12.5 10.5 14 1.5"/></svg></span>
+          <span class="ts-ico ts-enter" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span>
+          <span class="ts-knob" aria-hidden="true"></span>
+        </button>
+        <!-- Says what the last flip did; overlays the box, so nothing moves -->
+        <div class="typing-caption" [class.show]="typingCaption.visible()" role="status" aria-live="polite" aria-atomic="true">{{ typingCaption.text() }}</div>
+      }
+      @if (sendPracticeActive && (!ebookActive || sendPractice.ebookAssist())) {
+        <app-send-prompt />
+      }
+      <div class="encoder-box" [style.display]="encoderBoxHidden ? 'none' : null">
+        <!-- Copy practice has no visible box: the answer appears under the challenge text, as in the full screen; this one only catches the typing -->
+        <textarea #encoderInput rows="2" [class.catch-typing]="copyPractice" [class.has-pending]="!!mainPending()" [class.two-line]="settings.settings().encoderMode === 'enter' || settings.settings().encoderMode === 'live'"
+                  [style.display]="sendPracticeActive || (copyPractice && practice.feedbackMode() !== 'typealong') ? 'none' : null"
+                  style="text-transform: uppercase"
+                  [placeholder]="settings.settings().encoderMode === 'practice'
+                    ? (practice.feedbackMode() === 'typealong'
+                      ? (practice.isMultiRoundTypeAlong() && practice.sessionStage() === 'none'
+                        ? 'Press Enter to view the session briefing...'
+                        : practice.isMultiRoundTypeAlong() && practice.sessionStage() === 'briefing'
+                          ? 'Press Enter to start round 1...'
+                          : ebookActive
+                            ? 'Type what you hear; Enter pauses and resumes the book...'
+                            : 'Type what you hear, then press Enter to continue...')
+                      : 'Practice answer entry is unavailable for this feedback mode.')
+                    : (settings.settings().encoderMode === 'live' ? 'Send live as you type...' : mainPending() ? 'Type more and press Enter...' : 'Type and send on enter...')"
+                  [disabled]="settings.settings().encoderMode === 'practice' && practice.feedbackMode() !== 'typealong'"
+                  (keydown)="onEncoderKeydown($event, encoderInput)"
+                  (input)="onEncoderInput(encoderInput)"></textarea>
+        <!-- The text waiting in the encoder, in the first line of the box (the textarea's own text goes below it) -->
+        @if (mainPending(); as pending) {
+          <div class="encoder-pending">@if (pending.sounding) {<span class="play-now">{{ pending.sounding }}</span>}<span [style.color]="settings.modalDisplay().bufferForeground">{{ pending.rest }}</span></div>
+        }
+      </div>
+      @if (txInInputRow) {
+        <ng-container *ngTemplateOutlet="txSlot" />
+      }
     </div>
+
+    @if (sendPracticeActive && !guideDismissed(sendPracticeGuideKey)) {
+      <section class="practice-guide" aria-live="polite">
+        <button type="button" class="guide-dismiss" (click)="dismissGuide(sendPracticeGuideKey)" title="Hide this note" aria-label="Hide this note">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div><strong>{{ sendPracticeUi.sendPracticeHeading(settings.settings(), 'Send practice') }}</strong></div>
+        <div>{{ sendPracticeUi.sendPracticeSessionDescription(settings.settings()) }}. Key what you see.</div>
+        @if (!sendPractice.inputsReady()) {
+          <div>No key input is active. Pick keys in Settings → Practice → Send Practice.</div>
+        }
+        @if (sendPracticeUi.sendPracticeExternalRouteNotice(settings.settings()); as routeNotice) {
+          <div>{{ routeNotice }}</div>
+        }
+      </section>
+    }
+    @if (settings.settings().encoderMode === 'practice' && !guideDismissed(copyPracticeGuideKey)) {
+      <section class="practice-guide" aria-live="polite">
+        <button type="button" class="guide-dismiss" (click)="dismissGuide(copyPracticeGuideKey)" title="Hide this note" aria-label="Hide this note">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div><strong>{{ practiceUi.practiceHeading(settings.settings(), 'Practice') }}</strong></div>
+        <div>{{ practiceUi.practiceHint(settings.settings()) }}</div>
+        @if (practiceUi.practiceExternalRouteNotice(settings.settings()); as routeNotice) {
+          <div>{{ routeNotice }}</div>
+        }
+      </section>
+    }
+
   </section>
 
   <!-- ========== MAIN SCREEN TOUCH KEYER (STRAIGHT-KEY OR PADDLE SPRITE) ========== -->
@@ -618,6 +573,57 @@
       }
     </div>
   }
+
+  <!-- ========== AUDIO ROW: at the very bottom, under the touch keyer ========== -->
+  <div class="encoder-actions audio-row">
+    <button #audioToggleButton class="audio-toggle-btn" [class.audio-running]="audioRunning" [class.audio-failed]="audioState === 'failed'" [class.audio-attention]="audioAttention" (click)="toggleAudio()" [disabled]="audioStarting"
+            [attr.aria-label]="audioState === 'starting' ? 'Starting audio' : audioState === 'stopping' ? 'Stopping audio' : audioState === 'failed' && audioRunning ? 'Audio cleanup incomplete; retry stopping audio' : audioRunning ? 'Stop audio; audio is running' : 'Start audio; audio is stopped'"
+            [attr.aria-pressed]="audioRunning"
+            [title]="audioStarting ? audioStatusMessage : audioState === 'failed' && audioRunning ? 'Audio cleanup incomplete. Retry stopping audio' : audioRunning ? 'Audio is running. Stop Audio' : 'Audio is stopped. Start Audio'">
+      @if (audioStarting) {
+        <span class="spinner"></span>
+      } @else if (cwOn) {
+        <!-- CW tone detector listens through the microphone, so the button shows a microphone -->
+        @if (audioRunning) {
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        } @else {
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+        }
+      } @else if (audioRunning) {
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      } @else {
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+      }
+    </button>
+    <div class="audio-inline-status" [class.audio-status-stopped]="audioState === 'stopped'"
+         [class.audio-status-progress]="audioState === 'starting' || audioState === 'stopping' || audioNeedsTap || audioWarming"
+         [class.audio-status-running]="audioState === 'running' && !audioNeedsTap && !audioWarming"
+         [class.audio-status-failed]="audioState === 'failed'"
+         [class.audio-attention]="audioAttention" role="status" aria-live="polite" aria-atomic="true">
+      @if (audioState === 'stopped' && !audioNeedsTap) {
+        <span>Audio is stopped. Press
+        @if (cwOn) {
+          <svg class="audio-inline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="the muted microphone button"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+        } @else {
+          <svg class="audio-inline-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="the muted speaker button"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+        }
+        to begin.</span>
+      } @else {
+        <span>{{ audioNeedsTap ? audioNeedsTapMessage : audioWarming ? 'Waiting for sound wake up...' : audioStatusMessage }}</span>
+      }
+      @if (audioNeedsTap) {
+        <button class="audio-retry-stop-btn" (click)="resumeAudio()">{{ viewport.iosLayout ? 'Tap to resume audio' : 'Resume audio' }}</button>
+      }
+      @if (audioState === 'failed' && audioRunning) {
+        <button class="audio-retry-stop-btn" (click)="retryStopAudio()" [disabled]="audioStarting">
+          Retry stopping audio
+        </button>
+      }
+    </div>
+    @if (!txInInputRow) {
+      <ng-container *ngTemplateOutlet="txSlot" />
+    }
+  </div>
 
   <!-- Settings are a modal, opened from the kebab menus -->
 </div>
@@ -691,6 +697,10 @@
     [danger]="tryMorseConfirmAction === 'external-send'"
     (confirmed)="onTryMorseConfirmation($event)">
   </app-confirm-dialog>
+}
+
+@if (audioGate.state() !== 'idle') {
+  <app-audio-wait-dialog />
 }
 
 <app-flashlight-screen />

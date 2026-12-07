@@ -81,7 +81,10 @@
                 <app-listening-slide [page]="id" [settings]="proposedSettings()" />
               }
               @if (lesson() === 'discover' && eng.isLast) {
-                <button type="button" class="pill-btn" (click)="closed.emit()">Explore other goals</button>
+                <div class="lesson-actions">
+                  <button type="button" class="pill-btn" (click)="closed.emit()">Explore other goals</button>
+                  <button type="button" class="pill-btn pill-primary" (click)="openLearningLesson()">Learn Morse code</button>
+                </div>
               }
             }
             @if (step.help) {
@@ -312,8 +315,9 @@
             </button>
           }
           @if (lesson() === 'discover' && engine()?.isLast) {
-            <button type="button" class="pill-btn" (click)="tryRequested.emit('discover')">Finish</button>
-            <button type="button" class="pill-btn pill-primary" (click)="openLearningLesson()">Learn Morse code</button>
+            <button type="button" class="wizard-pill wizard-primary" (click)="tryRequested.emit('discover')">
+              <span>Finish</span>
+            </button>
           } @else if (lesson() === 'learn' && stage() === 'review') {
             <button type="button" class="pill-btn" (click)="closed.emit()">Not now</button>
             <button type="button" class="pill-btn pill-primary" (click)="apply()">Open Copy Practice</button>

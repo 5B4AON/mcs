@@ -160,6 +160,8 @@
           <span class="ts-ico ts-enter" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span>
           <span class="ts-knob" aria-hidden="true"></span>
     </button>
+    <!-- Says what the last flip did; overlays the text beside the switch, so nothing moves -->
+    <div class="fs-typing-caption" [class.show]="typingCaption.visible()" role="status" aria-live="polite" aria-atomic="true">{{ typingCaption.text() }}</div>
   }
   @if (inputMode === 'key' && settings.settings().touchKeyerEnabled) {
     <button type="button" class="fs-float-btn fs-float-ghost" (mousedown)="$event.preventDefault()" (click)="toggleTouchMode()"
