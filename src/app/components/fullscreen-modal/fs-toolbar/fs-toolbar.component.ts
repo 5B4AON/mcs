@@ -415,8 +415,17 @@ export class FsToolbarComponent implements OnInit, OnDestroy {
 
   // ---- Clear methods ----
 
-  /** Toggle the clear context menu */
+  /** Toggle the clear context menu; with text in only one area it clears that area at once */
   toggleClearMenu(): void {
+    // With text in only one area there is nothing to choose: clear it at once
+    const input = this.clear.inputHasContent();
+    const output = this.clear.outputHasContent();
+    if (input !== output) {
+      this.clearMenuOpen = false;
+      if (input) this.clear.clearInput();
+      else this.clear.clearOutput();
+      return;
+    }
     this.clearMenuOpen = !this.clearMenuOpen;
   }
 

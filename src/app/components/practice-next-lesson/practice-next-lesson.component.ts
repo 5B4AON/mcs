@@ -28,7 +28,10 @@ import { KOCH_ADVANCE_ACCURACY, KochRecommendation, kochLongerRound, kochRecomme
             <button type="button" class="pill-btn pill-primary" (click)="goTo(rec.lesson)">Go to lesson {{ rec.lesson }}</button>
           </span>
           @if (longerRound; as longer) {
-            <span class="next-lesson-note t"><span class="se">Longer rounds help the sounds stick. If you like, try {{ longer.count }} groups of {{ longer.size }} in Settings → Practice.</span></span>
+            <span class="next-lesson-note t"><span class="se">Longer rounds help the sounds stick. If you like, try {{ longer.count }} groups of {{ longer.size }}.</span></span>
+            <span class="next-lesson-action">
+              <button type="button" class="pill-btn pill-accent" (click)="openSettings()">Go to settings</button>
+            </span>
           }
         } @else {
           <div class="finale">
@@ -113,7 +116,7 @@ import { KOCH_ADVANCE_ACCURACY, KochRecommendation, kochLongerRound, kochRecomme
       word-break: normal;
     }
     .learned-title {
-      opacity: .75;
+      font-weight: 700;
     }
     .learned-row {
       display: flex;
@@ -170,10 +173,16 @@ import { KOCH_ADVANCE_ACCURACY, KochRecommendation, kochLongerRound, kochRecomme
       font-weight: 400;
       line-height: 0;
     }
-    :host-context(.decoded-text) .next-lesson-note,
-    :host-context(.decoded-text) .learned-title {
+    :host-context(.decoded-text) .next-lesson-note {
       font-size: inherit;
       opacity: .75;
+    }
+    :host-context(.decoded-text) .learned-title {
+      font-size: inherit;
+    }
+    /* The title stays bold on the paper (Special Elite has no bold face, so the browser draws one) */
+    :host-context(.decoded-text) .learned-title .se {
+      font-weight: 700;
     }
     :host-context(.decoded-text) .next-lesson .pill-btn {
       line-height: 1.2;
@@ -272,6 +281,11 @@ export class PracticeNextLessonComponent {
     if (mixed.size) parts.push(`Mixed up: ${[...mixed].slice(0, 6).join(', ')}.`);
     if (missed.size) parts.push(`Missed: ${[...missed].slice(0, 8).join(', ')}.`);
     return parts.length ? parts.join(' ') : null;
+  }
+
+  /** Open Settings on the Copy Practice card; the result on screen stays */
+  openSettings(): void {
+    this.practice.settingsRequested$.next();
   }
 
   /** Move to the lesson and return to the idle practice state */

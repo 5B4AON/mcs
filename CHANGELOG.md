@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.33.2] - 2026-12-08
+
+### Added
+
+- **Go to settings from a Koch result** — The hint for a longer round under a passed Koch result no longer names a Settings path. A blue **Go to settings** button on its own line opens Settings on the Copy Practice card.
+
+### Changed
+
+- **Koch lesson title** — "Lesson N of 40" under a Koch result is bold, so it reads as a title.
+- **Clear button** — With text in only the input or only the output, the Clear button (main screen and full screen) clears it at once. The menu opens only when both have text.
+- **Copy Practice card** — The group count select is labelled "Group count" for Koch content.
+- **Start here** — Opening the **Start here** card now closes the "Welcome back! Koch lesson N is ready." card and the "Learn Morse code" offer that share its place, and a new "Learn Morse code" offer replaces the Koch card, so the last action shows.
+
+### Fixed
+
+- **Results stay while you change the round size** — Changing the group count or group size in Settings no longer clears a practice result (or its **Go to lesson** button) that is on screen.
+- **First letter after an interrupted Koch help** — Pressing Enter or Start while the lesson help plays now closes it and starts the round after a 1 s pause, so the first letter is played correctly.
+- **Mode select ring** — Choosing a mode by mouse or touch no longer draws the keyboard focus ring; it shows only for keyboard use.
+- **Koch "Welcome back" card** — It goes when Copy practice is switched off or no longer uses Koch content.
+
 ## [2.33.1] - 2026-12-08
 
 ### Fixed

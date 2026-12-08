@@ -184,8 +184,8 @@
     <div class="panel-title-row">
       <label class="encoder-mode-label">
         Mode:
-        <span class="mode-select" [class.mode-select-single]="modeSelectOnlyType" (click)="onModeSelectInfo($event)">
-          <select [value]="modeSelectValue" (change)="onModeChange($event)" (keydown)="onModeSelectInfo($event)">
+        <span class="mode-select" [class.mode-select-single]="modeSelectOnlyType" [class.pointer-focus]="modePointerFocus" (click)="onModeSelectInfo($event)">
+          <select [value]="modeSelectValue" (change)="onModeChange($event)" (pointerdown)="modePointerFocus = true" (blur)="modePointerFocus = false" (keydown)="modePointerFocus = false; onModeSelectInfo($event)">
             <option value="type" [selected]="modeSelectValue === 'type'">Key or Type</option>
             @if (settings.settings().cwInputEnabled) {
               <option value="cw" [selected]="modeSelectValue === 'cw'">Audio Decoder</option>

@@ -3,6 +3,7 @@
  */
 
 import { Injectable, signal, computed, effect, untracked } from '@angular/core';
+import { Subject } from 'rxjs';
 import { SettingsService } from './settings.service';
 import { DecoderSource } from './settings-common';
 import { MorseEncoderService } from './morse-encoder.service';
@@ -46,6 +47,9 @@ export type PracticeSessionStage = 'none' | 'briefing' | 'in-progress' | 'round-
  */
 @Injectable({ providedIn: 'root' })
 export class PracticeService {
+  /** The Koch advice under a result asks for Settings on the Copy Practice card; `AppComponent` opens it (nothing is cleared) */
+  readonly settingsRequested$ = new Subject<void>();
+
   /** Current practice playback state */
   readonly state = signal<PracticeState>('idle');
 
@@ -223,7 +227,7 @@ export class PracticeService {
    * With the Start Countdown on, every start counts down first.
    */
   start(): void {
-    if (this.kochHelp.beforeRound('copy')) return;
+    if (this.kochHelp.beforeRound('copy', () => this.start())) return;
     this.countdown.run(() => this.begin());
   }
 
@@ -527,7 +531,7 @@ export class PracticeService {
 
   /** Start the next playback round in the current multi-round session. */
   private startMultiRound(): void {
-    if (this.kochHelp.beforeRound('copy')) return;
+    if (this.kochHelp.beforeRound('copy', () => this.startMultiRound())) return;
     this.countdown.run(() => {
       this.sessionStage.set('in-progress');
       this.begin();

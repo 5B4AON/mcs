@@ -60,10 +60,16 @@ export class ClearService {
   private readonly practiceSignature = computed(() => {
     const s = this.settings.settings();
     return JSON.stringify([
-      s.practiceContentMode, s.practiceGroupCount, s.practiceCharGroupSize, s.practiceIncludeLetters,
+      s.practiceContentMode, s.practiceIncludeLetters,
       s.practiceIncludeNumbers, s.practiceIncludePunctuation, s.practiceKochLesson, s.practiceWordLengths,
       s.practiceFeedbackMode, s.practiceEbookFeedbackMode, s.practiceRounds, s.practicePipeline, s.practiceSource,
     ]);
+  });
+
+  /** How long the next round is; changing it while a result is on screen leaves the result (the next round just uses it) */
+  private readonly practiceRoundSize = computed(() => {
+    const s = this.settings.settings();
+    return `${s.practiceGroupCount}x${s.practiceCharGroupSize}`;
   });
 
   /** Same for Send practice: what is shown and how it is checked; the keys, pipeline and hint are left out. */
@@ -88,12 +94,20 @@ export class ClearService {
   ) {
     // Changing what is practised starts clean: nothing from the previous exercise stays on screen
     let previous = this.practiceSignature();
+    let previousSize = this.practiceRoundSize();
     effect(() => {
       const signature = this.practiceSignature();
-      if (signature === previous) return;
+      const size = this.practiceRoundSize();
+      const changed = signature !== previous;
+      const sizeChanged = size !== previousSize;
       previous = signature;
+      previousSize = size;
+      if (!changed && !sizeChanged) return;
       untracked(() => {
-        if (this.settings.settings().encoderMode === 'practice') this.clearAll();
+        if (this.settings.settings().encoderMode !== 'practice') return;
+        // Only the round size changed and a result is showing: keep it (and its "Go to lesson" button)
+        if (!changed && this.practice.resultShown()) return;
+        this.clearAll();
       });
     });
     let previousSend = this.sendPracticeSignature();

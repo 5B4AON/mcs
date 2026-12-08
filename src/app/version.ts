@@ -1,5 +1,5 @@
 /** Single source of truth for the application version displayed in the UI. */
-export const APP_VERSION = '2.33.1';
+export const APP_VERSION = '2.33.2';
 
 /** Release date of APP_VERSION (YYYY-MM-DD, as in CHANGELOG.md); shown in the "What's new" list. Update it on every version bump. */
 export const APP_RELEASE_DATE = '2026-12-08';
@@ -9,7 +9,7 @@ export const APP_RELEASE_DATE = '2026-12-08';
  * after an update in "What's new in vX.X.X" and again from Settings → Other → Updates.
  * Rewrite it on every version bump (the owner confirms or edits it).
  */
-export const WHATS_NEW = 'The paddle demo in Discover now holds the paddle down and squeezes like a real Iambic B keyer.';
+export const WHATS_NEW = 'Koch results get a Go to settings button, and Clear skips its menu when only one area has text.';
 
 /** One entry of the "What's new" list: a version, its date and a short plain-language note about what a user can notice. */
 export interface VersionNote {

@@ -384,6 +384,13 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       if (started && this.continueOffer()) untracked(() => this.continueOffer.set(false));
     });
 
+    // The offer also goes when Copy practice is switched off or no longer a Koch lesson (Settings): there is no lesson to continue
+    effect(() => {
+      const s = this.settings.settings();
+      const available = s.practiceEnabled && s.practiceContentMode === 'koch';
+      if (!available && this.continueOffer()) untracked(() => this.continueOffer.set(false));
+    });
+
     // The first message that finishes sending is the first success (the offer waits until typing has paused)
     effect(() => {
       const sending = this.encoder.isSending() && !this.encoder.replayMode();
@@ -853,6 +860,11 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     // The audio file asks for Settings (prosign actions that erase text): open it on that card
     this.subs.push(
       this.audioFile.settingsRequested$.subscribe(landing => this.openSettings(landing)),
+    );
+
+    // The Koch advice under a Copy practice result asks for the Copy Practice card
+    this.subs.push(
+      this.practice.settingsRequested$.subscribe(() => this.openSettings('practice')),
     );
 
     // Firebase RTDB incoming characters → decoder display + sidetone only
@@ -2189,6 +2201,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       }
       this.ngZone.run(() => {
         this.rememberLearnOffered();
+        this.continueOffer.set(false);
         this.learnOffer.set(true);
         // The offer is hidden while a phone keyboard is up: put the keyboard away (desktop focus stays)
         if (isTouchDevice()) this.releaseTextFocus();
@@ -2198,6 +2211,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
 
   /** Reopen the guide and remember that it is wanted on the next visit. */
   reopenTryMorseGuide(): void {
+    // The offers share the card's slot and would cover it: the last action shows
+    this.continueOffer.set(false);
+    this.learnOffer.set(false);
     this.showTryMorseGuide = true;
     try { localStorage.removeItem('mcsTryMorseGuideDismissed'); } catch { }
   }
@@ -2424,6 +2440,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private modeInfoOpen = false;
+
+  /** The Mode select was last used by mouse or touch: its keyboard focus ring stays hidden until a key is pressed in it */
+  modePointerFocus = false;
 
   /** What the Mode list shows: the decoder while it listens (the typing mode stays underneath), else the mode */
   get modeSelectValue(): string {
@@ -2871,6 +2890,15 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   toggleClearMenu(): void {
+    // With text in only one area there is nothing to choose: clear it at once
+    const input = this.clear.inputHasContent();
+    const output = this.clear.outputHasContent();
+    if (input !== output) {
+      this.clearMenuOpen = false;
+      if (input) this.clear.clearInput();
+      else this.clear.clearOutput();
+      return;
+    }
     this.clearMenuOpen = !this.clearMenuOpen;
     this.controlsKebabOpen = false;
   }

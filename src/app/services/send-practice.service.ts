@@ -382,7 +382,7 @@ export class SendPracticeService {
    * characters, and the start after that begins the round (see `KochHelpService.beforeRound`).
    */
   start(): void {
-    if (this.kochHelp.beforeRound('send')) return;
+    if (this.kochHelp.beforeRound('send', () => this.start())) return;
     this.countdown.run(() => this.begin());
   }
 
@@ -497,7 +497,7 @@ export class SendPracticeService {
   }
 
   private startRound(): void {
-    if (this.kochHelp.beforeRound('send')) return;
+    if (this.kochHelp.beforeRound('send', () => this.startRound())) return;
     this.countdown.run(() => {
       this.sessionStage.set('in-progress');
       this.begin();

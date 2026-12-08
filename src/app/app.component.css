@@ -1280,7 +1280,7 @@
 .mode-select:hover {
   background: #3a4050;
 }
-.mode-select:has(select:focus-visible) {
+.mode-select:not(.pointer-focus):has(select:focus-visible) {
   outline: 2px solid #8cf;
   outline-offset: 1px;
 }

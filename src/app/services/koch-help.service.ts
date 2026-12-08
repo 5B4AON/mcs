@@ -25,6 +25,9 @@ export interface KochHelpCell {
 /** How long the overlay stays after the sound ends. */
 const OVERLAY_LINGER_MS = 600;
 
+/** The pause after the help is cut short and before the round starts, so the first tone is not placed while the help is torn down. */
+const INTERRUPT_DELAY_MS = 1000;
+
 /** What the overlay is showing. */
 type KochHelpMode = 'help' | 'countdown' | null;
 
@@ -81,6 +84,8 @@ export class KochHelpService {
   /** What to do when the countdown on screen reaches its end */
   private countdownProceed: (() => void) | null = null;
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The round that waits for the pause after an interrupted help */
+  private interruptTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private settings: SettingsService,
@@ -125,19 +130,27 @@ export class KochHelpService {
   /**
    * Called by a practice before it begins a round. The first start of a Koch lesson plays the
    * introduction and the learner presses Start again. Returns true when it took over (the caller
-   * does nothing), false when the caller should begin the round itself.
+   * does nothing), false when the caller should begin the round itself. When the introduction is
+   * cut short, `proceed` (what begins the round) runs after a 1 s pause instead.
    */
-  beforeRound(kind: KochHelpKind): boolean {
+  beforeRound(kind: KochHelpKind, proceed: () => void): boolean {
     if (this.kind() !== kind) return false;
+    // The round is already waiting for the pause
+    if (this.interruptTimer) return true;
     const key = this.key(kind);
     if (!this.introduced.has(key)) {
       this.introduced.add(key);
       return this.play(this.lesson(kind), kind);
     }
-    // Start pressed during the introduction: skip the rest of it
+    // Start pressed during the introduction: skip the rest of it, then begin the round after a pause
     if (this.playing()) {
       this.encoder.stopReplay();
       this.dismiss();
+      this.interruptTimer = setTimeout(() => {
+        this.interruptTimer = null;
+        proceed();
+      }, INTERRUPT_DELAY_MS);
+      return true;
     }
     return false;
   }
@@ -176,6 +189,10 @@ export class KochHelpService {
 
   /** Drop a countdown that is running (the practice was aborted or started at once). */
   cancelPending(): void {
+    if (this.interruptTimer) {
+      clearTimeout(this.interruptTimer);
+      this.interruptTimer = null;
+    }
     if (this.mode() === 'countdown') this.dismiss();
   }
 
