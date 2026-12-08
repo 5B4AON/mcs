@@ -11,6 +11,7 @@ import { MorseDecoderService } from './morse-decoder.service';
 import { SerialKeyOutputService } from './serial-key-output.service';
 import { timingsFromWpm } from '../morse-table';
 import { PaddleContacts } from './paddle-contacts';
+import { pickPaddleElement } from './paddle-pick';
 
 /**
  * USB Vendor/Product ID filters for common USB-to-serial adapter chips.
@@ -789,33 +790,11 @@ export class SerialKeyInputService implements OnDestroy {
 
   /** Pick the next element to play based on the current paddle mode */
   private pickNextElement(ks: MappingKeyerState, mode: PaddleMode): 'dit' | 'dah' | null {
-    const hasDit = ks.leftPaddleDown || ks.ditMemory;
-    const hasDah = ks.rightPaddleDown || ks.dahMemory;
-    let picked: 'dit' | 'dah' | null = null;
-    const bothActive = hasDit && hasDah;
-
-    if (mode === 'iambic-b' || mode === 'iambic-a') {
-      if (bothActive) {
-        picked = ks.lastElement === 'dit' ? 'dah' : 'dit';
-      } else if (hasDit) {
-        picked = 'dit';
-      } else if (hasDah) {
-        picked = 'dah';
-      } else if (mode === 'iambic-b' && ks.lastElement) {
-        picked = ks.lastElement === 'dit' ? 'dah' : 'dit';
-      }
-    } else if (mode === 'ultimatic') {
-      if (bothActive) {
-        picked = ks.lastElement || 'dit';
-      } else if (hasDit) {
-        picked = 'dit';
-      } else if (hasDah) {
-        picked = 'dah';
-      }
-    } else if (mode === 'single-lever') {
-      if (hasDit) picked = 'dit';
-      else if (hasDah) picked = 'dah';
-    }
+    const picked = pickPaddleElement(mode, {
+      hasDit: ks.leftPaddleDown || ks.ditMemory,
+      hasDah: ks.rightPaddleDown || ks.dahMemory,
+      lastElement: ks.lastElement,
+    });
 
     if (picked === 'dit') ks.ditMemory = false;
     else if (picked === 'dah') ks.dahMemory = false;

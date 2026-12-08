@@ -6,6 +6,7 @@ import { Component, OnDestroy, computed, effect, inject, input, output, signal }
 import { MORSE_TABLE, adjustGapTimings, timingsFromWpm } from '../../../morse-table';
 import { AppSettings, SettingsService } from '../../../services/settings.service';
 import { cwDecoderOn } from '../../../services/cw-decoder-state';
+import { pickPaddleElement } from '../../../services/paddle-pick';
 import { kochRoundsHint } from '../../settings-items/practice/practice-ui.utils';
 
 interface Sample {
@@ -143,7 +144,7 @@ export class ListeningSlideComponent implements OnDestroy {
   // ---- Tapping the key and the paddles (Two ways to send one letter) ----
 
   /** Which tool is being tapped now ('' = none), drawn pressed */
-  readonly held = signal<'' | 'straight' | 'dit' | 'dah'>('');
+  readonly held = signal<'' | 'straight' | 'dit' | 'dah' | 'both'>('');
   private tapContext?: AudioContext;
   private tapGain?: GainNode;
   private tapTimer = 0;
@@ -182,22 +183,37 @@ export class ListeningSlideComponent implements OnDestroy {
   }
 
   private readonly paddlesDown = new Set<'dit' | 'dah'>();
+  /** A paddle pressed during an element is remembered until its element is sent, like the real keyer's memory */
+  private readonly paddleMemory = new Set<'dit' | 'dah'>();
   private lastElement: 'dit' | 'dah' | null = null;
   private keying = false;
   private gone = false;
 
   /**
-   * Paddle: like an electronic keyer, holding a paddle repeats its element, timed for you (a dah is three dits, a dit of
-   * silence follows each element), and squeezing both alternates dits and dahs. Letting go ends it after the element.
+   * Paddle: an Iambic B electronic keyer (the shared `pickPaddleElement()` rule): holding a paddle repeats its element,
+   * timed for you (a dah is three dits, a dit of silence follows each element), squeezing both alternates dits and
+   * dahs and letting go of a squeeze adds one more opposite element. The picture follows the paddles, not the sound.
    */
   tapPaddle(element: 'dit' | 'dah', event: Event): void {
     event.preventDefault();
+    if (this.paddlesDown.has(element)) return;
     this.paddlesDown.add(element);
+    this.paddleMemory.add(element);
+    this.showPaddles();
     if (!this.keying) void this.keyPaddles();
   }
 
   releasePaddle(element: 'dit' | 'dah'): void {
-    this.paddlesDown.delete(element);
+    if (!this.paddlesDown.delete(element)) return;
+    this.showPaddles();
+  }
+
+  /** Draw the paddles that are held (both = the squeezed picture) */
+  private showPaddles(): void {
+    if (this.held() === 'straight') return;
+    const dit = this.paddlesDown.has('dit');
+    const dah = this.paddlesDown.has('dah');
+    this.held.set(dit && dah ? 'both' : dit ? 'dit' : dah ? 'dah' : '');
   }
 
   private pause(ms: number): Promise<void> {
@@ -208,22 +224,25 @@ export class ListeningSlideComponent implements OnDestroy {
     this.keying = true;
     const dit = timingsFromWpm(18).dit;
     try {
-      while (this.paddlesDown.size && !this.gone) {
-        const element: 'dit' | 'dah' = this.paddlesDown.size > 1
-          ? (this.lastElement === 'dit' ? 'dah' : 'dit')
-          : [...this.paddlesDown][0];
+      while (!this.gone) {
+        const hasDit = this.paddlesDown.has('dit') || this.paddleMemory.has('dit');
+        const hasDah = this.paddlesDown.has('dah') || this.paddleMemory.has('dah');
+        // Like the real keyers: nothing closed or remembered ends the character before the rule is asked
+        if (!hasDit && !hasDah) break;
+        const element = pickPaddleElement('iambic-b', { hasDit, hasDah, lastElement: this.lastElement });
+        if (!element) break;
+        this.paddleMemory.delete(element);
         this.lastElement = element;
-        this.held.set(element);
         await this.tapTone(true);
         await this.pause(element === 'dit' ? dit : dit * 3);
-        this.held.set('');
         await this.tapTone(false);
         await this.pause(dit);
       }
     } finally {
-      this.held.set('');
+      this.paddleMemory.clear();
       this.lastElement = null;
       this.keying = false;
+      this.showPaddles();
     }
   }
 

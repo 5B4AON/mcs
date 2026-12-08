@@ -44,6 +44,7 @@ button.tap { display: block; margin: auto; height: 5.6rem; background-color: tra
   [data-contact="straight"] .straight { background-position: center bottom; }
   [data-contact="dit"] .paddles { background-position: center 33.333%; }
   [data-contact="dah"] .paddles { background-position: center 66.667%; }
+  [data-contact="both"] .paddles { background-position: center bottom; }
 }
 @media (prefers-reduced-motion: reduce) {
   .playhead { display: none; }

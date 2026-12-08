@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.33.1] - 2026-12-08
+
+### Fixed
+
+- **Discover paddle demo** — On the "Two ways to send one letter" slide the paddle picture now stays pressed for as long as a paddle is held (it used to flicker with each element) while the sound repeats. Squeezing both paddles shows the squeezed picture and works like Iambic B: dits and dahs alternate and letting go adds one more opposite element.
+
+### Changed
+
+- **One paddle keyer rule** — The choice of the next dit or dah (Iambic A and B, Ultimatic, Single lever) now lives in one shared helper used by the keyboard, MIDI and serial paddle keyers and the Discover demo. Keying behaves exactly as before; each keyer still has its own state and timing.
+
 ## [2.33.0] - 2026-12-07
 
 ### Added

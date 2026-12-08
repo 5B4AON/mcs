@@ -10,6 +10,7 @@ import { KeyboardInputMapping } from '../components/settings-items/keyboard-keye
 import { MorseDecoderService } from './morse-decoder.service';
 import { timingsFromWpm } from '../morse-table';
 import { PaddleContacts } from './paddle-contacts';
+import { pickPaddleElement } from './paddle-pick';
 
 /**
  * Per-mapping iambic keyer state.
@@ -686,41 +687,12 @@ export class KeyerService implements OnDestroy {
    * rules for what happens when both paddles are active ("squeezed").
    */
   private pickNextElement(ks: PaddleKeyerState): 'dit' | 'dah' | null {
-    const mode = ks.paddleMode;
     // Merge physical paddle state with memory flags
-    const hasDit = ks.leftPaddleDown || ks.ditMemory;
-    const hasDah = ks.rightPaddleDown || ks.dahMemory;
-
-    let picked: 'dit' | 'dah' | null = null;
-
-    const bothActive = hasDit && hasDah;
-
-    if (mode === 'iambic-b' || mode === 'iambic-a') {
-      if (bothActive) {
-        // Alternate
-        if (ks.lastElement === 'dit') picked = 'dah';
-        else if (ks.lastElement === 'dah') picked = 'dit';
-        else picked = 'dit';
-      } else if (hasDit) {
-        picked = 'dit';
-      } else if (hasDah) {
-        picked = 'dah';
-      } else if (mode === 'iambic-b' && ks.lastElement) {
-        // Iambic B: one extra alternate element after squeeze release
-        picked = ks.lastElement === 'dit' ? 'dah' : 'dit';
-      }
-    } else if (mode === 'ultimatic') {
-      if (bothActive) {
-        picked = ks.lastElement || 'dit';
-      } else if (hasDit) {
-        picked = 'dit';
-      } else if (hasDah) {
-        picked = 'dah';
-      }
-    } else if (mode === 'single-lever') {
-      if (hasDit) picked = 'dit';
-      else if (hasDah) picked = 'dah';
-    }
+    const picked = pickPaddleElement(ks.paddleMode, {
+      hasDit: ks.leftPaddleDown || ks.ditMemory,
+      hasDah: ks.rightPaddleDown || ks.dahMemory,
+      lastElement: ks.lastElement,
+    });
 
     // Only consume the memory for the element that was actually picked;
     // preserve the opposite memory so it plays on the next cycle.
