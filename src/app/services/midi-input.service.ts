@@ -7,11 +7,13 @@ import { Injectable, OnDestroy, NgZone, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { SettingsService, InputPath } from './settings.service';
 import { PaddleMode, DecoderSource } from './settings-common';
+import { DEFAULT_MIDI_PADDLE_MODE } from '../components/settings-items/midi-input/midi-input-item.model';
 import { MorseDecoderService } from './morse-decoder.service';
 import { MidiOutputService } from './midi-output.service';
 import { timingsFromWpm } from '../morse-table';
 import { PaddleContacts } from './paddle-contacts';
 import { pickPaddleElement } from './paddle-pick';
+import { msUntil, plannedElementStart } from './paddle-timing';
 
 
 /**
@@ -55,6 +57,8 @@ interface MidiPaddleKeyerState {
   ditMemory: boolean;
   dahMemory: boolean;
   keyerTimeout: ReturnType<typeof setTimeout> | null;
+  /** Planned start (performance.now()) of the next element on the keyer's time grid; null while idle */
+  nextStartAt: number | null;
   currentElement: 'dit' | 'dah' | null;
   lastElement: 'dit' | 'dah' | null;
   elementPlaying: boolean;
@@ -127,8 +131,20 @@ export class MidiInputService implements OnDestroy {
   /** Learn mode: when set, the next note-on is captured instead of acted on */
   private learnCallback: ((result: MidiLearnResult) => void) | null = null;
 
-  /** Track which notes are currently held (to release on stop) */
-  private activeNotes = new Map<number, { action: 'straightKey' | 'dit' | 'dah'; source: DecoderSource; name: string; color: string; mappingIndex: number; noteOnTime: number; suppressed?: boolean }>();
+  /**
+   * Track which notes are currently held (to release on stop). The key is device, channel and note, so the same
+   * note number on another device or channel is a different key and cannot overwrite (and orphan) this one.
+   */
+  private activeNotes = new Map<string, { action: 'straightKey' | 'dit' | 'dah'; source: DecoderSource; name: string; color: string; mappingIndex: number; noteOnTime: number; suppressed?: boolean }>();
+
+  /**
+   * When each key last had a note-off (message time, same key as `activeNotes`). A worn or dirty contact can
+   * rebound just after it opens, and a paddle turns even a brief note-on into a whole extra dit or dah, so a
+   * note-on for the same key within `REPRESS_LOCKOUT_MS` of its release is dropped. A real re-press is never
+   * this fast: at 40 WPM the gap between two elements is 30 ms.
+   */
+  private lastNoteOff = new Map<string, number>();
+  private static readonly REPRESS_LOCKOUT_MS = 10;
 
   /**
    * Keep-alive timer — periodically re-attaches MIDI listeners and verifies
@@ -478,11 +494,16 @@ export class MidiInputService implements OnDestroy {
     // ======================================================================
     const sending = isNoteOn && this.midiOutput.isSending();
 
+    const deviceId = (msg.target as MIDIInput | null)?.id || '';
+    const noteKey = `${deviceId}:${channel}:${note}`;
+    const messageTime = msg.timeStamp || performance.now();
+
     // Note-off: use stored action state
     if (isNoteOff) {
-      const active = this.activeNotes.get(note);
+      const active = this.activeNotes.get(noteKey);
       if (!active) return;
-      this.activeNotes.delete(note);
+      this.activeNotes.delete(noteKey);
+      this.lastNoteOff.set(noteKey, messageTime);
       // If the note-on was suppressed by isSending, the paddle/key was never
       // activated — just clean up the tracking entry and return.
       if (active.suppressed) return;
@@ -507,8 +528,14 @@ export class MidiInputService implements OnDestroy {
       return;
     }
 
+    // A note-on for a key that is still held (repeat or bounce) changes nothing: its note-off is still to come
+    if (this.activeNotes.has(noteKey)) return;
+
+    // A contact rebound right after a release is not a new press
+    const releasedAt = this.lastNoteOff.get(noteKey);
+    if (releasedAt !== undefined && messageTime - releasedAt < MidiInputService.REPRESS_LOCKOUT_MS) return;
+
     // Note-on: find matching mapping
-    const deviceId = (msg.target as MIDIInput | null)?.id || '';
     const mappings = this.settings.settings().midiInputMappings;
     const connectedPorts = this.connectedInputs();
     const outputMappings = this.settings.settings().midiOutputMappings;
@@ -528,7 +555,7 @@ export class MidiInputService implements OnDestroy {
       const suppressed = sending && !outputMappings.some(om => om.enabled && om.relayInputIndices?.includes(mi));
 
       if (mapping.mode === 'straightKey' && note === mapping.value) {
-        this.activeNotes.set(note, { action: 'straightKey', source: mapping.source, name: mapping.name || '', color: mapping.color || '', mappingIndex: mi, noteOnTime: performance.now(), suppressed });
+        this.activeNotes.set(noteKey, { action: 'straightKey', source: mapping.source, name: mapping.name || '', color: mapping.color || '', mappingIndex: mi, noteOnTime: performance.now(), suppressed });
         if (suppressed) return;
         const skPath: InputPath = `midiStraightKey:${mi}`;
         this.straightKeyEvent$.next({ down: true, mappingIndex: mi });
@@ -545,12 +572,12 @@ export class MidiInputService implements OnDestroy {
         const ditValue = reverse ? mapping.dahValue : mapping.value;
         const dahValue = reverse ? mapping.value : mapping.dahValue;
         if (note === ditValue) {
-          this.activeNotes.set(note, { action: 'dit', source: mapping.source, name: mapping.name || '', color: mapping.color || '', mappingIndex: mi, noteOnTime: performance.now(), suppressed });
+          this.activeNotes.set(noteKey, { action: 'dit', source: mapping.source, name: mapping.name || '', color: mapping.color || '', mappingIndex: mi, noteOnTime: performance.now(), suppressed });
           if (!suppressed) this.midiDitPaddleInput(true, mapping.source, mi, mapping.name || '', mapping.color || '');
           return;
         }
         if (note === dahValue) {
-          this.activeNotes.set(note, { action: 'dah', source: mapping.source, name: mapping.name || '', color: mapping.color || '', mappingIndex: mi, noteOnTime: performance.now(), suppressed });
+          this.activeNotes.set(noteKey, { action: 'dah', source: mapping.source, name: mapping.name || '', color: mapping.color || '', mappingIndex: mi, noteOnTime: performance.now(), suppressed });
           if (!suppressed) this.midiDahPaddleInput(true, mapping.source, mi, mapping.name || '', mapping.color || '');
           return;
         }
@@ -601,6 +628,7 @@ export class MidiInputService implements OnDestroy {
       }
     }
     this.activeNotes.clear();
+    this.lastNoteOff.clear();
     this.stopAllMidiKeyers();
     this.paddleContacts.releaseAll();
   }
@@ -624,6 +652,7 @@ export class MidiInputService implements OnDestroy {
         ditMemory: false,
         dahMemory: false,
         keyerTimeout: null,
+        nextStartAt: null,
         currentElement: null,
         lastElement: null,
         elementPlaying: false,
@@ -632,7 +661,7 @@ export class MidiInputService implements OnDestroy {
         name,
         color,
         path,
-        paddleMode: this.settings.settings().paddleMode,
+        paddleMode: this.mappingPaddleMode(idx),
       };
       this.midiPaddleKeyers.set(idx, ks);
     }
@@ -640,8 +669,13 @@ export class MidiInputService implements OnDestroy {
     ks.path = path;
     ks.name = name;
     ks.color = color;
-    ks.paddleMode = this.settings.settings().paddleMode;
+    ks.paddleMode = this.mappingPaddleMode(idx);
     return ks;
+  }
+
+  /** The paddle mode of mapping `idx` (a mapping saved before the field existed reads as the default) */
+  private mappingPaddleMode(idx: number): PaddleMode {
+    return this.settings.settings().midiInputMappings[idx]?.paddleMode ?? DEFAULT_MIDI_PADDLE_MODE;
   }
 
   /** Activate/deactivate the dit paddle on a per-mapping MIDI keyer. */
@@ -684,6 +718,7 @@ export class MidiInputService implements OnDestroy {
 
   private stopMidiKeyer(ks: MidiPaddleKeyerState): void {
     ks.keyerRunning = false;
+    ks.nextStartAt = null;
     if (ks.keyerTimeout) {
       clearTimeout(ks.keyerTimeout);
       ks.keyerTimeout = null;
@@ -740,6 +775,10 @@ export class MidiInputService implements OnDestroy {
     }
     ks.currentElement = nextElement;
     const duration = nextElement === 'dit' ? timings.dit : timings.dah;
+    // The element is meant to start now (first of a run) or at its planned time on the grid
+    const startAt = plannedElementStart(ks.nextStartAt, now, timings.dit);
+    const keyUpAt = startAt + duration;
+    const nextAt = keyUpAt + timings.intraChar;
 
     ks.elementPlaying = true;
     this.zone.run(() => {
@@ -750,9 +789,9 @@ export class MidiInputService implements OnDestroy {
       });
     });
 
-    // Schedule element timing outside Angular zone to avoid triggering
-    // change detection on every setTimeout callback. The decoder calls
-    // inside still use zone.run() for UI updates.
+    // Aim each timer at its absolute time (see paddle-timing.ts), worked out after the key edge above has run, so
+    // the change detection in it is not added to the element. Scheduled outside Angular's zone to avoid
+    // triggering change detection on every setTimeout callback; the decoder calls still use zone.run().
     this.zone.runOutsideAngular(() => {
       ks.keyerTimeout = setTimeout(() => {
         ks.elementPlaying = false;
@@ -765,6 +804,7 @@ export class MidiInputService implements OnDestroy {
         });
         ks.lastElement = ks.currentElement;
         ks.currentElement = null;
+        ks.nextStartAt = nextAt;
 
         // Inter-element space (1 dit)
         ks.keyerTimeout = setTimeout(() => {
@@ -776,8 +816,8 @@ export class MidiInputService implements OnDestroy {
               this.stopMidiKeyer(ks);
             }
           }
-        }, timings.intraChar);
-      }, duration);
+        }, msUntil(nextAt));
+      }, msUntil(keyUpAt));
     });
   }
 
@@ -823,9 +863,9 @@ export class MidiInputService implements OnDestroy {
    */
   private watchdogReleaseStaleNotes(): void {
     const now = performance.now();
-    for (const [note, active] of this.activeNotes) {
+    for (const [key, active] of this.activeNotes) {
       if (now - active.noteOnTime > 5000) {
-        this.activeNotes.delete(note);
+        this.activeNotes.delete(key);
         if (!active.suppressed) {
           switch (active.action) {
             case 'straightKey': {

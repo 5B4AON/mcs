@@ -78,7 +78,7 @@ export interface CommonSettings {
   encoderWpm: number;
   /** Keyer WPM for all paddle inputs (keyboard + MIDI) */
   keyerWpm: number;
-  /** Paddle mode for MIDI input (keyboard mappings each have their own paddleMode) */
+  /** Fallback paddle mode when a keyer call names none; every keyer and mapping now has its own paddle mode */
   paddleMode: PaddleMode;
 
   // --- Fullscreen view ---

@@ -11,6 +11,7 @@ import { MorseDecoderService } from './morse-decoder.service';
 import { timingsFromWpm } from '../morse-table';
 import { PaddleContacts } from './paddle-contacts';
 import { pickPaddleElement } from './paddle-pick';
+import { msUntil, plannedElementStart } from './paddle-timing';
 
 /**
  * Per-mapping iambic keyer state.
@@ -25,6 +26,8 @@ interface PaddleKeyerState {
   ditMemory: boolean;
   dahMemory: boolean;
   keyerTimeout: ReturnType<typeof setTimeout> | null;
+  /** Planned start (performance.now()) of the next element on the keyer's time grid; null while idle */
+  nextStartAt: number | null;
   currentElement: 'dit' | 'dah' | null;
   lastElement: 'dit' | 'dah' | null;
   elementPlaying: boolean;
@@ -559,6 +562,7 @@ export class KeyerService implements OnDestroy {
         ditMemory: false,
         dahMemory: false,
         keyerTimeout: null,
+        nextStartAt: null,
         currentElement: null,
         lastElement: null,
         elementPlaying: false,
@@ -589,6 +593,7 @@ export class KeyerService implements OnDestroy {
 
   private stopKeyer(ks: PaddleKeyerState): void {
     ks.keyerRunning = false;
+    ks.nextStartAt = null;
     if (ks.keyerTimeout) {
       clearTimeout(ks.keyerTimeout);
       ks.keyerTimeout = null;
@@ -636,6 +641,10 @@ export class KeyerService implements OnDestroy {
 
     ks.currentElement = nextElement;
     const duration = nextElement === 'dit' ? timings.dit : timings.dah;
+    // The element is meant to start now (first of a run) or at its planned time on the grid
+    const startAt = plannedElementStart(ks.nextStartAt, performance.now(), timings.dit);
+    const keyUpAt = startAt + duration;
+    const nextAt = keyUpAt + timings.intraChar;
 
     // Key down — keyer produces perfect timing, so set perfectTiming = true
     ks.elementPlaying = true;
@@ -648,9 +657,9 @@ export class KeyerService implements OnDestroy {
       this.keyOutput$.next(true);
     });
 
-    // Schedule key up after element duration outside Angular zone to avoid
-    // triggering change detection on every setTimeout callback. The decoder
-    // calls inside still use zone.run() for UI updates.
+    // Aim each timer at its absolute time (see paddle-timing.ts), worked out after the key edge above has run, so
+    // the change detection in it is not added to the element. Scheduled outside Angular's zone to avoid
+    // triggering change detection on every setTimeout callback; the decoder calls still use zone.run().
     this.zone.runOutsideAngular(() => {
       ks.keyerTimeout = setTimeout(() => {
         ks.elementPlaying = false;
@@ -663,6 +672,7 @@ export class KeyerService implements OnDestroy {
         });
         ks.lastElement = ks.currentElement;
         ks.currentElement = null;
+        ks.nextStartAt = nextAt;
 
         // Inter-element space (1 dit)
         ks.keyerTimeout = setTimeout(() => {
@@ -674,8 +684,8 @@ export class KeyerService implements OnDestroy {
               this.stopKeyer(ks);
             }
           }
-        }, timings.intraChar);
-      }, duration);
+        }, msUntil(nextAt));
+      }, msUntil(keyUpAt));
     });
   }
 

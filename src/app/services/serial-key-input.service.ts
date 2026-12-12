@@ -12,6 +12,7 @@ import { SerialKeyOutputService } from './serial-key-output.service';
 import { timingsFromWpm } from '../morse-table';
 import { PaddleContacts } from './paddle-contacts';
 import { pickPaddleElement } from './paddle-pick';
+import { msUntil, plannedElementStart } from './paddle-timing';
 
 /**
  * USB Vendor/Product ID filters for common USB-to-serial adapter chips.
@@ -28,8 +29,11 @@ const SERIAL_FILTERS: SerialPortFilter[] = [
   { usbVendorId: 0x2E8A },  // Raspberry Pi (Pico)
 ];
 
-/** Per-signal debounce tracking: `changedAt` is when the last accepted change happened (the lockout starts there) */
-interface DebounceEntry { confirmed: boolean; changedAt: number; }
+/**
+ * Per-signal debounce tracking. `confirmed` is the reported state and `changedAt` when it last changed.
+ * `differing` says the raw reading has differed from `confirmed` on every poll since `differingSince`.
+ */
+interface DebounceEntry { confirmed: boolean; changedAt: number; differing: boolean; differingSince: number; }
 
 /** Connection state for a single physical serial port */
 interface PortConnectionState {
@@ -55,6 +59,8 @@ interface MappingKeyerState {
   ditMemory: boolean;
   dahMemory: boolean;
   keyerTimeout: ReturnType<typeof setTimeout> | null;
+  /** Planned start (performance.now()) of the next element on the keyer's time grid; null while idle */
+  nextStartAt: number | null;
   currentElement: 'dit' | 'dah' | null;
   lastElement: 'dit' | 'dah' | null;
   elementPlaying: boolean;
@@ -71,6 +77,7 @@ function newKeyerState(): MappingKeyerState {
     ditMemory: false,
     dahMemory: false,
     keyerTimeout: null,
+    nextStartAt: null,
     currentElement: null,
     lastElement: null,
     elementPlaying: false,
@@ -82,10 +89,10 @@ function newKeyerState(): MappingKeyerState {
 /** Create a fresh debounce bank for all four input pins */
 function newDebounceBank(): Record<SerialInputPin, DebounceEntry> {
   return {
-    dsr: { confirmed: false, changedAt: -Infinity },
-    cts: { confirmed: false, changedAt: -Infinity },
-    dcd: { confirmed: false, changedAt: -Infinity },
-    ri:  { confirmed: false, changedAt: -Infinity },
+    dsr: { confirmed: false, changedAt: -Infinity, differing: false, differingSince: 0 },
+    cts: { confirmed: false, changedAt: -Infinity, differing: false, differingSince: 0 },
+    dcd: { confirmed: false, changedAt: -Infinity, differing: false, differingSince: 0 },
+    ri:  { confirmed: false, changedAt: -Infinity, differing: false, differingSince: 0 },
   };
 }
 
@@ -143,6 +150,10 @@ export class SerialKeyInputService implements OnDestroy {
   /** Debounce limits in ms */
   static readonly MIN_DEBOUNCE = 2;
   static readonly MAX_DEBOUNCE = 10;
+  /** A closed contact is reported closed at least this many debounce times (the shortest key-down it can report) */
+  static readonly CLOSED_HOLD_FACTOR = 2;
+  /** An open contact is reported open at least this many debounce times before it can close again (swallows rebounds) */
+  static readonly OPEN_HOLD_FACTOR = 3;
 
   /** Per-mapping keyer state (mapping index → state) */
   private keyerStates = new Map<number, MappingKeyerState>();
@@ -284,11 +295,12 @@ export class SerialKeyInputService implements OnDestroy {
   /**
    * Calculate approximate max WPM for a specific mapping.
    * Nyquist on polling: dit ≥ 2 × pollInterval → WPM ≤ 600 / pollInterval.
-   * Debounce: dit must remain stable for debounceMs → WPM ≤ 1200 / debounceMs.
+   * Debounce: a dit and the gap after it must each outlast the holds (2 × and 3 × debounceMs), so the
+   * dit of a WPM is 1200 / WPM ms ≥ 3 × debounceMs → WPM ≤ 400 / debounceMs.
    */
   maxWpmForMapping(mapping: SerialInputMapping): number {
     const fromPoll = 600 / mapping.pollInterval;
-    const fromDebounce = 1200 / mapping.debounceMs;
+    const fromDebounce = 400 / mapping.debounceMs;
     return Math.floor(Math.min(fromPoll, fromDebounce));
   }
 
@@ -436,10 +448,14 @@ export class SerialKeyInputService implements OnDestroy {
    * Runs outside Angular's zone; only a real change (or an error) enters it,
    * so polling every few milliseconds causes no change detection.
    *
-   * Debounce is a lockout, not a delay: the first edge is accepted at once and
-   * further changes of that signal are ignored for `debounceMs`. A change seen
-   * during the lockout is still compared with the accepted state on every
-   * later poll, so a bounce that settles back never produces an event.
+   * Debounce (`debounceMs` = D): a change is reported only once the signal has read the new
+   * state on every poll for D ms, and only after the old state was held long enough: a closed
+   * contact for at least `CLOSED_HOLD_FACTOR` × D, an open one for at least `OPEN_HOLD_FACTOR` × D
+   * before it can close again. Glitches and the rebound after a release are therefore never
+   * reported (a paddle turns even a brief press into a whole extra dit or dah). Press and release
+   * wait equally, so the length of what is keyed is unchanged and only delayed by about D.
+   * See also the Arduino sketches, which use the same rule. Do not go back to accepting the first
+   * edge at once with a lockout after it: that reports every glitch and late rebound as a press.
    */
   private readSignals(portIndex: number, ps: PortConnectionState): void {
     if (ps.reading) return;
@@ -458,10 +474,20 @@ export class SerialKeyInputService implements OnDestroy {
       const changes: { name: SerialInputPin; value: boolean; old: boolean }[] = [];
       for (const name of ['dsr', 'cts', 'dcd', 'ri'] as const) {
         const d = ps.debounce[name];
-        if (raw[name] !== d.confirmed && (now - d.changedAt) >= ps.debounceMs) {
+        if (raw[name] === d.confirmed) {
+          d.differing = false;  // a glitch that settled back: nothing to report
+          continue;
+        }
+        if (!d.differing) {
+          d.differing = true;
+          d.differingSince = now;
+        }
+        const hold = ps.debounceMs * (raw[name] ? SerialKeyInputService.OPEN_HOLD_FACTOR : SerialKeyInputService.CLOSED_HOLD_FACTOR);
+        if ((now - d.differingSince) >= ps.debounceMs && (now - d.changedAt) >= hold) {
           changes.push({ name, value: raw[name], old: d.confirmed });
           d.confirmed = raw[name];
           d.changedAt = now;
+          d.differing = false;
           ps.signals[name] = d.confirmed;
         }
       }
@@ -710,6 +736,7 @@ export class SerialKeyInputService implements OnDestroy {
     const ks = this.keyerStates.get(mappingIndex);
     if (!ks) return;
     ks.keyerRunning = false;
+    ks.nextStartAt = null;
     if (ks.keyerTimeout) {
       clearTimeout(ks.keyerTimeout);
       ks.keyerTimeout = null;
@@ -751,6 +778,10 @@ export class SerialKeyInputService implements OnDestroy {
     ks.currentElement = nextElement;
     const duration = nextElement === 'dit' ? timings.dit : timings.dah;
     const inputPath: InputPath = `serialPaddle:${mappingIndex}`;
+    // The element is meant to start now (first of a run) or at its planned time on the grid
+    const startAt = plannedElementStart(ks.nextStartAt, performance.now(), timings.dit);
+    const keyUpAt = startAt + duration;
+    const nextAt = keyUpAt + timings.intraChar;
 
     const m = this.settings.settings().serialInputMappings[mappingIndex];
     ks.elementPlaying = true;
@@ -760,8 +791,9 @@ export class SerialKeyInputService implements OnDestroy {
       });
     });
 
-    // Schedule element timing outside Angular zone to avoid triggering
-    // change detection on every setTimeout callback.
+    // Aim each timer at its absolute time (see paddle-timing.ts), worked out after the key edge above has run, so
+    // the change detection in it is not added to the element. Scheduled outside Angular's zone to avoid
+    // triggering change detection on every setTimeout callback.
     this.zone.runOutsideAngular(() => {
       ks.keyerTimeout = setTimeout(() => {
         ks.elementPlaying = false;
@@ -772,6 +804,7 @@ export class SerialKeyInputService implements OnDestroy {
         });
         ks.lastElement = ks.currentElement;
         ks.currentElement = null;
+        ks.nextStartAt = nextAt;
 
         // Inter-element space (1 dit)
         ks.keyerTimeout = setTimeout(() => {
@@ -783,8 +816,8 @@ export class SerialKeyInputService implements OnDestroy {
               this.stopMappingKeyer(mappingIndex);
             }
           }
-        }, timings.intraChar);
-      }, duration);
+        }, msUntil(nextAt));
+      }, msUntil(keyUpAt));
     });
   }
 

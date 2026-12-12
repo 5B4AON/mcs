@@ -153,7 +153,7 @@ flowchart TB
 | Parameter | Value |
 |-----------|-------|
 | Velocity | 127 |
-| Debounce lockout | 5 ms (a change is sent at once; the pin is then ignored for 5 ms, so no latency is added) |
+| Debounce | A change is sent after the pin has read the same for 3 ms; a closed contact is kept for at least 8 ms and an open one for at least 12 ms before it can close again (suits paddle keying up to about 40 WPM; edit `PRESS_CONFIRM_MS`, `MIN_CLOSED_MS`, `MIN_OPEN_MS` in the sketch) |
 | **Input** notes (Arduino → PC): | |
 | Straight Key (Pin 1) | Ch 1, 60 (C4) |
 | Dit Paddle (Pin 2) | Ch 1, 62 (D4) |

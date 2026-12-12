@@ -152,7 +152,7 @@ export const MAPPING_REGISTRY: Record<string, MappingKind> = {
     noun: 'MIDI input mapping',
     create: (): MidiInputMapping => ({
       enabled: true, deviceId: '', channel: 0, source: 'rx',
-      mode: 'straightKey', value: 60, dahValue: -1, reversePaddles: false, name: '', color: '',
+      mode: 'straightKey', value: 60, dahValue: -1, reversePaddles: false, paddleMode: 'iambic-b', name: '', color: '',
     }),
     summary: midiInputSummary,
     rowSummary: midiInputRow,

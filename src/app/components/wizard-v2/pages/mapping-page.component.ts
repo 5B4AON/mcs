@@ -4,7 +4,7 @@
 
 import { Component, Input, OnInit, ViewChild, inject } from '@angular/core';
 import { KeyboardInputMapping } from '../../settings-items/keyboard-keyer/keyboard-keyer-item.model';
-import { MidiInputMapping } from '../../settings-items/midi-input/midi-input-item.model';
+import { DEFAULT_MIDI_PADDLE_MODE, MidiInputMapping } from '../../settings-items/midi-input/midi-input-item.model';
 import { MidiOutputMapping } from '../../settings-items/midi-output/midi-output-item.model';
 import { SerialInputMapping } from '../../settings-items/serial-input/serial-input-item.model';
 import { SerialOutputMapping } from '../../settings-items/serial-output/serial-output-item.model';
@@ -118,7 +118,10 @@ export class MappingPageComponent implements OnInit {
   isDirty(): boolean {
     const fields = this.editor()?.fields() as Record<string, unknown> | undefined;
     if (!fields) return false;
-    const stored = this.mapping as Record<string, unknown>;
+    // A MIDI mapping saved before the paddle mode existed reads as the default
+    const stored = this.kind === 'midi-input-mapping-editor'
+      ? { paddleMode: DEFAULT_MIDI_PADDLE_MODE, ...(this.mapping as object) } as Record<string, unknown>
+      : this.mapping as Record<string, unknown>;
     return Object.keys(fields).some(key => JSON.stringify(fields[key] ?? '') !== JSON.stringify(stored[key] ?? ''));
   }
 

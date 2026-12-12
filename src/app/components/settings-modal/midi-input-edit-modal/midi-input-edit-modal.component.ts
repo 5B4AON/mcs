@@ -32,7 +32,7 @@ export class MidiInputEditModalComponent {
   /** The mapping being edited (initial values) */
   @Input() mapping: MidiInputMapping = {
     enabled: true, deviceId: '', channel: 0, source: 'rx',
-    mode: 'straightKey', value: 60, dahValue: -1, reversePaddles: false,
+    mode: 'straightKey', value: 60, dahValue: -1, reversePaddles: false, paddleMode: 'iambic-b',
     name: '', color: '',
   };
 

@@ -10,7 +10,7 @@ import { resolveMidiPort } from '../../../services/midi-device-match';
 import { Component, Input, computed, inject } from '@angular/core';
 import { SettingsService } from '../../../services/settings.service';
 import { DecoderSource } from '../../../services/settings-common';
-import { MidiInputMapping } from './midi-input-item.model';
+import { DEFAULT_MIDI_PADDLE_MODE, MidiInputMapping } from './midi-input-item.model';
 import { MidiInputService } from '../../../services/midi-input.service';
 import { ViewportService } from '../../../services/viewport.service';
 import { MidiInputEditModalComponent, MidiInputEditSaveEvent } from '../../settings-modal/midi-input-edit-modal/midi-input-edit-modal.component';
@@ -51,7 +51,7 @@ export class MidiInputItemComponent {
   /** Scratch copy of the mapping passed to the edit modal */
   editMapping: MidiInputMapping = {
     enabled: true, deviceId: '', channel: 0, source: 'rx',
-    mode: 'straightKey', value: 60, dahValue: -1, reversePaddles: false,
+    mode: 'straightKey', value: 60, dahValue: -1, reversePaddles: false, paddleMode: 'iambic-b',
     name: '', color: '',
   };
 
@@ -98,7 +98,8 @@ export class MidiInputItemComponent {
   startEdit(index: number): void {
     const m = this.s().midiInputMappings[index];
     this.editIndex = index;
-    this.editMapping = { ...m };
+    // A mapping saved before the paddle mode existed has none; open it with the default so it is not "changed"
+    this.editMapping = { ...m, paddleMode: m.paddleMode ?? DEFAULT_MIDI_PADDLE_MODE };
     this.showEditModal = true;
     this.ensureDevicesEnumerated();
   }
@@ -108,7 +109,7 @@ export class MidiInputItemComponent {
     this.editIndex = -1;
     this.editMapping = {
       enabled: true, deviceId: '', channel: 0, source: 'rx',
-      mode: 'straightKey', value: 60, dahValue: -1, reversePaddles: false,
+      mode: 'straightKey', value: 60, dahValue: -1, reversePaddles: false, paddleMode: 'iambic-b',
       name: '', color: '',
     };
     this.showEditModal = true;
@@ -140,6 +141,7 @@ export class MidiInputItemComponent {
         value: event.value,
         dahValue: event.dahValue,
         reversePaddles: event.reversePaddles,
+        paddleMode: event.paddleMode,
         name: event.name,
         color: event.color,
       };
@@ -153,6 +155,7 @@ export class MidiInputItemComponent {
         value: event.value,
         dahValue: event.dahValue,
         reversePaddles: event.reversePaddles,
+        paddleMode: event.paddleMode,
         name: event.name,
         color: event.color,
       });

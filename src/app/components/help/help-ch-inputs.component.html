@@ -510,6 +510,11 @@
       the dah paddle.</li>
   <li><strong>Reverse Paddles</strong> &mdash; Swap dit and dah paddle
       assignments.</li>
+  <li><strong>Paddle Mode</strong> &mdash; (Paddle mode only) Iambic B, Iambic A,
+      Ultimatic or Single Lever, independent of other mappings. See
+      <a class="help-link" data-section="paddle-modes">Paddle Mode</a> in the
+      keyboard keyer section. Mappings made before this setting existed use
+      Iambic B.</li>
   <li><strong>Used for</strong> &mdash; Decoder source (RX or TX). See
       <em>Chapter 6: Decoder Source Routing</em>.</li>
   <li><strong>Name</strong> &mdash; Optional display name (e.g. callsign).
@@ -745,7 +750,10 @@
 <p>
   The app polls the input signals via <code>getSignals()</code> at a
   configurable interval (default 10&thinsp;ms). Per-signal debounce
-  (default 5&thinsp;ms) filters contact bounce from mechanical keys.
+  (default 5&thinsp;ms) filters contact bounce from mechanical keys: a
+  press or release is accepted only after the signal has read the same for
+  that time, and the contact is then held in its state a little longer so a
+  rebound is not seen as a new press.
   The combination of poll interval and debounce determines the maximum
   usable keying speed.
 </p>
@@ -820,9 +828,12 @@
   <li><strong>Poll Interval</strong> &mdash; How often the signal pins
       are read, in milliseconds (5&ndash;50&thinsp;ms). Lower = faster
       response but more CPU usage. Default: 10&thinsp;ms.</li>
-  <li><strong>Debounce</strong> &mdash; Minimum time a signal must remain
-      stable before a state change is accepted (2&ndash;10&thinsp;ms).
-      Filters contact bounce. Default: 5&thinsp;ms.</li>
+  <li><strong>Debounce</strong> &mdash; How long a signal must read the same
+      before a press or release is accepted (2&ndash;10&thinsp;ms). A closed
+      contact is also kept for at least twice this time, and an open one for
+      three times this time before it can close again, so contact bounce and
+      the rebound after a release do not become extra dits or dashes.
+      Increase it if you still see extra elements. Default: 5&thinsp;ms.</li>
   <li><strong>Used for</strong> &mdash; Decoder source (RX or TX). See
       <em>Chapter 6: Decoder Source Routing</em>.</li>
   <li><strong>Name</strong> &mdash; Optional display name (e.g. callsign).

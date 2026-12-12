@@ -85,6 +85,8 @@ interface DecoderPipeline {
   fromFile: boolean;
   /** The key-down that is going on was dropped because sound was being turned on; its key-up is dropped too */
   swallowed: boolean;
+  /** The key is down on this input (key-down seen, key-up not yet); a repeated key-down or a stray key-up is ignored */
+  keyIsDown: boolean;
   name: string;
   color: string;
   keyDownTime: number;
@@ -102,9 +104,9 @@ interface DecoderPipeline {
   trailingSpaceEmitted: boolean;
   /**
    * Set of outputs that THIS pipeline currently has activated (key-down).
-   * Used during keyUp to decrement only the ref counts this pipeline
-   * incremented — ensuring that no pipeline can hold open outputs that
-   * another pipeline activated.
+   * Used during keyUp to release only the outputs this pipeline holds —
+   * ensuring that no pipeline can hold open outputs that another pipeline
+   * activated.
    */
   activatedOutputs: Set<PipelineOutput>;
 }
@@ -223,12 +225,14 @@ export class MorseDecoderService {
   private pipelines = new Map<InputPath, DecoderPipeline>();
 
   /**
-   * Per-output reference counts.
+   * Per-output holders.
    *
-   * Each output type is independently reference-counted. A pipeline only
-   * increments the counters for outputs it actually activated (tracked in
-   * `pipeline.activatedOutputs`), and only decrements those same counters
-   * on keyUp. This guarantees:
+   * An output stays on while at least one pipeline holds it. There is no
+   * separate counter: the holders are the pipelines that list the output in
+   * `pipeline.activatedOutputs`, counted on demand by `holders()`, so the
+   * state cannot drift (a repeated key-down used to leave a count behind that
+   * kept the sidetone on until Clear). A pipeline only releases the outputs it
+   * actually activated. This guarantees:
    *
    * - No pipeline can hold open an output that another pipeline activated.
    * - The same isolation principle applies uniformly to ALL input types
@@ -253,11 +257,13 @@ export class MorseDecoderService {
    * Local keyer pipelines (keyboard, mouse, touch) represent operator
    * intent to transmit and legitimately drive all outputs.
    */
-  private audioOutputRefCount = 0;
-  private serialOutputRefCount = 0;
-  private vibrationOutputRefCount = 0;
-  private flashlightOutputRefCount = 0;
-  private midiOutputRefCount = 0;
+  private holders(output: PipelineOutput): number {
+    let n = 0;
+    for (const p of this.pipelines.values()) {
+      if (p.activatedOutputs.has(output)) n++;
+    }
+    return n;
+  }
 
   constructor(
     private settings: SettingsService,
@@ -319,6 +325,9 @@ export class MorseDecoderService {
       void this.audioGate.ensureSound();
       return;
     }
+    // A key-down while this input is already down (a repeated note-on, a bounce) changes nothing
+    if (pipeline.keyIsDown) return;
+    pipeline.keyIsDown = true;
     const now = performance.now();
     this.keyDown$.next({ path, fromFile: pipeline.fromFile });
 
@@ -334,9 +343,8 @@ export class MorseDecoderService {
 
     pipeline.keyDownTime = now;
 
-    // Activate outputs for this pipeline — per-pipeline tracking ensures
-    // independent reference counting. Each pipeline records which outputs
-    // it activated so that onKeyUp only decrements those same ref counts.
+    // Activate outputs for this pipeline — each pipeline records which
+    // outputs it holds so that onKeyUp releases only those.
     //
     // Receive pipelines (mic, cwAudio, MIDI, Serial) activate ONLY
     // monitoring outputs (sidetone + vibration). They must NOT drive
@@ -351,17 +359,14 @@ export class MorseDecoderService {
       // Sidetone / audio: all pipelines (monitoring), except a file that is heard by itself
       if (!pipeline.fromFile) {
         pipeline.activatedOutputs.add('audio');
-        this.audioOutputRefCount++;
         this.audioOutput.keyDown(source);
 
         // Vibration: all pipelines (haptic monitoring)
         pipeline.activatedOutputs.add('vibration');
-        this.vibrationOutputRefCount++;
         this.vibrationOutput.keyDown(source);
 
         // Flashlight: all pipelines (visual monitoring, like the vibration)
         pipeline.activatedOutputs.add('flashlight');
-        this.flashlightOutputRefCount++;
         this.flashlightOutput.keyDown(source);
       }
 
@@ -374,14 +379,12 @@ export class MorseDecoderService {
       const externalAllowed = !this.sendPracticeGate.blocked();
       if (externalAllowed && !isReceive) {
         pipeline.activatedOutputs.add('serial');
-        this.serialOutputRefCount++;
         this.serialOutput.keyDown(source);
       } else if (externalAllowed && pipeline.fromSerial) {
         const idx = this.extractInputIndex(path, 'serial');
         const outMappings = this.settings.settings().serialOutputMappings;
         if (idx !== undefined && this.hasRelayOutput(outMappings, idx, source)) {
           pipeline.activatedOutputs.add('serial');
-          this.serialOutputRefCount++;
           this.serialOutput.keyDown(source, idx);
         }
       }
@@ -392,14 +395,12 @@ export class MorseDecoderService {
       // specific MIDI input to specific MIDI output(s).
       if (externalAllowed && !isReceive) {
         pipeline.activatedOutputs.add('midi');
-        this.midiOutputRefCount++;
         this.midiOutput.keyDown(source);
       } else if (externalAllowed && pipeline.fromMidi) {
         const idx = this.extractInputIndex(path, 'midi');
         const outMappings = this.settings.settings().midiOutputMappings;
         if (idx !== undefined && this.hasRelayOutput(outMappings, idx, source)) {
           pipeline.activatedOutputs.add('midi');
-          this.midiOutputRefCount++;
           this.midiOutput.keyDown(source, idx);
         }
       }
@@ -422,35 +423,26 @@ export class MorseDecoderService {
       return;
     }
     const now = performance.now();
-    if (pipeline.keyDownTime === 0) return;
+    if (!pipeline.keyIsDown) return;
+    pipeline.keyIsDown = false;
 
     const durationMs = now - pipeline.keyDownTime;
     pipeline.keyUpTime = now;
 
-    // Per-pipeline output deactivation: only decrement ref counts for
-    // outputs that THIS pipeline activated. This ensures no pipeline can
-    // hold open outputs that belong to another pipeline.
-    for (const output of pipeline.activatedOutputs) {
+    // Release only the outputs THIS pipeline holds, and switch one off only
+    // when no other pipeline still holds it.
+    const released = [...pipeline.activatedOutputs];
+    pipeline.activatedOutputs.clear();
+    for (const output of released) {
+      if (this.holders(output) > 0) continue;
       switch (output) {
-        case 'audio':
-          if (--this.audioOutputRefCount <= 0) { this.audioOutputRefCount = 0; this.audioOutput.keyUp(); }
-          break;
-        case 'serial':
-          if (--this.serialOutputRefCount <= 0) { this.serialOutputRefCount = 0; this.serialOutput.keyUp(); }
-          break;
-        case 'vibration':
-          if (--this.vibrationOutputRefCount <= 0) { this.vibrationOutputRefCount = 0; this.vibrationOutput.keyUp(); }
-          break;
-        case 'flashlight':
-          if (--this.flashlightOutputRefCount <= 0) { this.flashlightOutputRefCount = 0; this.flashlightOutput.keyUp(); }
-          break;
-        case 'midi':
-          if (--this.midiOutputRefCount <= 0) { this.midiOutputRefCount = 0; this.midiOutput.keyUp(); }
-          break;
+        case 'audio': this.audioOutput.keyUp(); break;
+        case 'serial': this.serialOutput.keyUp(); break;
+        case 'vibration': this.vibrationOutput.keyUp(); break;
+        case 'flashlight': this.flashlightOutput.keyUp(); break;
+        case 'midi': this.midiOutput.keyUp(); break;
       }
     }
-    pipeline.activatedOutputs.clear();
-
     if (pipeline.externalTiming) return;
 
     // Choose threshold: fixed keyer timing for perfect elements,
@@ -540,15 +532,10 @@ export class MorseDecoderService {
       if (p.silenceTimer) clearTimeout(p.silenceTimer);
       if (p.wordTimer) clearTimeout(p.wordTimer);
     }
+    const outputs: PipelineOutput[] = ['audio', 'serial', 'vibration', 'flashlight', 'midi'];
+    const anyOutputActive = outputs.some(o => this.holders(o) > 0);
     this.pipelines.clear();
-    const anyOutputActive = this.audioOutputRefCount > 0 || this.serialOutputRefCount > 0
-      || this.vibrationOutputRefCount > 0 || this.flashlightOutputRefCount > 0 || this.midiOutputRefCount > 0;
     if (anyOutputActive) {
-      this.audioOutputRefCount = 0;
-      this.serialOutputRefCount = 0;
-      this.vibrationOutputRefCount = 0;
-      this.flashlightOutputRefCount = 0;
-      this.midiOutputRefCount = 0;
       this.audioOutput.keyUp();
       this.serialOutput.keyUp();
       this.vibrationOutput.keyUp();
@@ -575,6 +562,7 @@ export class MorseDecoderService {
         fromSerial: opts?.fromSerial ?? false,
         fromFile: opts?.fromFile ?? false,
         swallowed: false,
+        keyIsDown: false,
         name: opts?.name ?? '',
         color: opts?.color ?? '',
         keyDownTime: 0,

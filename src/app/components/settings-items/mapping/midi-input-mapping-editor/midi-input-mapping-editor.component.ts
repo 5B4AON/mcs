@@ -5,8 +5,8 @@
 import { Component, Input, OnChanges, OnDestroy, SimpleChanges, TemplateRef } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MidiInputMapping, MidiInputMode } from '../../midi-input/midi-input-item.model';
-import { DecoderSource } from '../../../../services/settings-common';
+import { DEFAULT_MIDI_PADDLE_MODE, MidiInputMapping, MidiInputMode } from '../../midi-input/midi-input-item.model';
+import { DecoderSource, PaddleMode } from '../../../../services/settings-common';
 import { MidiInputService, MidiLearnResult, midiNoteName } from '../../../../services/midi-input.service';
 import { CaptureSlot } from '../capture-slot';
 import { HelpLinkButtonComponent } from '../../help-link-button/help-link-button.component';
@@ -22,6 +22,7 @@ export interface MidiInputEditSaveEvent {
   value: number;
   dahValue: number;
   reversePaddles: boolean;
+  paddleMode: PaddleMode;
   name: string;
   color: string;
 }
@@ -82,7 +83,7 @@ export class MidiInputMappingEditorComponent implements OnChanges, OnDestroy {
   /** The mapping to start from */
   @Input() mapping: MidiInputMapping = {
     enabled: true, deviceId: '', channel: 0, source: 'rx',
-    mode: 'straightKey', value: 60, dahValue: -1, reversePaddles: false,
+    mode: 'straightKey', value: 60, dahValue: -1, reversePaddles: false, paddleMode: 'iambic-b',
     name: '', color: '',
   };
 
@@ -103,6 +104,7 @@ export class MidiInputMappingEditorComponent implements OnChanges, OnDestroy {
   editSource: DecoderSource = 'rx';
   editMode: MidiInputMode = 'straightKey';
   editReversePaddles = false;
+  editPaddleMode: PaddleMode = DEFAULT_MIDI_PADDLE_MODE;
   editName = '';
   editColor = '';
 
@@ -135,6 +137,7 @@ export class MidiInputMappingEditorComponent implements OnChanges, OnDestroy {
     this.editSource = m.source;
     this.editMode = m.mode;
     this.editReversePaddles = m.reversePaddles;
+    this.editPaddleMode = m.paddleMode ?? DEFAULT_MIDI_PADDLE_MODE;
     this.editName = m.name || '';
     this.editColor = m.color || '';
     this.dit.set(m.value >= 0 ? m.value : 60);
@@ -148,7 +151,8 @@ export class MidiInputMappingEditorComponent implements OnChanges, OnDestroy {
     return {
       deviceId: this.editDeviceId, channel: this.editChannel, source: this.editSource,
       mode: this.editMode, value: this.dit.value, dahValue: paddle ? this.dah.value : -1,
-      reversePaddles: this.editReversePaddles, name: this.editName.trim(), color: this.editColor,
+      reversePaddles: this.editReversePaddles, paddleMode: this.editPaddleMode,
+      name: this.editName.trim(), color: this.editColor,
     };
   }
 
@@ -214,6 +218,7 @@ export class MidiInputMappingEditorComponent implements OnChanges, OnDestroy {
       value,
       dahValue,
       reversePaddles: paddle ? this.editReversePaddles : false,
+      paddleMode: paddle ? this.editPaddleMode : DEFAULT_MIDI_PADDLE_MODE,
       name: this.editName.trim(),
       color: this.editColor,
     };

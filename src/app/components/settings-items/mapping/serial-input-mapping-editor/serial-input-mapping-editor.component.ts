@@ -158,7 +158,7 @@ export class SerialInputMappingEditorComponent implements OnInit, OnChanges, OnD
 
   /** Approximate max WPM for the current poll interval and debounce */
   get maxWpm(): number {
-    return Math.floor(Math.min(600 / this.editPollInterval, 1200 / this.editDebounceMs));
+    return Math.floor(Math.min(600 / this.editPollInterval, 400 / this.editDebounceMs));
   }
 
   private refreshSignals(): void {

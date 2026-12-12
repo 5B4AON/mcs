@@ -133,16 +133,33 @@ const byte MIDI_VELOCITY = 127;
 // ============================================================
 // DEBOUNCE
 // ============================================================
-// Mechanical switches bounce for a few milliseconds when they
-// make or break contact. A change is sent the moment it is seen
-// (no added delay); after that, the pin is ignored for this long
-// so the bounce cannot send extra messages. Increase it if you
-// see ghost characters. A press or release shorter than this
-// cannot be reported, so keep it well below one dit.
+// Mechanical contacts bounce when they make or break, and a worn
+// or dirty paddle can also flutter or rebound for several ms. A
+// stray press is expensive: the app turns even a 5 ms "press" of
+// a paddle into a whole extra dit or dah. So a change is sent
+// only when:
+//   1. the pin has read the new state without a break for
+//      PRESS_CONFIRM_MS (rejects glitches and short chatter), and
+//   2. the pin has been in the reported state long enough: a
+//      closed contact is kept for at least MIN_CLOSED_MS, and an
+//      open one for at least MIN_OPEN_MS before it can close
+//      again (swallows the rebound after a release).
+// Press and release wait the same time, so the length of what
+// you key is not changed, only delayed by PRESS_CONFIRM_MS.
+// The defaults suit paddle keying up to about 40 WPM (a dit and
+// the gap after it are 30 ms each). Raise the values if you still
+// see ghost characters; lower them for very clean switches.
 
-/** Lockout after each accepted change, in milliseconds */
-const unsigned long DEBOUNCE_MS = 5;
-const unsigned long DEBOUNCE_US = DEBOUNCE_MS * 1000UL;
+/** A new state must read the same this long before it is sent, in milliseconds */
+const unsigned long PRESS_CONFIRM_MS = 3;
+/** A closed contact is reported closed at least this long, in milliseconds */
+const unsigned long MIN_CLOSED_MS = 8;
+/** An open contact is reported open at least this long before it can close, in milliseconds */
+const unsigned long MIN_OPEN_MS = 12;
+
+const unsigned long PRESS_CONFIRM_US = PRESS_CONFIRM_MS * 1000UL;
+const unsigned long MIN_CLOSED_US = MIN_CLOSED_MS * 1000UL;
+const unsigned long MIN_OPEN_US = MIN_OPEN_MS * 1000UL;
 
 // ============================================================
 // LED INDICATORS
@@ -165,6 +182,8 @@ struct InputState {
   byte     note;          // MIDI note to send
   bool     pressed;       // current debounced state (true = closed)
   unsigned long changedAt; // micros() of the last accepted change
+  bool     differing;     // the raw reading has differed from `pressed` without a break since differingSince
+  unsigned long differingSince; // micros() when it started to differ
 };
 
 /** Maps one output channel+note combination to its GPIO pin. */
@@ -233,7 +252,7 @@ void setup() {
       // Input: enable internal pull-up; when switch is open the
       // pin reads HIGH, when shorted to GND it reads LOW.
       pinMode(pins[i], INPUT_PULLUP);
-      inputs[numInputs] = { pins[i], chs[i], notes[i], false, 0 };
+      inputs[numInputs] = { pins[i], chs[i], notes[i], false, 0, false, 0 };
       numInputs++;
     } else {
       // Output: start LOW (off).
@@ -260,16 +279,25 @@ void loop() {
   for (int i = 0; i < numInputs; i++) {
     bool raw = (digitalRead(inputs[i].pin) == LOW);  // LOW = closed
 
-    // Accept a change at once, unless the pin changed less than DEBOUNCE_MS ago.
-    // A bounce that settles back to the reported state sends nothing; one that
-    // settles on the other state is accepted as soon as the lockout ends.
-    if (raw != inputs[i].pressed && (now - inputs[i].changedAt) >= DEBOUNCE_US) {
-      inputs[i].pressed   = raw;
-      inputs[i].changedAt = now;
-      if (raw) {
-        sendNoteOn(inputs[i].channel, inputs[i].note, MIDI_VELOCITY);
-      } else {
-        sendNoteOff(inputs[i].channel, inputs[i].note);
+    // Report a change only once it has read the same without a break for PRESS_CONFIRM_MS
+    // and the pin has stayed in its current state long enough (see DEBOUNCE above).
+    if (raw == inputs[i].pressed) {
+      inputs[i].differing = false;  // a glitch that settled back: nothing to send
+    } else {
+      if (!inputs[i].differing) {
+        inputs[i].differing      = true;
+        inputs[i].differingSince = now;
+      }
+      unsigned long hold = raw ? MIN_OPEN_US : MIN_CLOSED_US;
+      if ((now - inputs[i].differingSince) >= PRESS_CONFIRM_US && (now - inputs[i].changedAt) >= hold) {
+        inputs[i].pressed   = raw;
+        inputs[i].changedAt = now;
+        inputs[i].differing = false;
+        if (raw) {
+          sendNoteOn(inputs[i].channel, inputs[i].note, MIDI_VELOCITY);
+        } else {
+          sendNoteOff(inputs[i].channel, inputs[i].note);
+        }
       }
     }
 

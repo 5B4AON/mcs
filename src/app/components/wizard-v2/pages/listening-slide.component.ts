@@ -7,6 +7,7 @@ import { MORSE_TABLE, adjustGapTimings, timingsFromWpm } from '../../../morse-ta
 import { AppSettings, SettingsService } from '../../../services/settings.service';
 import { cwDecoderOn } from '../../../services/cw-decoder-state';
 import { pickPaddleElement } from '../../../services/paddle-pick';
+import { msUntil, plannedElementStart } from '../../../services/paddle-timing';
 import { kochRoundsHint } from '../../settings-items/practice/practice-ui.utils';
 
 interface Sample {
@@ -223,6 +224,8 @@ export class ListeningSlideComponent implements OnDestroy {
   private async keyPaddles(): Promise<void> {
     this.keying = true;
     const dit = timingsFromWpm(18).dit;
+    // Each element and gap is aimed at a planned time (see paddle-timing.ts), so delays do not slow the demo down
+    let plannedAt: number | null = null;
     try {
       while (!this.gone) {
         const hasDit = this.paddlesDown.has('dit') || this.paddleMemory.has('dit');
@@ -234,9 +237,13 @@ export class ListeningSlideComponent implements OnDestroy {
         this.paddleMemory.delete(element);
         this.lastElement = element;
         await this.tapTone(true);
-        await this.pause(element === 'dit' ? dit : dit * 3);
+        // After the tone is on: the very first one may have to wait for the audio context to resume
+        const startAt = plannedElementStart(plannedAt, performance.now(), dit);
+        const keyUpAt = startAt + (element === 'dit' ? dit : dit * 3);
+        plannedAt = keyUpAt + dit;
+        await this.pause(msUntil(keyUpAt));
         await this.tapTone(false);
-        await this.pause(dit);
+        await this.pause(msUntil(plannedAt));
       }
     } finally {
       this.paddleMemory.clear();
