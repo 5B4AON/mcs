@@ -146,6 +146,11 @@ export class SetupWizardV2Component implements OnInit, AfterViewInit, OnDestroy 
     return !id || !slideHasSound(id) || this.readySlides().has(id);
   }
 
+  /** The Discover slide with the lamp: the body becomes a column so the lamp fills the space left under the card */
+  lampStep(): boolean {
+    return this.lesson() === 'discover' && this.stage() === 'steps' && this.engine()?.step().id === 'carrier';
+  }
+
   readonly proposedSettings = computed(() => ({ ...this.scope.value(), ...this.engine()?.applyPatch() }));
   readonly flowTitle = signal('');
   readonly confirmDiscard = signal(false);

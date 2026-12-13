@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit, HostBinding, HostListener, NgZone, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, HostBinding, HostListener, NgZone, computed, effect, inject, signal, untracked } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription, merge } from 'rxjs';
@@ -13,6 +13,8 @@ import { CameraDecoderControlService } from './services/camera-decoder-control.s
 import { CameraInputService } from './services/camera-input.service';
 import { CameraService } from './services/camera.service';
 import { MediaControlsService } from './services/media-controls.service';
+import { KeyboardShortcutsService } from './services/keyboard-shortcuts.service';
+import { ShortcutAction } from './components/settings-items/keyboard-shortcuts/keyboard-shortcuts-item.model';
 import { MicBiasInputService } from './services/mic-bias-input.service';
 import { MorseDecoderService, TaggedEntry } from './services/morse-decoder.service';
 import { MorseEncoderService, PlayingPattern } from './services/morse-encoder.service';
@@ -282,6 +284,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   readonly updates = inject(UpdateService);
   private readonly whatsNew = inject(WhatsNewService);
   private readonly mediaControls = inject(MediaControlsService);
+  private readonly shortcuts = inject(KeyboardShortcutsService);
+  private readonly cdr = inject(ChangeDetectorRef);
   /** Injected so the key listener starts with the app */
   private readonly micBiasInput = inject(MicBiasInputService);
   private readonly confirmService = inject(ConfirmService);
@@ -763,6 +767,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     };
     this.subs.push(this.helpLinks.requested$.subscribe(id => this.showHelpOnTop(id)));
     this.subs.push(this.mediaControls.pressed$.subscribe(control => this.onMediaControl(control)));
+    this.shortcuts.register(action => this.onShortcut(action));
     // Resume was chosen for a book loaded in Settings: leave Settings and start reading in that practice
     this.subs.push(this.ebook.resumed$.subscribe(kind => this.readBookNow(kind)));
     this.subs.push(this.clear.inputCleared$.subscribe(() => {
@@ -1906,6 +1911,68 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         if (this.clear.canClear()) this.clear.clearAll();
         break;
     }
+  }
+
+  /**
+   * A keyboard shortcut (Settings → Other → Keyboard Shortcuts) does its action at once, with no question. Returns
+   * false while a dialog is open (the full-screen view itself does not count), so the key keeps its normal job there;
+   * otherwise the key is taken even when the action has nothing to do on the screen shown.
+   */
+  private onShortcut(action: ShortcutAction): boolean {
+    const dialogOpen = Array.from(
+      document.querySelectorAll<HTMLElement>('[role="dialog"]:not(.fs-modal), [role="alertdialog"]'),
+    ).some(dialog => !dialog.hidden && dialog.getClientRects().length > 0);
+    if (dialogOpen) return false;
+    const s = this.settings.settings();
+    switch (action) {
+      case 'main-screen':
+        if (this.activeModal) this.fullscreenRef?.close();
+        break;
+      case 'full-screen':
+      case 'full-screen-lens':
+        // The full screen follows the saved Lens choice, so set it first and open the view if needed
+        if (s.fullscreenLensEnabled !== (action === 'full-screen-lens')) {
+          this.settings.updateAndPersist({ fullscreenLensEnabled: action === 'full-screen-lens' });
+        }
+        if (!this.activeModal) this.openModal();
+        break;
+      case 'fullscreen-key-type':
+        if (this.activeModal) this.fullscreenRef?.toggleInputMode();
+        break;
+      case 'vintage':
+        if (!this.activeModal) {
+          this.openModal();
+          this.cdr.detectChanges();
+        }
+        void this.fullscreenRef?.startVintage(false);
+        break;
+      case 'text-bigger':
+      case 'text-smaller':
+        if (this.activeModal) this.fullscreenRef?.stepTextSize(action === 'text-bigger' ? 1 : -1);
+        break;
+      case 'touch-key-toggle':
+        if (!this.activeModal && this.spriteShown) this.toggleSpriteMode();
+        break;
+      case 'typing-speed-up':
+      case 'typing-speed-down':
+      case 'keyer-speed-up':
+      case 'keyer-speed-down': {
+        const key = action.startsWith('typing') ? 'encoderWpm' : 'keyerWpm';
+        const wpm = Math.max(5, Math.min(50, s[key] + (action.endsWith('up') ? 1 : -1)));
+        if (wpm !== s[key]) {
+          this.settings.update({ [key]: wpm });
+          this.saveSettings();
+        }
+        break;
+      }
+      case 'replay-word':
+        this.onMediaReplay('word');
+        break;
+      case 'clear-all':
+        if (this.clear.canClear()) this.clear.clearAll();
+        break;
+    }
+    return true;
   }
 
   /** Replay the last word or line like the replay button on the screen shown; a press while a replay plays stops it. */

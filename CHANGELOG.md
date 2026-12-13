@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.34.0] - 2026-12-13
+
+### Added
+
+- **Keyboard Shortcuts** — A new card in Settings → Other (off by default) maps key combinations to actions that run at once, with no question: Main screen, Full screen, Full screen with Lens, Full screen Key / Type, Vintage look, Text bigger and smaller, Touch keyer Key / Paddle, Typing speed and Keyer speed faster and slower (1 WPM per press, held keys repeat), Replay last word and Clear all text. The defaults are Alt+M, X, L, K, O, ↑, ↓, P, =, −, ., ,, R and C. The list has Add, Edit, Delete and **Restore default shortcuts**; the edit popup records the combination with a **Detect shortcut** button. Shortcuts work on the main screen and in the full screen and do nothing while a dialog is open. Help section 11.8 describes them.
+- **Refused combinations explain themselves** — A combination that is typed by the keyboard encoder or keyed by the Keyboard Keyer (plain or Shift letters, digits, punctuation, Space, numpad), used by the app (Escape, Enter, Tab, Backspace, Delete, F1) or expected to do something else in the browser or system (Ctrl+T/W/R…, Alt+F/E/D menus, F5, F11, F12, Windows or Command key, AltGr, Alt+Shift, which switches the keyboard language) is refused with a message that says why and where it is already used, and often suggests an Alt alternative. Duplicates and modifiers that a Keyboard Keyer mapping uses as a key are refused too. The same rules are checked when a key is pressed, so an imported file cannot take such a key.
+- **A lamp in Discover** — The "What actually crosses the air?" step shows a vintage incandescent lamp that fills the space under the card and lights in time with the sound of K, to show that light can carry the same message. The example plays at 8 WPM so the flashes are easy to follow.
+
+### Changed
+
+- **Discover, "The silence carries meaning"** — The intro and the card now explain that a letter is a pattern of sound and silence made of dits and dahs, that a dit-long silence separates the marks inside a letter, three dits separate letters and seven separate words, and that stretching the gap inside A turns it into E T.
+
 ## [2.33.3] - 2026-12-12
 
 ### Added

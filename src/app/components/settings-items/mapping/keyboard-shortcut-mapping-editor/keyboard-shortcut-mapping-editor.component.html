@@ -1,0 +1,25 @@
+<div class="md-editor">
+  <div class="md-field">
+    <label class="md-label" [for]="idPrefix + 'Action'">Action</label>
+    <select [id]="idPrefix + 'Action'" class="md-select" [(ngModel)]="editAction">
+      @for (action of actions; track action) {
+        <option [value]="action">{{ actionLabels[action] }}</option>
+      }
+    </select>
+    <span class="md-hint">{{ actionHints[editAction] }}</span>
+  </div>
+
+  <div class="md-field">
+    <label class="md-label">Shortcut</label>
+    <div class="md-key-row">
+      <app-detect-button variant="capture" [listening]="capture.active === 'shortcut'"
+                         [label]="shortcutLabel" listeningLabel="Press the shortcut…"
+                         (pressed)="startCapture()" />
+    </div>
+    <span class="md-hint">Press Detect, then the keys together. Escape cancels. The browser keeps some combinations (such as Ctrl+W) for itself; those never reach the app.</span>
+  </div>
+
+  @if (error) {
+    <div class="md-error" role="alert">{{ error }}</div>
+  }
+</div>

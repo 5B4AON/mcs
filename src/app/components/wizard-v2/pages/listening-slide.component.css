@@ -40,6 +40,23 @@ button.tap { display: block; margin: auto; height: 5.6rem; background-color: tra
 .name-field { display: block; margin: .4rem 0; }
 .name-field input { display: block; width: 100%; box-sizing: border-box; margin-top: .3rem; text-transform: uppercase; }
 .counter { opacity: .75; margin-left: .4rem; }
+/* The lamp takes whatever height is left under the card (the wizard makes the host a column on this step) and
+   scales to it, so it never reaches the footer line */
+.lamp-stage {
+  flex: 1 1 0;
+  min-height: 6rem;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+svg.lamp { width: auto; max-height: none; height: min(100cqh, 100cqw * 220 / 160); overflow: visible; }
+/* The filament has a little thermal inertia: quick to light, slower to fade (a dit is about 67 ms) */
+.lamp .on { opacity: 0; transition: opacity .07s linear; }
+.lamp.lit .on { opacity: 1; transition-duration: .03s; }
+@media (prefers-reduced-motion: reduce) {
+  .lamp .on, .lamp.lit .on { transition: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-contact="straight"] .straight { background-position: center bottom; }
   [data-contact="dit"] .paddles { background-position: center 33.333%; }

@@ -1,0 +1,6 @@
+<app-mapping-edit-dialog [title]="(editIndex >= 0 ? 'Edit' : 'Add') + ' Keyboard Shortcut'"
+                         ariaLabel="Edit Keyboard Shortcut"
+                         [isDirty]="dirty" (confirmed)="save()" (cancelled)="cancelled.emit()">
+  <app-keyboard-shortcut-mapping-editor [mapping]="mapping" [editIndex]="editIndex" [allMappings]="allMappings"
+                                        [keyerEnabled]="keyerEnabled" [keyerMappings]="keyerMappings" />
+</app-mapping-edit-dialog>

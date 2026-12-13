@@ -85,6 +85,16 @@
   padding: .75rem 1.25rem 1rem;
   line-height: 1.45;
 }
+/* Discover's lamp slide: the slide takes the height left under its card (the lamp inside sizes itself to it) */
+.wizard-body.lamp-step {
+  display: flex;
+  flex-direction: column;
+}
+.wizard-body.lamp-step > app-listening-slide {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
 .wizard-step-title {
   margin: .25rem 0 .6rem;
   font-size: 1.05rem;

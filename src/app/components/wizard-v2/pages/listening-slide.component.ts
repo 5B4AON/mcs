@@ -91,7 +91,7 @@ export class ListeningSlideComponent implements OnDestroy {
     const sample = this.page() === 'name' && !this.playing() ? this.samples()[0] : (this.current() ?? this.samples()[0]);
     if (!sample) return [];
     const s = this.settings();
-    const speed = this.page() === 'pace' ? s.encoderWpm : this.page() === 'mystery' ? 15 : 18;
+    const speed = this.page() === 'pace' ? s.encoderWpm : this.page() === 'mystery' ? 15 : this.page() === 'carrier' ? 8 : 18;
     const base = timingsFromWpm(speed);
     const t = sample.spaced ? adjustGapTimings(base, speed, s.practiceSource, s) : base;
     let time = 0;
@@ -104,6 +104,8 @@ export class ListeningSlideComponent implements OnDestroy {
   });
   readonly duration = computed(() => this.trace().at(-1)?.end ?? 0);
   readonly elapsed = signal(0);
+  /** The lamp slide's bulb is lit exactly while a mark of the playing example sounds */
+  readonly lampOn = computed(() => this.playing() && this.trace().some(mark => this.elapsed() >= mark.start && this.elapsed() < mark.end));
   readonly contact = computed(() => {
     if (!this.playing()) return '';
     const i = this.trace().findIndex(mark => this.elapsed() >= mark.start && this.elapsed() < mark.end);

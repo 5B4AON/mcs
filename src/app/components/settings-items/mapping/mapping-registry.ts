@@ -12,6 +12,8 @@ import { midiNoteName } from '../../../services/midi-input.service';
 import { midiOutputNoteName } from '../../../services/midi-output.service';
 import { ItemDescriptor } from '../item-descriptor';
 import { formatKeyCode } from './keyboard-mapping-editor/keyboard-mapping-editor.component';
+import { KeyboardShortcut, SHORTCUT_ACTION_LABELS } from '../keyboard-shortcuts/keyboard-shortcuts-item.model';
+import { formatShortcut } from '../../../services/keyboard-shortcut-rules';
 
 /**
  * What the wizard engine and the wizard pages need to know about one kind of
@@ -132,7 +134,22 @@ const midiOutputRow = (raw: unknown): string => {
 };
 
 /** All mapping kinds by id. */
+const shortcutRow = (raw: unknown): string => {
+  const m = raw as KeyboardShortcut;
+  return `${formatShortcut(m)} → ${SHORTCUT_ACTION_LABELS[m.action] ?? m.action}`;
+};
+
 export const MAPPING_REGISTRY: Record<string, MappingKind> = {
+  'keyboard-shortcut-mapping-editor': {
+    id: 'keyboard-shortcut-mapping-editor',
+    list: 'keyboardShortcuts',
+    noun: 'keyboard shortcut',
+    create: (): KeyboardShortcut => ({ enabled: true, action: 'main-screen', code: '', ctrl: false, alt: true, shift: false }),
+    summary: shortcutRow,
+    rowSummary: shortcutRow,
+    descriptor: listDescriptor(
+      'keyboard-shortcut-mapping-editor', 'keyboardShortcuts', 'Keyboard shortcuts', shortcutRow),
+  },
   'keyboard-mapping-editor': {
     id: 'keyboard-mapping-editor',
     list: 'keyboardInputMappings',

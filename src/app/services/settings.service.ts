@@ -15,6 +15,7 @@ import { EMOJIS_DEFAULTS, EMOJIS_FIELD_RULES, EmojisSettings } from '../componen
 import { ENCODER_DEFAULTS, ENCODER_FIELD_RULES, EncoderSettings } from '../components/settings-items/encoder/encoder-item.model';
 import { FARNSWORTH_DEFAULTS, FARNSWORTH_FIELD_RULES, FarnsworthSettings } from '../components/settings-items/farnsworth/farnsworth-item.model';
 import { KEYBOARD_KEYER_DEFAULTS, KEYBOARD_KEYER_FIELD_RULES, KeyboardKeyerSettings } from '../components/settings-items/keyboard-keyer/keyboard-keyer-item.model';
+import { KEYBOARD_SHORTCUTS_DEFAULTS, KEYBOARD_SHORTCUTS_FIELD_RULES, KeyboardShortcutsSettings } from '../components/settings-items/keyboard-shortcuts/keyboard-shortcuts-item.model';
 import { MIDI_INPUT_DEFAULTS, MIDI_INPUT_FIELD_RULES, MidiInputSettings } from '../components/settings-items/midi-input/midi-input-item.model';
 import { MIDI_OUTPUT_DEFAULTS, MIDI_OUTPUT_FIELD_RULES, MidiOutputSettings } from '../components/settings-items/midi-output/midi-output-item.model';
 import { MIC_BIAS_INPUT_DEFAULTS, MIC_BIAS_INPUT_FIELD_RULES, MicBiasInputSettings } from '../components/settings-items/mic-bias-input/mic-bias-input-item.model';
@@ -189,7 +190,7 @@ export interface AppSettings extends
   WinkeyerSettings, RtdbOutputSettings, SidetoneSettings, VibrationSettings, FlashlightSettings, EncoderSettings,
   KeyboardKeyerSettings, MouseKeyerSettings, TouchKeyerSettings, MidiInputSettings, MidiOutputSettings,
   RtdbInputSettings, SpriteKeySettings, TextBlurSettings, ShowProsignsSettings, ProsignActionsSettings,
-  FarnsworthSettings, StartCountdownSettings, PracticeSettings, SendPracticeSettings, EmojisSettings, MicBiasInputSettings, CommonSettings {}
+  FarnsworthSettings, StartCountdownSettings, PracticeSettings, SendPracticeSettings, EmojisSettings, MicBiasInputSettings, KeyboardShortcutsSettings, CommonSettings {}
 
 export const DEFAULT_SETTINGS: AppSettings = {
   ...CW_DETECTOR_DEFAULTS,
@@ -218,6 +219,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   ...SEND_PRACTICE_DEFAULTS,
   ...EMOJIS_DEFAULTS,
   ...MIC_BIAS_INPUT_DEFAULTS,
+  ...KEYBOARD_SHORTCUTS_DEFAULTS,
   ...COMMON_DEFAULTS,
 };
 
@@ -228,7 +230,7 @@ export const SETTINGS_FIELD_RULES = mergeFieldRules(
   VIBRATION_FIELD_RULES, FLASHLIGHT_FIELD_RULES, ENCODER_FIELD_RULES, KEYBOARD_KEYER_FIELD_RULES, MOUSE_KEYER_FIELD_RULES,
   TOUCH_KEYER_FIELD_RULES, MIDI_INPUT_FIELD_RULES, MIDI_OUTPUT_FIELD_RULES, RTDB_INPUT_FIELD_RULES,
   SPRITE_KEY_FIELD_RULES, TEXT_BLUR_FIELD_RULES, PROSIGN_ACTIONS_FIELD_RULES, FARNSWORTH_FIELD_RULES,
-  START_COUNTDOWN_FIELD_RULES, PRACTICE_FIELD_RULES, SEND_PRACTICE_FIELD_RULES, EMOJIS_FIELD_RULES, MIC_BIAS_INPUT_FIELD_RULES, COMMON_FIELD_RULES,
+  START_COUNTDOWN_FIELD_RULES, PRACTICE_FIELD_RULES, SEND_PRACTICE_FIELD_RULES, EMOJIS_FIELD_RULES, MIC_BIAS_INPUT_FIELD_RULES, KEYBOARD_SHORTCUTS_FIELD_RULES, COMMON_FIELD_RULES,
 );
 
 /**

@@ -31,7 +31,7 @@ import { SendPromptComponent } from '../send-prompt/send-prompt.component';
 import { CwScopeComponent } from '../cw-scope/cw-scope.component';
 import { VINTAGE_CONFIRM, VINTAGE_DISPLAY, VINTAGE_FONT } from './vintage-look';
 import { focusDialog, getFocusableElements, restoreDialogFocus } from '../modal-accessibility';
-import { FONT_UNITS, FontFit } from './font-scale';
+import { FONT_LEVEL_STEP, FONT_UNITS, FontFit, fontLevelOf, fontScaleUsable, fontSizeAtLevel } from './font-scale';
 
 /**
  * Fullscreen modal component (parent shell).
@@ -311,10 +311,10 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
     this.closed.emit();
   }
 
-  /** Ask, then switch to Vintage Look (the toolbar button). Back and Esc leave it. */
-  async startVintage(): Promise<void> {
+  /** Ask, then switch to Vintage Look (the toolbar button). Back and Esc leave it. A keyboard shortcut skips the question. */
+  async startVintage(askFirst = true): Promise<void> {
     if (this.vintage() || !this.vintageAllowed) return;
-    if (!await this.confirm.ask(VINTAGE_CONFIRM) || this.vintage() || !this.vintageAllowed) return;
+    if (askFirst && (!await this.confirm.ask(VINTAGE_CONFIRM) || this.vintage() || !this.vintageAllowed)) return;
     this.settings.modalDisplayOverride.set(VINTAGE_DISPLAY);
     this.vintage.set(true);
     this.releaseVintageBack = this.modalBack.open(() => {
@@ -352,6 +352,22 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
     this.keyer.setKeyboardMappingsEnabled(mode === 'key');
     if (mode === 'type') this.conversationView?.focusTypeInput();
     else this.conversationView?.focusMain();
+  }
+
+  /** The Key/Type keyboard shortcut: the other mode, unless a practice mode locks it. */
+  toggleInputMode(): void {
+    const s = this.settings.settings();
+    if (s.encoderMode === 'send-practice' || s.encoderMode === 'practice') return;
+    this.setInputMode(this.inputMode === 'key' ? 'type' : 'key');
+  }
+
+  /** The text size keyboard shortcuts: one level of 0.5 bigger or smaller, saved at once. */
+  stepTextSize(direction: -1 | 1): void {
+    const fit = this.fontFit();
+    if (!fontScaleUsable(fit)) return;
+    const level = fontLevelOf(this.settings.modalDisplay().fontSize, fit) + direction * FONT_LEVEL_STEP;
+    this.settings.updateModalDisplay({ fontSize: fontSizeAtLevel(level, fit) });
+    this.settings.save(this.devices.inputDevices(), this.devices.outputDevices());
   }
 
   /** Switch Lens on or off and remember the choice; the input mode is unchanged. */

@@ -37,6 +37,7 @@ A browser-based Morse code (CW) encoder, decoder and keyer built with Angular 19
 **Setup**
 - **Setup Wizard** — pick a goal and a guided flow sets everything up, with a review before anything changes.
 - **Presets and device profiles** — save, export and import named setups; settings are also remembered per device.
+- **Keyboard shortcuts** — optional, off by default: map key combinations (Alt+key by default) to switching screens, Vintage look, text size, speeds, replay and clear.
 
 **Everywhere**
 - **Installable and offline** — a Progressive Web App for desktop, Android and iPhone, with update checks.

@@ -5,7 +5,7 @@
     }
     @case ('silence') {
       <p><b>A</b> ·− &nbsp; or &nbsp; <b>E T</b> · &nbsp; −</p>
-      <p>A gap inside a letter lasts one dit.<br/>Between letters it lasts three.<br/>Between words, leave seven.</p>
+      <p>Inside a letter, a silence one dit long separates each dit or dah.<br/>Between letters, leave three dits. Between words, seven.<br/>Stretch the gap inside A and it becomes two letters: E T.</p>
     }
     @case ('history') {
       <svg viewBox="0 0 300 54" role="img" aria-label="Telegraph poles, a wireless ship and an amateur radio station">
@@ -62,7 +62,7 @@
     }
     @case ('koch') {
       <p class="chain">K M → K M U → …</p>
-      <p>Think of recognising a friend’s laugh: you know it without describing its pieces. Aim for that feeling with one letter first. With experience, familiar words may start to sound like units too.</p>
+      <p>Think of recognising a friend’s laugh: you know it without describing its individual sounds. Aim for that feeling with one letter first. With experience, familiar words may start to sound like units too.</p>
     }
     @case ('pace') {
       <p>Listen for the quiet <em>between</em> K and M. Neither character slows down.</p>
@@ -113,3 +113,39 @@
     @if (error()) { <p role="alert">{{ error() }}</p> }
   }
 </section>
+@if (page() === 'carrier') {
+  <div class="lamp-stage">
+    <svg class="lamp" [class.lit]="lampOn()" viewBox="-20 -20 160 220" aria-hidden="true">
+      <defs>
+        <radialGradient id="lamp-halo" cx="60" cy="62" r="78" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/>
+          <stop offset=".45" stop-color="#ffb347" stop-opacity=".3"/>
+          <stop offset="1" stop-color="#ff9a1f" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="lamp-glass-on" cx="60" cy="62" r="46" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff3c4"/>
+          <stop offset=".6" stop-color="#ffc766" stop-opacity=".75"/>
+          <stop offset="1" stop-color="#e98a1c" stop-opacity=".5"/>
+        </radialGradient>
+        <linearGradient id="lamp-brass" x1="0" x2="1">
+          <stop offset="0" stop-color="#6e5424"/>
+          <stop offset=".4" stop-color="#d1a850"/>
+          <stop offset="1" stop-color="#5d4519"/>
+        </linearGradient>
+      </defs>
+      <circle class="on" cx="60" cy="62" r="78" fill="url(#lamp-halo)"/>
+      <path d="M44 112C44 100 16 90 16 62A44 44 0 0 1 104 62C104 90 76 100 76 112Z" fill="rgba(200,220,255,.07)" stroke="#9ab" stroke-width="2.5" stroke-linejoin="round"/>
+      <path class="on" d="M44 112C44 100 16 90 16 62A44 44 0 0 1 104 62C104 90 76 100 76 112Z" fill="url(#lamp-glass-on)"/>
+      <path d="M32 44q6-14 20-18" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M54 112V84M66 112V84" stroke="#8a7a62" stroke-width="2"/>
+        <path d="M54 84 56 70 58 84 60 70 62 84 64 70 66 84" stroke="#5a4a38" stroke-width="2"/>
+        <path class="on" d="M54 84 56 70 58 84 60 70 62 84 64 70 66 84" stroke="#fff6d8" stroke-width="3"/>
+      </g>
+      <rect x="44" y="112" width="32" height="32" rx="3" fill="url(#lamp-brass)"/>
+      <path d="M44 122h32M44 131h32M44 140h32" stroke="#3b2c0f" stroke-opacity=".6" stroke-width="2"/>
+      <path d="M50 144h20l-4 9H54z" fill="#4a4a50"/>
+      <path d="M55 153h10l-1 5h-8z" fill="#cbb26a"/>
+    </svg>
+  </div>
+}

@@ -602,3 +602,76 @@ QSL VIA LOTW GL 73 88 &lt;SK&gt;</pre>
     or press a key in the app or return to it.
   </p>
 </div>
+
+<!-- 11.8 Keyboard Shortcuts -->
+<h2 id="s11-8">11.8 &nbsp;Keyboard Shortcuts</h2>
+
+<p>
+  With <em>Keyboard Shortcuts</em> on (Settings &rarr; Other, off by default), a
+  key combination does an action at once, with no question, so you can change
+  screens, the text size or the speeds without reaching for the mouse. Add,
+  edit and delete shortcuts in the list. In the edit window choose the action,
+  press <strong>Detect shortcut</strong> and press the keys together (Escape
+  cancels). <strong>Restore default shortcuts</strong> puts the list back to the
+  table below.
+</p>
+
+<table>
+  <tr><th>Action</th><th>What it does</th><th>Default</th></tr>
+  <tr><td>Main screen</td><td>Leaves the full screen.</td><td>Alt+M</td></tr>
+  <tr><td>Full screen</td><td>Opens the full screen with Lens off.</td><td>Alt+X</td></tr>
+  <tr><td>Full screen with Lens</td><td>Opens the full screen with Lens on.</td><td>Alt+L</td></tr>
+  <tr><td>Full screen: Key / Type</td><td>Switches between Key and Type in the full screen (not in a practice mode, which locks it).</td><td>Alt+K</td></tr>
+  <tr><td>Vintage look</td><td>Opens the full screen in Vintage look with no question. Esc leaves it.</td><td>Alt+O</td></tr>
+  <tr><td>Text bigger / smaller</td><td>One step on the full-screen text size scale; hold the keys to repeat.</td><td>Alt+&uarr; / &darr;</td></tr>
+  <tr><td>Touch keyer: Key / Paddle</td><td>Switches the main-screen touch keyer between the straight key and the paddles.</td><td>Alt+P</td></tr>
+  <tr><td>Typing speed faster / slower</td><td>The keyboard encoder speed, one WPM per press (5&ndash;50); hold to repeat.</td><td>Alt+= / &minus;</td></tr>
+  <tr><td>Keyer speed faster / slower</td><td>The keyer speed, one WPM per press (5&ndash;50); hold to repeat.</td><td>Alt+. / ,</td></tr>
+  <tr><td>Replay last word</td><td>Like the replay button; a press while it plays stops it.</td><td>Alt+R</td></tr>
+  <tr><td>Clear all text</td><td>Clears all input and output text at once, with no question.</td><td>Alt+C</td></tr>
+</table>
+
+<p>
+  Shortcuts work on the main screen and in the full screen, and do nothing while
+  Settings, Help, the Setup Wizard or another dialog is open. An action that has
+  nothing to do on the screen you are on (text size on the main screen, for
+  example) does nothing. Speed changes are saved at once.
+</p>
+
+<h3>Combinations that are refused</h3>
+<p>
+  A shortcut must never take a key that is already in use, so the editor
+  refuses these and says why and where the key is used:
+</p>
+<ul>
+  <li><strong>Keys that type or key Morse:</strong> letters, digits, punctuation,
+    Space and the numeric keypad on their own or with Shift. They are typed by
+    the keyboard encoder and keyed by the Keyboard Keyer.</li>
+  <li><strong>Escape, Enter, Tab, Backspace and Delete</strong>, and the arrow,
+    Home, End and Page keys (except with Alt): dialogs, sending, focus and
+    text editing use them.</li>
+  <li><strong>Shift and Ctrl on their own:</strong> Alt is the modifier shortcuts
+    use (Ctrl+Alt also works). Alt+Shift switches the keyboard language on many
+    systems (English to Greek, for example), so the next key would come out in
+    the other language, and Ctrl combinations such as Ctrl+T, N, W, R, F, P, S,
+    L, Ctrl+1&ndash;9 and Ctrl +/&minus; (zoom) belong to the browser.</li>
+  <li><strong>Browser and system combinations:</strong> Alt+Left/Right/Home
+    (history), Alt+D, Alt+E, Alt+F, Alt+S, Alt+T, Alt+V, Alt+H and Alt+B (address
+    bar and menus), Alt+1&ndash;9 (tabs), Alt with the function keys (window
+    managers), F1 (this Help), F3, F5, F6, F7, F10, F11 and F12, anything with
+    the Windows or Command key, a keyboard layout where Ctrl+Alt is AltGr and
+    types a character, and Ctrl+Alt with the arrows, T, L, D or Delete (desktop
+    shortcuts).</li>
+  <li>A combination another shortcut already uses, and any combination with a
+    modifier key (Ctrl, Alt or Shift) that one of your Keyboard Keyer mappings
+    uses as a key.</li>
+</ul>
+<p>
+  <strong>Alt with a letter, an arrow or a punctuation key</strong> is mostly
+  free and is what the defaults use (browsers keep Alt+F, Alt+E, Alt+D and a few
+  other letters for their menus, so those are refused). Ctrl+Alt also works for
+  your own shortcuts. Some combinations are taken by the browser or the
+  operating system before the app can see them; if Detect hears nothing, or a
+  default does not work on your device, choose another combination.
+  Function keys F2, F4, F8, F9 and F13&ndash;F24 can also be used on their own.
+</p>

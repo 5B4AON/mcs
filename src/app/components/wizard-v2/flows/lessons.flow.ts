@@ -15,9 +15,9 @@ export const DISCOVER_FLOW: WizardFlow = {
   id: 'discover', goal: 'discover', title: 'Discover Morse code', noPresetStart: true,
   steps: [
     { id: 'mystery', title: 'You may know this one', intro: 'Listen to the whole rhythm, or follow the marks with your finger. Where have you heard it before?' },
-    { id: 'silence', title: 'The silence carries meaning', intro: 'A short sound is a dit. A dah lasts three times as long. Listen to a dit followed by a dah twice. Can a pause turn one letter into two?' },
+    { id: 'silence', title: 'The silence carries meaning', intro: 'Every letter is a pattern of sound and silence. A short sound is a dit; a dah lasts three times as long. A letter can be a single dit, a single dah, or any mix of the two. Listen to A, then to E and T. What changed?' },
     { id: 'history', title: 'A message outruns a messenger', intro: 'Imagine news arriving before the train that carried it. A few pulses on a wire helped make that possible.' },
-    { id: 'carrier', title: 'What actually crosses the air?', intro: 'On a CW (continuous wave) radio, holding the key sends a steady radio wave. Let go and it stops. The receiver makes those bursts audible as a tone.' },
+    { id: 'carrier', title: 'What actually crosses the air?', intro: 'On a CW (continuous wave) radio, holding the key sends a steady electromagnetic wave. Let go and it stops. The receiver decodes those bursts audible as a tone.' },
     { id: 'hands', title: 'Two ways to send one letter', intro: 'Say “dah-di-dah.” That is K. A straight key and a paddle work differently.' },
     { id: 'name', title: 'Type your name, hear it', intro: 'Your own name in Morse, played through this device’s speaker only. Nothing is sent anywhere.' },
     { id: 'calling', title: 'Someone is calling', intro: 'Imagine turning a radio dial and hearing CQ. An operator is asking, “Is anyone listening?” Learn to copy and you can understand the reply, too.' },

@@ -20,7 +20,7 @@
       </p>
     }
 
-    <div class="wizard-body">
+    <div class="wizard-body" [class.lamp-step]="lampStep()">
       @switch (stage()) {
         @case ('steps') {
           @if (engine(); as eng) {

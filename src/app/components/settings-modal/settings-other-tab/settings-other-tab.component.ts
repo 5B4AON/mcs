@@ -10,6 +10,7 @@ import { ScreenSettingsCardComponent } from './screen-settings-card/screen-setti
 import { ShowProsignsItemComponent } from '../../settings-items/show-prosigns/show-prosigns-item.component';
 import { ProsignActionsItemComponent } from '../../settings-items/prosign-actions/prosign-actions-item.component';
 import { EmojisItemComponent } from '../../settings-items/emojis/emojis-item.component';
+import { KeyboardShortcutsItemComponent } from '../../settings-items/keyboard-shortcuts/keyboard-shortcuts-item.component';
 
 /**
  * Settings — Other tab.
@@ -28,6 +29,7 @@ import { EmojisItemComponent } from '../../settings-items/emojis/emojis-item.com
     ProsignActionsItemComponent,
     EmojisItemComponent,
     MediaControlsCardComponent,
+    KeyboardShortcutsItemComponent,
     UpdatesCardComponent,
   ],
   templateUrl: './settings-other-tab.component.html',

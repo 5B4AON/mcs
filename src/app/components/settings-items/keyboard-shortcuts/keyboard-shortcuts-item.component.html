@@ -1,0 +1,38 @@
+<!-- Keyboard Shortcuts -->
+<app-item-shell cardId="keyboard-shortcuts-card" title="Keyboard Shortcuts" [mode]="mode"
+                [enabled]="s().keyboardShortcutsEnabled"
+                (enabledChange)="onEnabledChange($event)">
+  <div class="keyer-hint">
+    Press a key combination to switch screens, change the text size or the speeds, and more, with no question asked.
+    Combinations that are typed, keyed or used by your browser are refused. Shortcuts work on the main screen and in the
+    full screen only: close Settings (and any other dialog) to use them.
+    <app-help-link-button section="s11-8" label="Help: Keyboard Shortcuts" />
+  </div>
+
+  @if (mode === 'card') {
+    <app-mapping-list [mappings]="s().keyboardShortcuts" addLabel="+ Add Shortcut"
+                      (add)="addMapping()" (edit)="startEdit($event)" (remove)="removeMapping($event)" kindId="keyboard-shortcut-mapping-editor"
+                      (enabledChange)="onMappingEnabledChange($event.index, $event.enabled)">
+      <ng-template let-mapping>
+        <span class="midi-mapping-value">{{ mapping.code ? formatShortcut(mapping) : '(none)' }}</span>
+        <span class="midi-mapping-mode">{{ actionLabel(mapping.action) }}</span>
+      </ng-template>
+    </app-mapping-list>
+    <button type="button" class="pill-btn pill-block" (click)="restoreDefaults()">Restore default shortcuts</button>
+    @for (entry of ignored(); track entry.index) {
+      <div class="conflict-warning">Shortcut #{{ entry.index }} does nothing. {{ entry.text }}</div>
+    }
+  }
+</app-item-shell>
+
+@if (showEditModal) {
+  <app-keyboard-shortcut-edit-modal
+    [mapping]="editMapping"
+    [editIndex]="editIndex"
+    [allMappings]="s().keyboardShortcuts"
+    [keyerEnabled]="s().keyboardKeyerEnabled"
+    [keyerMappings]="s().keyboardInputMappings"
+    (saved)="onEditSaved($event)"
+    (cancelled)="onEditCancelled()">
+  </app-keyboard-shortcut-edit-modal>
+}
