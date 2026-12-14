@@ -1,32 +1,35 @@
-Send, receive and practise Morse code with a browser-based studio for learning, teaching, demonstrations and CW operation.
+Learn Morse code by ear, see your keying turn into text and decode CW from a radio or recording. Morse Code Studio works with just your phone, or you can connect a physical key, paddles and a radio through a compatible interface.
 
-SEND MORSE
-Type text and hear it as accurately timed Morse audio. Choose Send on Enter or Live, and set the sending speed, Farnsworth spacing and sidetone to suit you.
+CONNECT YOUR EQUIPMENT
+Use a straight key or paddles to send Morse into the app. In the other direction, MIDI output lets you key a radio from text you type or Morse you send by hand. An Arduino MIDI interface can handle both input and output over one USB cable.
 
-KEY YOUR OWN MORSE
-Key with the keyboard, mouse or touchscreen: straight key or iambic paddles (Iambic A or B, Ultimatic, single lever) with an on-screen key that animates as you send. Your keying is decoded and shown as text. MIDI controllers work where the browser and device support them. USB-serial and WinKeyer support is unavailable on Android. Keyboard and touch keying need the app in the foreground.
+Choose which inputs feed each output. For practice, select This device only to keep the exercise local.
 
-DECODE CW
-Listen to incoming Morse through the microphone, or load a recording from your device, and decode it in real time. A scope shows the signal, and the decoder finds the pitch and speed by itself. Save the decoded text as a file.
+MIDI requires a compatible device and browser. USB-serial and WinKeyer are not available on Android.
 
-LEARN AND PRACTISE
-- Copy Practice: listen to random characters, words or callsigns, or to your own text or an e-book, and check what you copied.
-- Send Practice: key a prompt and get accuracy and speed feedback.
-- Koch method: 40 progressive lessons with new characters explained as they sound.
-- Blurred text and Type-along modes to build real copying skills.
+LEARN BY EAR
+The listening tour lets you hear your name in Morse and try a straight key and paddles. Start the Koch course by learning to tell K and M apart by sound. Work through 40 lessons, adding characters as your accuracy improves. Your progress is saved between sessions.
 
-SEE IT YOUR WAY
-Open the full-screen conversation view with your choice of fonts, colours and sizes, or use Lens to show one character with its dots and dashes. A distraction-free vintage typewriter look is available too.
+PRACTISE RECEIVING AND SENDING
+In Copy Practice, type what you hear and compare your answer with the original, character by character. Replay a word or use Farnsworth spacing to give yourself more time between characters without slowing down the dots and dashes.
 
-GUIDED SETUP AND PRESETS
-The Setup Wizard walks you through common goals at your own experience level, and a Teach guide helps teachers prepare a class session. Save your settings as named presets and share them as files.
+In Send Practice, key the text on screen and check your accuracy and speed. If you get stuck, hear the next character or see its dots and dashes.
 
-OPTIONAL ONLINE RELAY
-The optional relay lets devices exchange Morse characters over the internet. It is off by default and needs an internet connection. When enabled, it sends each new character with the name, colour and speed you choose. Do not send personal information through the relay.
+Practise with groups of characters, words or callsigns. For longer sessions, paste your own text or open an e-book and pick up where you left off.
 
-PRIVACY
-No account is required. The app has no ads, analytics or tracking. Microphone audio and loaded recordings are processed on your device and are not recorded or uploaded. Permissions are requested only after you choose a feature that needs one. Read the privacy policy at https://morse-code-studio.web.app/privacy.html.
+TYPE, KEY AND DECODE
+Hear Morse as you type or send a complete message on Enter. Key by touch, keyboard or mouse and watch the on-screen key or paddles move as you send.
+
+Use the microphone to decode live CW or open an audio recording. The Audio Decoder finds the tone and speed automatically. Follow the signal on a live scope and save the decoded text to a file.
+
+TEACH AND DEMONSTRATE
+The Setup Wizard helps you plan a class or club demonstration. Show a full-screen conversation or use Lens to display one large character at a time with its dots and dashes. Save your setup as a preset to reuse or share.
+
+OFFLINE USE AND PRIVACY
+The first load needs an internet connection. Once the app is cached, core features work offline. Microphone audio and recordings are processed on your device. No account, ads, analytics or tracking.
+
+An optional online relay lets devices exchange Morse over the internet. It is off by default. When enabled for sending, it shares each character with the name, colour and speed you choose. Do not send personal information through the relay.
 
 Morse Code Studio is intended for ages 13 and over. Younger learners should use it with a teacher, parent or club leader.
 
-The app needs an internet connection to load. After it has loaded and cached, core features can work offline; the relay and other online features need a connection.
+Privacy policy: https://morse-code-studio.web.app/privacy.html

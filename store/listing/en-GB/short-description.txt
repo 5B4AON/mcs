@@ -1,1 +1,1 @@
-Learn, send and receive Morse code with audio, keyers and guided practice
+Learn Morse code, decode CW and connect a physical key, paddles or radio
