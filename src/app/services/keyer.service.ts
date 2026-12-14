@@ -81,10 +81,22 @@ export class KeyerService implements OnDestroy {
   private paddleKeyers = new Map<number, PaddleKeyerState>();
 
   /**
-   * InputPath for the current straight key session.
-   * Set when straight key input is activated.
+   * External callers (mouse, touch, mic bias, MIDI) each get their own negative id, so their straight key state and
+   * paddle keyer are separate: two inputs held at once can never take over each other's key or release.
    */
-  private straightKeyPath: InputPath = 'keyboardStraightKey';
+  private externalIds = new Map<InputPath, number>();
+
+  /** What each held external straight key (by its id) was keyed with, so it can be released exactly */
+  private externalKeys = new Map<number, { path: InputPath; source: 'rx' | 'tx'; fromMidi: boolean; name?: string; color?: string }>();
+
+  private externalId(path: InputPath): number {
+    let id = this.externalIds.get(path);
+    if (id === undefined) {
+      id = -(this.externalIds.size + 1);
+      this.externalIds.set(path, id);
+    }
+    return id;
+  }
 
   private enabled = true;
   private keyboardMappingsEnabled = true;
@@ -189,12 +201,15 @@ export class KeyerService implements OnDestroy {
     for (const [idx, held] of this.straightKeyStates) {
       if (held) {
         this.straightKeyStates.set(idx, false);
-        if (idx === -1) {
-          // External caller straight key (mouse/touch)
-          this.straightKeyEvent$.next({ down: false, inputPath: this.straightKeyPath });
-          this.zone.run(() => {
-            this.decoder.onKeyUp(this.straightKeyPath, 'tx');
-          });
+        if (idx < 0) {
+          // External caller straight key (mouse, touch, mic bias, MIDI)
+          const key = this.externalKeys.get(idx);
+          if (key) {
+            this.straightKeyEvent$.next({ down: false, inputPath: key.path });
+            this.zone.run(() => {
+              this.decoder.onKeyUp(key.path, key.source, { fromMidi: key.fromMidi, name: key.name, color: key.color });
+            });
+          }
         } else {
           const mappings = this.settings.settings().keyboardInputMappings;
           const m = mappings[idx];
@@ -235,18 +250,19 @@ export class KeyerService implements OnDestroy {
     const fromMidi = path === 'midiStraightKey' || path === 'midiPaddle';
     const name = opts?.name;
     const color = opts?.color;
-    // Track straight key state using a simple flag on the path
-    const wasDown = this.straightKeyPath === path && this.straightKeyStates.get(-1);
+    // Each input path has its own held state
+    const id = this.externalId(path);
+    const wasDown = this.straightKeyStates.get(id) === true;
     // The decoder (and with it the sidetone) goes first; the event that animates the screen follows
     if (down && !wasDown) {
-      this.straightKeyStates.set(-1, true);
-      this.straightKeyPath = path;
+      this.straightKeyStates.set(id, true);
+      this.externalKeys.set(id, { path, source: src, fromMidi, name, color });
       this.zone.run(() => {
         this.decoder.onKeyDown(path, src, { fromMidi, name, color });
       });
       this.straightKeyEvent$.next({ down: true, inputPath: path });
     } else if (!down && wasDown) {
-      this.straightKeyStates.set(-1, false);
+      this.straightKeyStates.set(id, false);
       this.zone.run(() => {
         this.decoder.onKeyUp(path, src, { fromMidi, name, color });
       });
@@ -273,7 +289,7 @@ export class KeyerService implements OnDestroy {
     const src = source ?? 'tx';
     const path = inputPath ?? 'keyboardPaddle';
     const mode = paddleMode ?? this.settings.settings().paddleMode;
-    const ks = this.getOrCreatePaddleKeyer(-1, src, mode, path, opts?.name, opts?.color);
+    const ks = this.getOrCreatePaddleKeyer(this.externalId(path), src, mode, path, opts?.name, opts?.color);
     if (down && !ks.leftPaddleDown) {
       ks.leftPaddleDown = true;
       ks.ditMemory = true;
@@ -305,7 +321,7 @@ export class KeyerService implements OnDestroy {
     const src = source ?? 'tx';
     const path = inputPath ?? 'keyboardPaddle';
     const mode = paddleMode ?? this.settings.settings().paddleMode;
-    const ks = this.getOrCreatePaddleKeyer(-1, src, mode, path, opts?.name, opts?.color);
+    const ks = this.getOrCreatePaddleKeyer(this.externalId(path), src, mode, path, opts?.name, opts?.color);
     if (down && !ks.rightPaddleDown) {
       ks.rightPaddleDown = true;
       ks.dahMemory = true;

@@ -29,6 +29,13 @@ export class MouseKeyerService implements OnDestroy {
   private mousedownHandler = (e: MouseEvent) => this.onMouseDown(e);
   private mouseupHandler = (e: MouseEvent) => this.onMouseUp(e);
   private contextmenuHandler = (e: MouseEvent) => this.onContextMenu(e);
+  /**
+   * A button released outside the element it was pressed on (or outside the window) never reaches the element's own
+   * mouseup, which left the key down. While any element is attached the window also watches for the release, and
+   * losing focus releases everything.
+   */
+  private windowUpHandler = (e: MouseEvent) => this.releaseButton(e.button);
+  private windowBlurHandler = () => this.releaseAll();
 
   constructor(
     private settings: SettingsService,
@@ -42,6 +49,7 @@ export class MouseKeyerService implements OnDestroy {
   /** Start capturing mouse events on the given element */
   attach(el: HTMLElement): void {
     if (this.elements.has(el)) return;
+    if (this.elements.size === 0) this.watchWindow(true);
     this.elements.add(el);
     el.addEventListener('mousedown', this.mousedownHandler);
     el.addEventListener('mouseup', this.mouseupHandler);
@@ -55,6 +63,7 @@ export class MouseKeyerService implements OnDestroy {
     el.removeEventListener('mousedown', this.mousedownHandler);
     el.removeEventListener('mouseup', this.mouseupHandler);
     el.removeEventListener('contextmenu', this.contextmenuHandler);
+    if (this.elements.size === 0) this.watchWindow(false);
     this.releaseAll();
   }
 
@@ -66,7 +75,26 @@ export class MouseKeyerService implements OnDestroy {
       el.removeEventListener('contextmenu', this.contextmenuHandler);
     }
     this.elements.clear();
+    this.watchWindow(false);
     this.releaseAll();
+  }
+
+  private watchWindow(on: boolean): void {
+    if (on) {
+      window.addEventListener('mouseup', this.windowUpHandler, true);
+      window.addEventListener('blur', this.windowBlurHandler);
+    } else {
+      window.removeEventListener('mouseup', this.windowUpHandler, true);
+      window.removeEventListener('blur', this.windowBlurHandler);
+    }
+  }
+
+  /** Release one button that is held (nothing if it is not) */
+  private releaseButton(button: number): void {
+    const action = this.activeButtons.get(button);
+    if (!action) return;
+    this.activeButtons.delete(button);
+    this.dispatchAction(action, false);
   }
 
   private onMouseDown(e: MouseEvent): void {

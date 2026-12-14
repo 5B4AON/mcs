@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.34.1] - 2026-12-14
+
+### Fixed
+
+- **MIDI paddle kept sounding after release on a slower phone** — Holding a dit or dah paddle for a while and letting go could leave the paddle logically held, so the dits or dahs went on until the paddle was pressed once more, and the next press after that was ignored. Two rules added in 2.33.3 depended on message timing and turned a late or lost release into this. A MIDI note-on for a key that is still held is now taken as proof that its release was lost: the key is released at once and the press is handled as a fresh one, so a press is never swallowed and a stuck key clears on the next touch. The 10 ms re-press lockout from 2.33.3 is removed (it compared message times, which on a slow phone arrive late and in bursts, so it could swallow a real press); contact rebounds are filtered in the Arduino sketches. This replaces the 2.33.3 rule that ignored a note-on for a held note and the 10 ms rebound lockout in the app.
+- **MIDI keep-alive no longer touches healthy ports** — Every 5 seconds the keep-alive re-assigned the message handler and re-opened every MIDI port, a window in which a release could be lost, wider on a slow phone. It now only reattaches a port that has lost the app's handler or is not open.
+
+- **Mic Bias key stuck after a lost release** — A headset button press whose release was lost (a busy phone can drop or delay it) left the key logically down, and the next press was swallowed. A new press while the key is down now releases it first and counts as a fresh press.
+- **Mouse keyer stuck when released outside its box** — Pressing a mouse button on the text area and releasing it outside that area or the window left the key down until the next click. The release is now also caught anywhere in the window, and losing focus releases a held button.
+- **Overlapping straight keys or paddles from different inputs** — The mouse, touch, Mic Bias and external straight keys shared one key state, and the mouse and touch paddles one keyer, so holding two at once (for example touch and mouse) could attribute one release to the wrong input and leave the first one sounding. Each input now has its own state.
+
+### Changed
+
+- **One release routine for MIDI keys** — Note-off, a repeated note-on, the 5 second watchdog and stopping MIDI input release held keys through the same code.
+
 ## [2.34.0] - 2026-12-13
 
 ### Added

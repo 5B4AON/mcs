@@ -50,7 +50,11 @@ export class MicBiasInputService {
   private onKey(e: KeyboardEvent, down: boolean): void {
     if (!isMediaPlayPauseKey(e)) return;
     e.preventDefault();
-    if (!e.repeat) this.setKey(down);
+    if (e.repeat) return;
+    // A key-down while the key is already down means its key-up was lost (a busy phone can drop or delay it):
+    // release it first and treat this as a fresh press, so the press is not swallowed and nothing stays stuck.
+    if (down && this.keyIsDown) this.setKey(false);
+    this.setKey(down);
   }
 
   private setKey(down: boolean): void {

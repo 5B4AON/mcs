@@ -137,14 +137,8 @@ export class MidiInputService implements OnDestroy {
    */
   private activeNotes = new Map<string, { action: 'straightKey' | 'dit' | 'dah'; source: DecoderSource; name: string; color: string; mappingIndex: number; noteOnTime: number; suppressed?: boolean }>();
 
-  /**
-   * When each key last had a note-off (message time, same key as `activeNotes`). A worn or dirty contact can
-   * rebound just after it opens, and a paddle turns even a brief note-on into a whole extra dit or dah, so a
-   * note-on for the same key within `REPRESS_LOCKOUT_MS` of its release is dropped. A real re-press is never
-   * this fast: at 40 WPM the gap between two elements is 30 ms.
-   */
-  private lastNoteOff = new Map<string, number>();
-  private static readonly REPRESS_LOCKOUT_MS = 10;
+  /** The one message handler, so the keep-alive can tell a port that is already ours from one that lost it */
+  private readonly messageHandler = (msg: MIDIMessageEvent): void => this.onMessage(msg);
 
   /**
    * Keep-alive timer — periodically re-attaches MIDI listeners and verifies
@@ -419,12 +413,16 @@ export class MidiInputService implements OnDestroy {
         continue;
       }
 
+      // Already ours and open (the normal case on every keep-alive tick): leave it alone. Re-assigning the
+      // handler and re-opening a healthy port every 5 s is a window in which a note-off can be lost.
+      if (input.onmidimessage === this.messageHandler && input.connection === 'open') continue;
+
       // Assign handler synchronously so messages are captured immediately,
       // then explicitly open the port. Per spec, setting onmidimessage should
       // auto-open the port, but this is unreliable in practice. The explicit
       // open() ensures the port is ready; the synchronous handler prevents the
       // first message from being lost during the async open window.
-      input.onmidimessage = (msg: MIDIMessageEvent) => this.onMessage(msg);
+      input.onmidimessage = this.messageHandler;
       input.open().catch(() => {
         // Port failed to open — keep-alive will retry in 5 seconds.
         // Guard with generation counter: if attachListeners() was called
@@ -496,44 +494,24 @@ export class MidiInputService implements OnDestroy {
 
     const deviceId = (msg.target as MIDIInput | null)?.id || '';
     const noteKey = `${deviceId}:${channel}:${note}`;
-    const messageTime = msg.timeStamp || performance.now();
 
     // Note-off: use stored action state
     if (isNoteOff) {
       const active = this.activeNotes.get(noteKey);
       if (!active) return;
       this.activeNotes.delete(noteKey);
-      this.lastNoteOff.set(noteKey, messageTime);
-      // If the note-on was suppressed by isSending, the paddle/key was never
-      // activated — just clean up the tracking entry and return.
-      if (active.suppressed) return;
-      switch (active.action) {
-        case 'straightKey': {
-          const skPath: InputPath = `midiStraightKey:${active.mappingIndex}`;
-          this.straightKeyEvent$.next({ down: false, mappingIndex: active.mappingIndex });
-          this.zone.run(() => {
-            this.decoder.onKeyUp(skPath, active.source, {
-              fromMidi: true, name: active.name, color: active.color,
-            });
-          });
-          break;
-        }
-        case 'dit':
-          this.midiDitPaddleInput(false, active.source, active.mappingIndex, active.name, active.color);
-          break;
-        case 'dah':
-          this.midiDahPaddleInput(false, active.source, active.mappingIndex, active.name, active.color);
-          break;
-      }
+      this.releaseHeld(active);
       return;
     }
 
-    // A note-on for a key that is still held (repeat or bounce) changes nothing: its note-off is still to come
-    if (this.activeNotes.has(noteKey)) return;
-
-    // A contact rebound right after a release is not a new press
-    const releasedAt = this.lastNoteOff.get(noteKey);
-    if (releasedAt !== undefined && messageTime - releasedAt < MidiInputService.REPRESS_LOCKOUT_MS) return;
+    // A key cannot go down twice without coming up: a note-on for a key that is still held means its note-off
+    // was lost. Release it now and treat this message as a fresh press, so a press is never swallowed and the
+    // key cannot stay stuck down until the watchdog.
+    const stale = this.activeNotes.get(noteKey);
+    if (stale) {
+      this.activeNotes.delete(noteKey);
+      this.releaseHeld(stale);
+    }
 
     // Note-on: find matching mapping
     const mappings = this.settings.settings().midiInputMappings;
@@ -607,28 +585,34 @@ export class MidiInputService implements OnDestroy {
     }
   }
 
+  /** Release a held key: the decoder key-up for a straight key, the paddle contact for a paddle (nothing if its note-on was suppressed) */
+  private releaseHeld(active: { action: 'straightKey' | 'dit' | 'dah'; source: DecoderSource; name: string; color: string; mappingIndex: number; suppressed?: boolean }): void {
+    // A note-on that was suppressed by isSending never activated anything
+    if (active.suppressed) return;
+    switch (active.action) {
+      case 'straightKey': {
+        const skPath: InputPath = `midiStraightKey:${active.mappingIndex}`;
+        this.straightKeyEvent$.next({ down: false, mappingIndex: active.mappingIndex });
+        this.zone.run(() => {
+          this.decoder.onKeyUp(skPath, active.source, {
+            fromMidi: true, name: active.name, color: active.color,
+          });
+        });
+        break;
+      }
+      case 'dit':
+        this.midiDitPaddleInput(false, active.source, active.mappingIndex, active.name, active.color);
+        break;
+      case 'dah':
+        this.midiDahPaddleInput(false, active.source, active.mappingIndex, active.name, active.color);
+        break;
+    }
+  }
+
   /** Release any currently active notes (called on stop) */
   private releaseAll(): void {
-    for (const [, active] of this.activeNotes) {
-      switch (active.action) {
-        case 'straightKey': {
-          const skPath: InputPath = `midiStraightKey:${active.mappingIndex}`;
-          this.straightKeyEvent$.next({ down: false, mappingIndex: active.mappingIndex });
-          this.zone.run(() => {
-            this.decoder.onKeyUp(skPath, active.source, { fromMidi: true });
-          });
-          break;
-        }
-        case 'dit':
-          this.midiDitPaddleInput(false, active.source, active.mappingIndex, active.name, active.color);
-          break;
-        case 'dah':
-          this.midiDahPaddleInput(false, active.source, active.mappingIndex, active.name, active.color);
-          break;
-      }
-    }
+    for (const [, active] of this.activeNotes) this.releaseHeld(active);
     this.activeNotes.clear();
-    this.lastNoteOff.clear();
     this.stopAllMidiKeyers();
     this.paddleContacts.releaseAll();
   }
@@ -866,24 +850,7 @@ export class MidiInputService implements OnDestroy {
     for (const [key, active] of this.activeNotes) {
       if (now - active.noteOnTime > 5000) {
         this.activeNotes.delete(key);
-        if (!active.suppressed) {
-          switch (active.action) {
-            case 'straightKey': {
-              const skPath: InputPath = `midiStraightKey:${active.mappingIndex}`;
-              this.straightKeyEvent$.next({ down: false, mappingIndex: active.mappingIndex });
-              this.zone.run(() => {
-                this.decoder.onKeyUp(skPath, active.source, { fromMidi: true });
-              });
-              break;
-            }
-            case 'dit':
-              this.midiDitPaddleInput(false, active.source, active.mappingIndex, active.name, active.color);
-              break;
-            case 'dah':
-              this.midiDahPaddleInput(false, active.source, active.mappingIndex, active.name, active.color);
-              break;
-          }
-        }
+        this.releaseHeld(active);
       }
     }
   }
