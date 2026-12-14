@@ -14,6 +14,7 @@ import { CameraInputService } from './services/camera-input.service';
 import { CameraService } from './services/camera.service';
 import { MediaControlsService } from './services/media-controls.service';
 import { KeyboardShortcutsService } from './services/keyboard-shortcuts.service';
+import { ShortcutNoticeService } from './services/shortcut-notice.service';
 import { ShortcutAction } from './components/settings-items/keyboard-shortcuts/keyboard-shortcuts-item.model';
 import { MicBiasInputService } from './services/mic-bias-input.service';
 import { MorseDecoderService, TaggedEntry } from './services/morse-decoder.service';
@@ -285,6 +286,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly whatsNew = inject(WhatsNewService);
   private readonly mediaControls = inject(MediaControlsService);
   private readonly shortcuts = inject(KeyboardShortcutsService);
+  private readonly shortcutNotice = inject(ShortcutNoticeService);
   private readonly cdr = inject(ChangeDetectorRef);
   /** Injected so the key listener starts with the app */
   private readonly micBiasInput = inject(MicBiasInputService);
@@ -1927,31 +1929,41 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     switch (action) {
       case 'main-screen':
         if (this.activeModal) this.fullscreenRef?.close();
+        else this.shortcutNotice.show('Already on the main screen.');
         break;
       case 'full-screen':
-      case 'full-screen-lens':
+      case 'full-screen-lens': {
         // The full screen follows the saved Lens choice, so set it first and open the view if needed
-        if (s.fullscreenLensEnabled !== (action === 'full-screen-lens')) {
-          this.settings.updateAndPersist({ fullscreenLensEnabled: action === 'full-screen-lens' });
-        }
+        const lens = action === 'full-screen-lens';
+        if (s.fullscreenLensEnabled !== lens) this.settings.updateAndPersist({ fullscreenLensEnabled: lens });
         if (!this.activeModal) this.openModal();
+        else if (this.fullscreenRef?.vintage()) this.fullscreenRef.exitVintage();
+        else if (s.fullscreenLensEnabled === lens) this.shortcutNotice.show(lens ? 'Already in full screen with Lens.' : 'Already in full screen.');
         break;
+      }
       case 'fullscreen-key-type':
-        if (this.activeModal) this.fullscreenRef?.toggleInputMode();
+        if (!this.activeModal) this.shortcutNotice.show('Key / Type switches in the full screen.');
+        else if (!this.fullscreenRef?.toggleInputMode()) this.shortcutNotice.show('Practice keeps Key / Type fixed.');
         break;
       case 'vintage':
         if (!this.activeModal) {
           this.openModal();
           this.cdr.detectChanges();
         }
-        void this.fullscreenRef?.startVintage(false);
+        if (!this.fullscreenRef) break;
+        if (this.fullscreenRef.vintage()) this.fullscreenRef.exitVintage();
+        else if (!this.fullscreenRef.vintageAllowed) this.shortcutNotice.show('Vintage look is not available in practice or with an e-book.');
+        else void this.fullscreenRef.startVintage(false);
         break;
       case 'text-bigger':
       case 'text-smaller':
         if (this.activeModal) this.fullscreenRef?.stepTextSize(action === 'text-bigger' ? 1 : -1);
+        else this.shortcutNotice.show('Text size changes in the full screen.');
         break;
       case 'touch-key-toggle':
-        if (!this.activeModal && this.spriteShown) this.toggleSpriteMode();
+        if (this.activeModal) this.shortcutNotice.show('The touch keyer switch works on the main screen.');
+        else if (!this.spriteShown) this.shortcutNotice.show('The main screen touch keyer is not shown.');
+        else this.toggleSpriteMode();
         break;
       case 'typing-speed-up':
       case 'typing-speed-down':
@@ -1966,28 +1978,30 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         break;
       }
       case 'replay-word':
-        this.onMediaReplay('word');
+        if (!this.onMediaReplay('word')) this.shortcutNotice.show('Nothing to replay.');
         break;
       case 'clear-all':
         if (this.clear.canClear()) this.clear.clearAll();
+        else this.shortcutNotice.show('Nothing to clear.');
         break;
     }
     return true;
   }
 
   /** Replay the last word or line like the replay button on the screen shown; a press while a replay plays stops it. */
-  private onMediaReplay(unit: 'word' | 'line'): void {
-    if (this.activeModal) {
-      this.fullscreenRef?.mediaReplay(unit);
-      return;
-    }
+  private onMediaReplay(unit: 'word' | 'line'): boolean {
+    if (this.activeModal) return this.fullscreenRef?.mediaReplay(unit) ?? false;
     if (this.sendPracticeActive) {
-      if (this.sendPractice.promptPlaying() || this.mainReplayAvailable) this.sendPracticePromptAudio();
+      if (!this.sendPractice.promptPlaying() && !this.mainReplayAvailable) return false;
+      this.sendPracticePromptAudio();
     } else if (this.mainReplayStops) {
       this.onMainReplay();
     } else if (this.mainReplayAvailable) {
       this.onMainReplayChoice(unit);
+    } else {
+      return false;
     }
+    return true;
   }
 
   /** Play/Pause: does what Enter or the Play/Pause button does on the screen shown. */

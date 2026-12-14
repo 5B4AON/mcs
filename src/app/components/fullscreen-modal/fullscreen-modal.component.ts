@@ -195,8 +195,8 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   /** Media control set to replay a word or line: the replay button of the conversation with that unit. */
-  mediaReplay(unit: ReplayUnit): void {
-    this.conversationView?.mediaReplay(unit);
+  mediaReplay(unit: ReplayUnit): boolean {
+    return this.conversationView?.mediaReplay(unit) ?? false;
   }
 
   @ViewChild('fullscreenDialog') private fullscreenDialog?: ElementRef<HTMLElement>;
@@ -324,8 +324,8 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
     this.refocus();
   }
 
-  /** Leave Vintage Look (Esc, or a practice mode or book starting). */
-  private exitVintage(): void {
+  /** Leave Vintage Look (Esc, a keyboard shortcut, or a practice mode or book starting). */
+  exitVintage(): void {
     this.releaseVintageBack?.();
     this.releaseVintageBack = null;
     this.endVintage();
@@ -354,11 +354,12 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
     else this.conversationView?.focusMain();
   }
 
-  /** The Key/Type keyboard shortcut: the other mode, unless a practice mode locks it. */
-  toggleInputMode(): void {
+  /** The Key/Type keyboard shortcut: the other mode; false when a practice mode locks it. */
+  toggleInputMode(): boolean {
     const s = this.settings.settings();
-    if (s.encoderMode === 'send-practice' || s.encoderMode === 'practice') return;
+    if (s.encoderMode === 'send-practice' || s.encoderMode === 'practice') return false;
     this.setInputMode(this.inputMode === 'key' ? 'type' : 'key');
+    return true;
   }
 
   /** The text size keyboard shortcuts: one level of 0.5 bigger or smaller, saved at once. */

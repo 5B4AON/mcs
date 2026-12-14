@@ -487,3 +487,27 @@ input[type="color"].color-pill::-moz-color-swatch {
   box-shadow: 0 0 .3em .05em rgba(255, 190, 0, .85);
   text-shadow: none;
 }
+
+/* The short note of a keyboard shortcut that has nothing to do on this screen (ShortcutNoticeService) */
+.shortcut-notice {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 10100;
+  max-width: min(90vw, 24rem);
+  padding: .45rem 1rem;
+  border: 1px solid #556;
+  border-radius: 20px;
+  background: #282c34;
+  color: #dde5f0;
+  font-size: .85rem;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.shortcut-notice.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .shortcut-notice { transition: none; }
+}

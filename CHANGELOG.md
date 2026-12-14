@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.34.2] - 2026-12-14
+
+### Added
+
+- **A note when a shortcut has nothing to do** — A Keyboard Shortcut pressed on a screen where it does not apply now shows a short note at the bottom of the screen for 2.5 seconds instead of doing nothing silently: already on the main screen or in the full screen, text size or Key / Type on the wrong screen, the touch keyer switch in the full screen or when the touch keyer is not shown, Vintage look in practice or with an e-book, Key / Type locked by practice, nothing to replay, nothing to clear.
+
+### Fixed
+
+- **Full screen shortcuts in Vintage look** — **Full screen** and **Full screen with Lens** now leave Vintage look and show the normal full screen, and the **Vintage look** shortcut turns Vintage look off when it is already on, so the same key toggles it.
+
 ## [2.34.1] - 2026-12-14
 
 ### Fixed
