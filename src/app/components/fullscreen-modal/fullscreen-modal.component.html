@@ -1,4 +1,4 @@
-<div class="fs-modal-overlay" [class.vintage]="vintage()" [style.height.px]="viewport.height()" [style.top.px]="viewport.offsetTop()">
+<div class="fs-modal-overlay" [class.vintage]="vintage()" [class.vintage-paper]="vintage() && settings.settings().vintagePaper" [style.height.px]="viewport.height()" [style.top.px]="viewport.offsetTop()">
   <div #fullscreenDialog class="fs-modal" role="dialog" aria-modal="true"
        aria-label="Full-screen conversation" tabindex="-1"
        (keydown)="onDialogKeydown($event)">

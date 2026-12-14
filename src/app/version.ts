@@ -1,5 +1,5 @@
 /** Single source of truth for the application version displayed in the UI. */
-export const APP_VERSION = '2.34.2';
+export const APP_VERSION = '2.35.0';
 
 /** Release date of APP_VERSION (YYYY-MM-DD, as in CHANGELOG.md); shown in the "What's new" list. Update it on every version bump. */
 export const APP_RELEASE_DATE = '2026-12-14';
@@ -9,7 +9,7 @@ export const APP_RELEASE_DATE = '2026-12-14';
  * after an update in "What's new in vX.X.X" and again from Settings → Other → Updates.
  * Rewrite it on every version bump (the owner confirms or edits it).
  */
-export const WHATS_NEW = 'Keyboard shortcuts now work in Vintage look and show a short note when they have nothing to do.';
+export const WHATS_NEW = 'Vintage look now has a paper texture, which you can switch off.';
 
 /** One entry of the "What's new" list: a version, its date and a short plain-language note about what a user can notice. */
 export interface VersionNote {

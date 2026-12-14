@@ -106,6 +106,12 @@ export class FsToolbarComponent implements OnInit, OnDestroy {
     this.vintageRequested.emit();
   }
 
+  /** The menu stays open so the new state can be read; it applies the next time Vintage Look starts. */
+  toggleVintagePaper(): void {
+    this.settings.update({ vintagePaper: !this.settings.settings().vintagePaper });
+    this.saveSettings();
+  }
+
   toggleFontList(): void {
     this.fontListOpen = !this.fontListOpen;
   }

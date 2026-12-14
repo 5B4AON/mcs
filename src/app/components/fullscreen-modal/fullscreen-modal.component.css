@@ -33,6 +33,16 @@
   container-type: size;
 }
 
+/* Vintage Look paper: one untiled picture, so no seams. `cover` fills a portrait screen by height and a
+   landscape screen by width (the picture is portrait, so the top and bottom are cropped there).
+   !important beats the inline background colour, which stays as the fallback colour. */
+.fs-modal-overlay.vintage-paper .fs-body {
+  background-image: url('/vintage-paper.webp') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
 /* Loop and feedback warning over the top of the view (the main screen's banner is hidden behind this view) */
 .fs-loop-warning {
   position: absolute;

@@ -472,6 +472,39 @@
 }
 .fs-kebab-items .fs-toolbar-display > .fs-sub-btn { width: 9.5rem; }
 
+/* Vintage Look pill and a round paper switch beside it; both are as tall as the Lens pill above (18px icon + 1rem) */
+.fs-vintage-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.fs-vintage-row > .kebab-help-btn {
+  margin: 0;
+  width: auto;
+  height: calc(18px + 1rem);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.fs-vintage-row > .fs-vintage-main {
+  flex: 1;
+  min-width: 0;
+  padding-left: .7rem;
+  padding-right: .5rem;
+  gap: .35rem;
+}
+.fs-vintage-row > .fs-vintage-main svg { flex-shrink: 0; }
+.fs-vintage-row > .fs-vintage-main span { flex: 1; text-align: center; }
+.fs-vintage-row > .fs-vintage-paper {
+  flex: 0 0 calc(18px + 1rem);
+  width: calc(18px + 1rem);
+  padding: 0;
+  border-radius: 50%;
+}
+.fs-vintage-row > .fs-vintage-paper.paper-on {
+  background: linear-gradient(180deg, #2f7d5a 0%, #1f5a40 100%);
+  box-shadow: 0 0 0 2px #8cf, 0 3px 6px rgba(0,0,0,.35);
+}
+
 .kebab-help-btn.lens-toggle-on {
   background: linear-gradient(180deg, #2f7d5a 0%, #1f5a40 100%);
   box-shadow: 0 0 0 2px #8cf, 0 3px 6px rgba(0,0,0,.35);

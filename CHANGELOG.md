@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.35.0] - 2026-12-14
+
+### Added
+
+- **Paper texture in Vintage look** — Vintage look now shows an aged-paper picture behind the text instead of a flat colour, filling the screen in portrait and landscape without seams. A round picture button beside **Vintage Look** in the full-screen menu's Styling block turns the paper on or off (off = the plain cream used before). The choice is saved with your settings and included in Presets. The picture is cached for offline use.
+
+### Changed
+
+- **Vintage Look button** — The button now has a small typewriter icon and shares its row with the round paper switch.
+
 ## [2.34.2] - 2026-12-14
 
 ### Added

@@ -87,6 +87,8 @@ export interface CommonSettings {
   fullscreenInputMode: 'key' | 'type';
   /** Lens mode: show only the latest character and its symbols in fullscreen */
   fullscreenLensEnabled: boolean;
+  /** Vintage Look shows a paper picture behind the text (off: the plain cream colour) */
+  vintagePaper: boolean;
   /** Font used in the fullscreen view */
   fullscreenFont: FullscreenFontId;
   /** Fullscreen text size in px */
@@ -132,6 +134,7 @@ const COMMON_DEFAULTS: CommonSettings = {
 
   fullscreenInputMode: 'key',
   fullscreenLensEnabled: false,
+  vintagePaper: true,
   fullscreenFont: DEFAULT_FULLSCREEN_FONT,
   fullscreenFontSize: 24,
   fullscreenFontBold: false,
