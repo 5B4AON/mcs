@@ -212,6 +212,24 @@
   display: inline-block;
 }
 
+/* Send practice with a book: the emoji of a trigger just passed, over the reader and the fireworks until the next key */
+.send-emoji-pop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  text-shadow: none;
+  pointer-events: none;
+}
+/* The glyph is about 1.15 times its font size, so this makes it about 70% of the smaller side of the area */
+.send-emoji-pop > span {
+  font-size: 60cqmin;
+  line-height: 1;
+}
+
 /* ---- Responsive ---- */
 @media (max-width: 480px) {
   .fs-conversation {

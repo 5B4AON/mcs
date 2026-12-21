@@ -21,6 +21,7 @@ import { PracticeSessionStage } from './practice.service';
 import { MORSE_TABLE } from '../morse-table';
 import { sendPracticeHasActiveInput, sendPracticeInputId } from '../components/settings-items/send-practice/send-practice-inputs';
 import { sendKochRecommendation } from '../components/settings-items/practice/practice-ui.utils';
+import { SHOW_EMOJI, endsWithShowEmoji, newestEmojiReplacement } from '../components/fullscreen-modal/fullscreen-format.utils';
 
 /** Send practice round state: no round, a prompt waiting to be keyed, or a scored round */
 export type SendPracticeState = 'idle' | 'keying' | 'finished';
@@ -51,6 +52,9 @@ function sameSign(keyed: string, expected: string): boolean {
 
 /** The keyed-text prosign that erases the last keyed character (eight dits, "error"). */
 const ERASE_PROSIGN = '<HH>';
+
+/** How much of the book behind the reading position is searched for an emoji trigger */
+const EBOOK_REACHED_CHARS = 60;
 
 /**
  * After the keying reaches the end of the prompt (or as many characters as it has) with
@@ -175,6 +179,53 @@ export class SendPracticeService {
       return { char, state: 'plain' as const };
     });
   });
+
+  /**
+   * The part of the prompt the cursor has passed, for emoji replacements: what was keyed is not
+   * looked at, only how far the cursor got, so spaces and mistakes do not matter. A word the cursor
+   * has just finished counts as ended (a space is added), one still being keyed does not.
+   */
+  private readonly promptReached = computed(() => {
+    if (this.state() === 'idle') return '';
+    if (this.ebookMode()) return this.ebookReached();
+    const position = this.alignment().position;
+    if (position === 0) return '';
+    const chars = [...this.referenceText()];
+    let end = 0;
+    for (let n = 0; end < chars.length && n < position; end++) if (chars[end] !== ' ') n++;
+    const wordEnded = end >= chars.length || chars[end] === ' ';
+    return chars.slice(0, end).join('') + (wordEnded ? ' ' : '');
+  });
+
+  /** The same for a book: the text just behind the reading position, ended by a space when the cursor stands at a word gap or the end. */
+  private ebookReached(): string {
+    this.ebook.revision();
+    const pos = this.ebook.position();
+    const window = this.ebook.text;
+    if (!window) return '';
+    const behind: string[] = [];
+    let wordEnded = true;
+    for (let b = pos.block; b >= window.first && behind.length < EBOOK_REACHED_CHARS; b--) {
+      const block = window.block(b);
+      if (!block) continue;
+      const chars = playableChars(block);
+      const upTo = b === pos.block ? playableIndexAt(chars, pos.at) : chars.length;
+      if (b === pos.block) wordEnded = chars[upTo] === undefined || chars[upTo].char === ' ';
+      else behind.unshift(' ');
+      behind.unshift(...chars.slice(Math.max(0, upTo - (EBOOK_REACHED_CHARS - behind.length)), upTo).map(c => c.char));
+    }
+    const text = behind.join('').trimStart();
+    return text.trimEnd() + (wordEnded || text.endsWith(' ') ? ' ' : '');
+  }
+
+  /**
+   * The replacement of a trigger the cursor has just passed; gone with the next key, so the next challenge
+   * character keeps its place. The show emoji itself is not drawn (the fireworks are its picture).
+   */
+  readonly keyedEmoji = computed(() => newestEmojiReplacement(this.promptReached(), this.settings.settings()).split(SHOW_EMOJI).join('').trim());
+
+  /** The cursor has just reached the end of a trigger that starts the light show (stays while the round's result shows) */
+  readonly keyedShowEmoji = computed(() => endsWithShowEmoji(this.promptReached(), this.settings.settings()));
 
   /** The character to key next (empty when nothing is left to key) */
   readonly hintChar = computed(() => this.promptChars()[this.alignment().position] ?? '');

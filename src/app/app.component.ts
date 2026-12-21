@@ -62,6 +62,7 @@ import { KOCH_STARTED_KEY, kochStarted } from './services/koch-course';
 import { TYPING_CAPTION, TypingCaption } from './services/typing-mode-caption';
 import { AudioWaitDialogComponent } from './components/audio-wait-dialog/audio-wait-dialog.component';
 import { MediaControl, isTouchDevice } from './services/settings-common';
+import { endsWithShowEmoji } from './components/fullscreen-modal/fullscreen-format.utils';
 import { FireworksComponent, MAIN_LAUNCH_DELAY_MS } from './components/fireworks/fireworks.component';
 import { CollapseDirective } from './components/collapse.directive';
 import { SendPromptComponent } from './components/send-prompt/send-prompt.component';
@@ -2648,6 +2649,19 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   /** A Koch pass is on screen: a short fireworks show over a dark veil (the full course ending uses `celebrating`) */
   get passCelebrating(): boolean {
     return this.practice.passCelebration() && this.settings.settings().encoderMode === 'practice' && !this.celebrating;
+  }
+
+  /** Key or Type: the newest text is a trigger that starts a light show, over a dark veil (the full screen runs its own) */
+  get mainShowEmoji(): boolean {
+    const s = this.settings.settings();
+    if (this.activeModal || (s.encoderMode !== 'enter' && s.encoderMode !== 'live')) return false;
+    const lines = this.displayBuffers.mainOutput.lines();
+    return lines.length > 0 && endsWithShowEmoji(lines[lines.length - 1].text, s);
+  }
+
+  /** Send practice: the prompt cursor has reached a trigger that starts a light show (the full screen runs its own) */
+  get sendKeyedShowEmoji(): boolean {
+    return this.sendPracticeActive && !this.activeModal && this.sendPractice.keyedShowEmoji();
   }
 
   /** The Koch course has just been completed on screen: the output area shows the fireworks at night */

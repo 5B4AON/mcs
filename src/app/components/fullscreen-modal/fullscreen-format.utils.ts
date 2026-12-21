@@ -46,9 +46,13 @@ export function formatTextInternal(
   text: string, settings: AppSettings, skipEmojis = false, endIsWordEnd = false, mark: TextRange | null = null,
 ): string {
   // Build sorted emoji matchers (longest match first) for the current pass
+  // The show emoji is never drawn (the fireworks are its picture): a replacement of only that emoji leaves the
+  // trigger text as it is, one with more keeps the rest
   const emojiMatchers = !skipEmojis && settings.emojisEnabled
     ? settings.emojiMappings
         .filter(m => m.enabled && m.match && m.emoji)
+        .map(m => ({ ...m, emoji: m.emoji.split(SHOW_EMOJI).join('').trim() }))
+        .filter(m => m.emoji)
         .sort((a, b) => b.match.length - a.match.length)
     : [];
 
@@ -179,24 +183,26 @@ export function formatTextNoEmoji(text: string, settings: AppSettings, sanitizer
 }
 
 /** Emoji whose replacement text starts a light show while it is the latest thing on screen */
-const SHOW_EMOJI = '\u{1F386}';
+export const SHOW_EMOJI = '\u{1F386}';
 
 /**
- * True while the newest thing on the line is an emoji replacement whose text contains the
- * show emoji, i.e. nothing has appeared after the replacement yet. A word trigger is replaced
- * by the space (or newline) that ends it, so that character is the last one; a bracketed
- * prosign trigger is replaced by its own closing bracket, and the one word-gap space the
- * decoder adds right after it does not end the show either.
+ * The replacement of the emoji mapping whose trigger is the newest thing on the line, i.e. nothing
+ * has appeared after it yet (empty when there is none). A word trigger is replaced by the space (or
+ * newline) that ends it, so that character is the last one; a bracketed prosign trigger is replaced
+ * by its own closing bracket, and the one word-gap space the decoder adds right after it does not
+ * end it either.
  *
  * @param text The text of the line still being written
  * @param settings Current application settings
+ * @param showOnly Only mappings whose replacement contains the show emoji count
  */
-export function endsWithShowEmoji(text: string, settings: AppSettings): boolean {
-  if (!settings.emojisEnabled || !text) return false;
+export function newestEmojiReplacement(text: string, settings: AppSettings, showOnly = false): string {
+  if (!settings.emojisEnabled || !text) return '';
   const closed = text.endsWith(' ') || text.endsWith('\n');
   const body = closed ? text.slice(0, -1) : text;
   for (const mapping of settings.emojiMappings) {
-    if (!mapping.enabled || !mapping.match || !mapping.emoji.includes(SHOW_EMOJI)) continue;
+    if (!mapping.enabled || !mapping.match || !mapping.emoji) continue;
+    if (showOnly && !mapping.emoji.includes(SHOW_EMOJI)) continue;
     const isProsign = mapping.match.startsWith('<') && mapping.match.endsWith('>');
     const forms: { form: string; needsEnd: boolean }[] = [{ form: mapping.match, needsEnd: !isProsign }];
     if (isProsign) {
@@ -208,10 +214,21 @@ export function endsWithShowEmoji(text: string, settings: AppSettings): boolean 
       if (needsEnd && !closed) continue;
       const start = body.length - form.length;
       if (start < 0 || body.substring(start).toUpperCase() !== form.toUpperCase()) continue;
-      if (start === 0 || body[start - 1] === ' ' || body[start - 1] === '\n') return true;
+      if (start === 0 || body[start - 1] === ' ' || body[start - 1] === '\n') return mapping.emoji;
     }
   }
-  return false;
+  return '';
+}
+
+/**
+ * True while the newest thing on the line is an emoji replacement whose text contains the
+ * show emoji (see `newestEmojiReplacement`).
+ *
+ * @param text The text of the line still being written
+ * @param settings Current application settings
+ */
+export function endsWithShowEmoji(text: string, settings: AppSettings): boolean {
+  return newestEmojiReplacement(text, settings, true) !== '';
 }
 
 /**

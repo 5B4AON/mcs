@@ -608,6 +608,23 @@
 @media (prefers-reduced-motion: reduce) {
   .pass-veil { animation: none; opacity: 0; }
 }
+/* Send practice: the emoji of a trigger the cursor has just passed, over the veil and the fireworks until the next key */
+.send-emoji-pop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  text-shadow: none;
+  pointer-events: none;
+}
+/* 80% of the smaller side of the area */
+.send-emoji-pop > span {
+  font-size: 80cqmin;
+  line-height: 1;
+}
 /* Reveal button — parchment-themed */
 .blur-reveal-btn-main {
   position: absolute;

@@ -230,6 +230,18 @@
       } @else if (passCelebrating) {
         <div class="pass-veil" [class.out]="practice.passFading()"></div>
         <app-fireworks [launchDelayMs]="350" [shells]="2" (finished)="practice.endPassCelebration()" />
+      } @else if (mainShowEmoji) {
+        <div class="pass-veil"></div>
+        <app-fireworks [launchDelayMs]="0" />
+      } @else if (sendKeyedShowEmoji) {
+        <div class="pass-veil"></div>
+        <app-fireworks [launchDelayMs]="0" />
+      }
+      @if (sendPracticeActive && !activeModal && sendPractice.keyedEmoji(); as emoji) {
+        @if (!sendKeyedShowEmoji) {
+          <div class="pass-veil"></div>
+        }
+        <div class="send-emoji-pop" aria-hidden="true"><span>{{ emoji }}</span></div>
       }
       <app-koch-help-overlay />
       @if (firstRunLine; as line) {

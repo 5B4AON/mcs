@@ -166,6 +166,11 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
     return lines.length > 0 && endsWithShowEmoji(lines[lines.length - 1].text, this.textSettings());
   }
 
+  /** Send practice: the prompt cursor has reached a trigger that starts a light show (only the cursor counts, not what was keyed) */
+  get sendKeyedShowEmoji(): boolean {
+    return this.sendPracticeView && this.sendPractice.keyedShowEmoji();
+  }
+
   /** Lens replaces the conversation, except while Copy or Send Practice uses it for its own text. */
   get lensView(): boolean {
     return this.lensMode && !this.practiceView && !this.sendPracticeView;

@@ -44,7 +44,7 @@
     <div class="fb-results">@for (word of sendResultWords(); track $index) {<span class="fs-word">@for (fb of word.items; track $index) {<span
       [class.fb-correct]="fb.result === 'correct'"
       [class.fb-incorrect]="fb.result === 'incorrect'"
-      [class.fb-missed]="fb.result === 'missed'">{{ fb.ref }}</span>}</span>@if (word.space) {&ngsp;}}</div>
+      [class.fb-missed]="fb.result === 'missed'">{{ fb.ref }}</span>}</span>@if (word.space) {&ngsp;}}@if (sendPractice.keyedEmoji(); as emoji) {&ngsp;<span class="emoji-display">{{ emoji }}</span>}</div>
     <div class="fb-accuracy">Accuracy: {{ sendPractice.accuracy() }}%</div>
     @if (sendPractice.keyedWpm()) {
       <div class="fb-accuracy">You keyed ≈ {{ sendPractice.keyedWpm() }} WPM</div>
@@ -57,7 +57,7 @@
     @if (sendPractice.state() === 'keying') {
       <div class="fs-line" [style.color]="settings.modalDisplay().txForeground">@for (word of sendKeyedWords(); track $index) {<span class="fs-word">@for (mark of word.items; track $index) {<span
         [class.fb-correct]="sendPractice.checkMode() === 'live' && mark.result === 'correct'"
-        [class.fb-incorrect]="sendPractice.checkMode() === 'live' && mark.result === 'incorrect'">{{ mark.char }}</span>}</span>@if (word.space) {&ngsp;}}</div>
+        [class.fb-incorrect]="sendPractice.checkMode() === 'live' && mark.result === 'incorrect'">{{ mark.char }}</span>}</span>@if (word.space) {&ngsp;}}@if (sendPractice.keyedEmoji(); as emoji) {&ngsp;<span class="emoji-display">{{ emoji }}</span>}</div>
     }
     <div class="fs-pattern-row">@if (decoder.rxCurrentPattern()) {<span class="cursor" [style.color]="settings.modalDisplay().rxForeground"><app-morse-pattern [pattern]="decoder.rxCurrentPattern()" /></span>}@if (decoder.txCurrentPattern()) {<span class="cursor" [style.color]="settings.modalDisplay().txForeground"><app-morse-pattern [pattern]="decoder.txCurrentPattern()" /></span>}</div>
   } @else if (practiceView && practice.sessionStage() === 'briefing') {
@@ -150,7 +150,14 @@
   <div class="pass-veil" [class.out]="practice.passFading()"></div>
   <app-fireworks [launchDelayMs]="350" [shells]="2" (finished)="practice.endPassCelebration()" />
 } @else if (showEmojiActive) {
+  <div class="pass-veil"></div>
   <app-fireworks [launchDelayMs]="0" />
+} @else if (sendKeyedShowEmoji) {
+  <app-fireworks [launchDelayMs]="0" />
+}
+@if (ebookView && sendPracticeView && sendPractice.keyedEmoji(); as emoji) {
+  <!-- A book has no keyed row, so the emoji of the trigger just passed shows over the reader until the next key -->
+  <div class="send-emoji-pop" aria-hidden="true"><span>{{ emoji }}</span></div>
 }
 <div class="fs-btn-stack" [class.fs-btn-stack-above-touch]="inputMode === 'key' && settings.settings().touchKeyerEnabled">
   <!-- Typing mode (Type input only): a vertical switch, Live at the top and Send on Enter at the bottom -->

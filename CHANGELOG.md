@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.36.0] - 2026-12-21
+
+### Added
+
+- **Emoji replacements in Send practice** — When the prompt cursor moves past a word or prosign that has an emoji mapping, the emoji shows large over the text, with a dark veil on the main screen, until the next character is keyed. The prompt and the scoring are not changed. It follows the cursor, so mistakes and gaps between letters do not matter, and it works for an e-book too.
+- **Help** — Emoji Replacements (11.6) explains that emoji come from the device's fonts and how to get colourful ones on Linux (Noto Color Emoji), and describes the Send practice behaviour.
+
 ## [2.35.2] - 2026-12-21
 
 ### Fixed

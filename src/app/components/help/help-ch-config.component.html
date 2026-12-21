@@ -490,6 +490,25 @@
   <strong>Settings &rarr; Other &rarr; Emoji Replacements</strong>.
 </p>
 
+<p>
+  <strong>Emoji look different on Linux.</strong> The app does not draw the
+  emoji itself: your device's fonts do. Windows, macOS, Android and iPhone
+  come with a full-colour emoji font, but many Linux systems have none, so
+  the browser falls back to a flat or plain-looking font. Installing the
+  <em>Noto Color Emoji</em> font gives the colourful emoji seen on Android. On
+  Debian, Ubuntu and similar systems run
+  <code>sudo apt install fonts-noto-color-emoji</code>, then restart the
+  browser. If they still look plain, run <code>fc-cache -f</code> to refresh the
+  font list and restart the browser again.
+</p>
+
+<p>
+  In <strong>Send practice</strong> the prompt is never replaced. When the
+  cursor moves past the end of a trigger in the prompt, its emoji is shown large
+  over the text until you key the next character. It follows the cursor, so
+  wrong characters and missing gaps between letters do not matter.
+</p>
+
 <div class="example-box">
   <div class="example-title">Example &mdash; Sample QSO with emojis &amp; prosign actions</div>
   <p>Copy and paste the text below into the encoder to see how prosign
