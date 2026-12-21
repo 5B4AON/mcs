@@ -1,15 +1,15 @@
 /** Single source of truth for the application version displayed in the UI. */
-export const APP_VERSION = '2.35.0';
+export const APP_VERSION = '2.35.1';
 
 /** Release date of APP_VERSION (YYYY-MM-DD, as in CHANGELOG.md); shown in the "What's new" list. Update it on every version bump. */
-export const APP_RELEASE_DATE = '2026-12-14';
+export const APP_RELEASE_DATE = '2026-12-21';
 
 /**
  * A very short note (a phrase or one brief sentence; up to three short sentences when several very important changes ship together) about the main user-visible changes in APP_VERSION, shown once
  * after an update in "What's new in vX.X.X" and again from Settings → Other → Updates.
  * Rewrite it on every version bump (the owner confirms or edits it).
  */
-export const WHATS_NEW = 'Vintage look now has a paper texture, which you can switch off.';
+export const WHATS_NEW = 'Arduino sketches now use MIDI channel 1 for every pin by default.';
 
 /** One entry of the "What's new" list: a version, its date and a short plain-language note about what a user can notice. */
 export interface VersionNote {
@@ -30,6 +30,7 @@ export const VERSION_HISTORY_MAX = 20;
  * the oldest entry drops off the end. Keep each text to about 150 characters (the average length of the list; 160 at most). The owner approves every entry; draft them from CHANGELOG.md.
  */
 const EARLIER_VERSION_NOTES: VersionNote[] = [
+  { version: '2.35.0', date: '2026-12-14', text: 'Vintage look now has an aged-paper picture behind the text, with a round button in the full-screen menu\'s Styling block to switch it off.' },
   { version: '2.34.0', date: '2026-12-13', text: 'Keyboard Shortcuts in Settings → Other map key combinations to switching screens, text size, speeds, replay and more. A lamp in Discover shows light carrying Morse.' },
   { version: '2.33.0', date: '2026-12-07', text: 'Sound now starts by itself when you type or key, new visitors get a tour into Discover and Learn, and Koch lessons are kept between visits.' },
   { version: '2.32.0', date: '2026-12-06', text: 'Two new Setup Wizard lessons: Discover Morse code, a short listening tour, and Learn Morse code, which sets up Koch practice by ear.' },
@@ -48,7 +49,6 @@ const EARLIER_VERSION_NOTES: VersionNote[] = [
   { version: '2.19.0', date: '2026-11-15', text: 'Load an audio recording of Morse and decode it with the CW tone detector while you listen, with a player bar on the main screen and in full screen.' },
   { version: '2.18.0', date: '2026-11-15', text: 'A Save button keeps all the text on screen, not just the newest 5000 characters, in a file you choose. It is not offered in the practice modes.' },
   { version: '2.17.0', date: '2026-11-14', text: 'Custom text for e-book practice, and an Assist bar that shows the next characters of the book while you key it in Send practice.' },
-  { version: '2.16.0', date: '2026-11-13', text: 'E-book practice: load a text, Markdown, web page or EPUB file or a web address, then listen to it or key it, with your place remembered.' },
 ];
 
 /** The "What's new" list, newest first: the installed version (always, whatever its weight) and then the earlier notes. */

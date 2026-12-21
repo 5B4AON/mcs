@@ -83,19 +83,23 @@
  *    3   "4"   P0.22 (22) IN   1  E4  (64)
  *    4   "5"   P0.24 (24) IN   1  F#4 (66)
  *    5   "6"   P1.00 (32) IN   1  G#4 (68)
- *    6   "7"   P0.11 (11) IN   2  A#4 (70)
- *    7   "8"   P1.04 (36) IN   2  C5  (72)
- *    8   "9"   P1.06 (38) IN   2  D5  (74)
- *    9   "10"  P0.09  (9) IN   2  E5  (76)
- *   10   "16"  P0.10 (10) IN   2  F#5 (78)
+ *    6   "7"   P0.11 (11) IN   1  A#4 (70)
+ *    7   "8"   P1.04 (36) IN   1  C5  (72)
+ *    8   "9"   P1.06 (38) IN   1  D5  (74)
+ *    9   "10"  P0.09  (9) IN   1  E5  (76)
+ *   10   "16"  P0.10 (10) IN   1  F#5 (78)
  *   11   "14"  P1.11 (43) OUT  1  G#5 (80)
  *   12   "15"  P1.13 (45) OUT  1  A#5 (82)
  *   13   "A0"  P0.02  (2) OUT  1  C6  (84)
- *   14   "A1"  P0.03  (3) OUT  2  D6  (86)
- *   15   "A2"  P0.28 (28) OUT  2  E6  (88)
- *   16   "A3"  P0.29 (29) OUT  2  F#6 (90)
+ *   14   "A1"  P0.03  (3) OUT  1  D6  (86)
+ *   15   "A2"  P0.28 (28) OUT  1  E6  (88)
+ *   16   "A3"  P0.29 (29) OUT  1  F#6 (90)
  *
  *   GND is available on both sides of the board.
+ *
+ *   By default every pin uses MIDI channel 1 (this sketch counts
+ *   channels from 1, so it matches "Channel 1" in Morse Code
+ *   Studio).
  *
  *   Every pin's direction, MIDI channel, and note are fully
  *   configurable — edit the PIN/DIR/CH/NOTE constants below.
@@ -190,17 +194,17 @@ const int  PIN_2  = 20;  const byte DIR_2  = DIR_IN;   const byte CH_2  = 1;  co
 const int  PIN_3  = 22;  const byte DIR_3  = DIR_IN;   const byte CH_3  = 1;  const byte NOTE_3  = 64;  // E4
 const int  PIN_4  = 24;  const byte DIR_4  = DIR_IN;   const byte CH_4  = 1;  const byte NOTE_4  = 66;  // F#4
 const int  PIN_5  = 32;  const byte DIR_5  = DIR_IN;   const byte CH_5  = 1;  const byte NOTE_5  = 68;  // G#4
-const int  PIN_6  = 11;  const byte DIR_6  = DIR_IN;   const byte CH_6  = 2;  const byte NOTE_6  = 70;  // A#4
-const int  PIN_7  = 36;  const byte DIR_7  = DIR_IN;   const byte CH_7  = 2;  const byte NOTE_7  = 72;  // C5
-const int  PIN_8  = 38;  const byte DIR_8  = DIR_IN;   const byte CH_8  = 2;  const byte NOTE_8  = 74;  // D5
-const int  PIN_9  =  9;  const byte DIR_9  = DIR_IN;   const byte CH_9  = 2;  const byte NOTE_9  = 76;  // E5
-const int  PIN_10 = 10;  const byte DIR_10 = DIR_IN;   const byte CH_10 = 2;  const byte NOTE_10 = 78;  // F#5
+const int  PIN_6  = 11;  const byte DIR_6  = DIR_IN;   const byte CH_6  = 1;  const byte NOTE_6  = 70;  // A#4
+const int  PIN_7  = 36;  const byte DIR_7  = DIR_IN;   const byte CH_7  = 1;  const byte NOTE_7  = 72;  // C5
+const int  PIN_8  = 38;  const byte DIR_8  = DIR_IN;   const byte CH_8  = 1;  const byte NOTE_8  = 74;  // D5
+const int  PIN_9  =  9;  const byte DIR_9  = DIR_IN;   const byte CH_9  = 1;  const byte NOTE_9  = 76;  // E5
+const int  PIN_10 = 10;  const byte DIR_10 = DIR_IN;   const byte CH_10 = 1;  const byte NOTE_10 = 78;  // F#5
 const int  PIN_11 = 43;  const byte DIR_11 = DIR_OUT;  const byte CH_11 = 1;  const byte NOTE_11 = 80;  // G#5
 const int  PIN_12 = 45;  const byte DIR_12 = DIR_OUT;  const byte CH_12 = 1;  const byte NOTE_12 = 82;  // A#5
 const int  PIN_13 =  2;  const byte DIR_13 = DIR_OUT;  const byte CH_13 = 1;  const byte NOTE_13 = 84;  // C6
-const int  PIN_14 =  3;  const byte DIR_14 = DIR_OUT;  const byte CH_14 = 2;  const byte NOTE_14 = 86;  // D6
-const int  PIN_15 = 28;  const byte DIR_15 = DIR_OUT;  const byte CH_15 = 2;  const byte NOTE_15 = 88;  // E6
-const int  PIN_16 = 29;  const byte DIR_16 = DIR_OUT;  const byte CH_16 = 2;  const byte NOTE_16 = 90;  // F#6
+const int  PIN_14 =  3;  const byte DIR_14 = DIR_OUT;  const byte CH_14 = 1;  const byte NOTE_14 = 86;  // D6
+const int  PIN_15 = 28;  const byte DIR_15 = DIR_OUT;  const byte CH_15 = 1;  const byte NOTE_15 = 88;  // E6
+const int  PIN_16 = 29;  const byte DIR_16 = DIR_OUT;  const byte CH_16 = 1;  const byte NOTE_16 = 90;  // F#6
 
 // ============================================================
 // MIDI VELOCITY

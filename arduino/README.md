@@ -35,7 +35,7 @@ If you are upgrading from the v1.0.0 sketch (3 inputs + 3 outputs on pins 2–7)
 
 ## Pin assignments (v1.1.0)
 
-Both board variants now support **16 configurable pins** — 10 inputs and 6 outputs by default, split across two MIDI channels. Every pin's direction, MIDI channel, and note are fully configurable at the top of each sketch.
+Both board variants now support **16 configurable pins** — 10 inputs and 6 outputs by default, all on MIDI channel 1. Every pin's direction, MIDI channel, and note are fully configurable at the top of each sketch.
 
 | Pin | GPIO (ATmega32U4) | Dir | Ch | Note |
 |-----|-------------------|-----|----|------|
@@ -44,17 +44,17 @@ Both board variants now support **16 configurable pins** — 10 inputs and 6 out
 | 3 | 4 | IN | 1 | E4 (64) |
 | 4 | 5 | IN | 1 | F♯4 (66) |
 | 5 | 6 | IN | 1 | G♯4 (68) |
-| 6 | 7 | IN | 2 | A♯4 (70) |
-| 7 | 8 | IN | 2 | C5 (72) |
-| 8 | 9 | IN | 2 | D5 (74) |
-| 9 | 10 | IN | 2 | E5 (76) |
-| 10 | 16 | IN | 2 | F♯5 (78) |
+| 6 | 7 | IN | 1 | A♯4 (70) |
+| 7 | 8 | IN | 1 | C5 (72) |
+| 8 | 9 | IN | 1 | D5 (74) |
+| 9 | 10 | IN | 1 | E5 (76) |
+| 10 | 16 | IN | 1 | F♯5 (78) |
 | 11 | 14 | OUT | 1 | G♯5 (80) |
 | 12 | 15 | OUT | 1 | A♯5 (82) |
 | 13 | A0 | OUT | 1 | C6 (84) |
-| 14 | A1 | OUT | 2 | D6 (86) |
-| 15 | A2 | OUT | 2 | E6 (88) |
-| 16 | A3 | OUT | 2 | F♯6 (90) |
+| 14 | A1 | OUT | 1 | D6 (86) |
+| 15 | A2 | OUT | 1 | E6 (88) |
+| 16 | A3 | OUT | 1 | F♯6 (90) |
 
 GND is available on both sides of the board.
 
@@ -71,11 +71,11 @@ flowchart TB
             P3["Pin 3: GPIO 4 → Ch1, E4 (64)"]
             P4["Pin 4: GPIO 5 → Ch1, F#4 (66)"]
             P5["Pin 5: GPIO 6 → Ch1, G#4 (68)"]
-            P6["Pin 6: GPIO 7 → Ch2, A#4 (70)"]
-            P7["Pin 7: GPIO 8 → Ch2, C5 (72)"]
-            P8["Pin 8: GPIO 9 → Ch2, D5 (74)"]
-            P9["Pin 9: GPIO 10 → Ch2, E5 (76)"]
-            P10["Pin 10: GPIO 16 → Ch2, F#5 (78)"]
+            P6["Pin 6: GPIO 7 → Ch1, A#4 (70)"]
+            P7["Pin 7: GPIO 8 → Ch1, C5 (72)"]
+            P8["Pin 8: GPIO 9 → Ch1, D5 (74)"]
+            P9["Pin 9: GPIO 10 → Ch1, E5 (76)"]
+            P10["Pin 10: GPIO 16 → Ch1, F#5 (78)"]
             GND_IN["GND → Common ground for keys/paddles"]
         end
 
@@ -83,9 +83,9 @@ flowchart TB
             P11["Pin 11: GPIO 14 → Ch1, G#5 (80)"]
             P12["Pin 12: GPIO 15 → Ch1, A#5 (82)"]
             P13["Pin 13: GPIO A0 → Ch1, C6 (84)"]
-            P14["Pin 14: GPIO A1 → Ch2, D6 (86)"]
-            P15["Pin 15: GPIO A2 → Ch2, E6 (88)"]
-            P16["Pin 16: GPIO A3 → Ch2, F#6 (90)"]
+            P14["Pin 14: GPIO A1 → Ch1, D6 (86)"]
+            P15["Pin 15: GPIO A2 → Ch1, E6 (88)"]
+            P16["Pin 16: GPIO A3 → Ch1, F#6 (90)"]
             GND_OUT["GND → Common ground for optocouplers"]
         end
 
@@ -114,11 +114,11 @@ flowchart TB
             P3["Pin 3: P0.22 → Ch1, E4 (64)"]
             P4["Pin 4: P0.24 → Ch1, F#4 (66)"]
             P5["Pin 5: P1.00 → Ch1, G#4 (68)"]
-            P6["Pin 6: P0.11 → Ch2, A#4 (70)"]
-            P7["Pin 7: P1.04 → Ch2, C5 (72)"]
-            P8["Pin 8: P1.06 → Ch2, D5 (74)"]
-            P9["Pin 9: P0.09 → Ch2, E5 (76)"]
-            P10["Pin 10: P0.10 → Ch2, F#5 (78)"]
+            P6["Pin 6: P0.11 → Ch1, A#4 (70)"]
+            P7["Pin 7: P1.04 → Ch1, C5 (72)"]
+            P8["Pin 8: P1.06 → Ch1, D5 (74)"]
+            P9["Pin 9: P0.09 → Ch1, E5 (76)"]
+            P10["Pin 10: P0.10 → Ch1, F#5 (78)"]
             GND_IN["GND → Common ground for keys/paddles"]
         end
 
@@ -126,9 +126,9 @@ flowchart TB
             P11["Pin 11: P1.11 → Ch1, G#5 (80)"]
             P12["Pin 12: P1.13 → Ch1, A#5 (82)"]
             P13["Pin 13: P0.02 → Ch1, C6 (84)"]
-            P14["Pin 14: P0.03 → Ch2, D6 (86)"]
-            P15["Pin 15: P0.28 → Ch2, E6 (88)"]
-            P16["Pin 16: P0.29 → Ch2, F#6 (90)"]
+            P14["Pin 14: P0.03 → Ch1, D6 (86)"]
+            P15["Pin 15: P0.28 → Ch1, E6 (88)"]
+            P16["Pin 16: P0.29 → Ch1, F#6 (90)"]
             GND_OUT["GND → Common ground for optocouplers"]
         end
 
@@ -158,12 +158,12 @@ flowchart TB
 | Straight Key (Pin 1) | Ch 1, 60 (C4) |
 | Dit Paddle (Pin 2) | Ch 1, 62 (D4) |
 | Dah Paddle (Pin 3) | Ch 1, 64 (E4) |
-| Pins 4–10 | Ch 1–2, 66–78 (configurable) |
+| Pins 4–10 | Ch 1, 66–78 (configurable) |
 | **Output** notes (PC → Arduino): | |
 | Straight Key (Pin 11) | Ch 1, 80 (G♯5) |
 | Dit (Pin 12) | Ch 1, 82 (A♯5) |
 | Dah (Pin 13) | Ch 1, 84 (C6) |
-| Pins 14–16 | Ch 2, 86–90 (configurable) |
+| Pins 14–16 | Ch 1, 86–90 (configurable) |
 
 Input and output notes are deliberately different to prevent feedback loops when both MIDI input and MIDI output are enabled on the same device.
 

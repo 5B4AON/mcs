@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.35.1] - 2026-12-21
+
+### Changed
+
+- **Arduino sketches default to MIDI channel 1** — Both Arduino sketches (ATmega32U4 and nRF52840) and `arduino/README.md` now give every pin MIDI channel 1 by default instead of splitting the pins across channels 1 and 2, which was confusing. The channel of each pin is still configurable at the top of each sketch. Re-flash the board to get the new defaults; any MIDI input or output mapping that used channel 2 must be switched to channel 1.
+- **Help** — The Outputs chapter no longer says the sketches use two MIDI channels.
+
 ## [2.35.0] - 2026-12-14
 
 ### Added
