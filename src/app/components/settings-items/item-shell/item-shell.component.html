@@ -13,7 +13,9 @@
       <ng-content select="[item-header-extra]"></ng-content>
       @if (enabled !== null) {
         <label class="toggle-switch" (click)="$event.stopPropagation()">
-          <input type="checkbox" [checked]="enabled" [disabled]="toggleDisabled" (change)="onToggle($event)">
+          <input #toggle type="checkbox" role="switch" [attr.aria-label]="title + ' on or off'"
+                 [checked]="enabled" [disabled]="toggleDisabled" (change)="onToggle($event)"
+                 (keydown.enter)="$event.preventDefault(); toggle.click()">
           <span class="toggle-slider"></span>
         </label>
       }

@@ -2,6 +2,7 @@
  * Morse Code Studio
  */
 
+import { ArrowNavDirective } from '../arrow-nav.directive';
 import {
   AfterViewInit,
   Component,
@@ -32,7 +33,7 @@ export interface ConfirmCheckbox {
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
-  imports: [BackdropClickDirective],
+  imports: [ArrowNavDirective, BackdropClickDirective],
   templateUrl: './confirm-dialog.component.html',
   styleUrls: ['./confirm-dialog.component.css'],
 })

@@ -4,10 +4,11 @@
     <span class="screen-name">Keep screen on</span>
     <app-help-link-button section="s11-3-wake-lock" label="Help: Keep screen on" />
     <label class="toggle-switch">
-      <input type="checkbox" aria-label="Keep screen on"
+      <input #wakeSwitch type="checkbox" role="switch" aria-label="Keep screen on"
              [checked]="settings.settings().wakeLockEnabled"
              [disabled]="!wakeLock.supported && !settings.settings().wakeLockEnabled"
-             (change)="onWakeLockChange($event)">
+             (change)="onWakeLockChange($event)"
+             (keydown.enter)="$event.preventDefault(); wakeSwitch.click()">
       <span class="toggle-slider"></span>
     </label>
   </div>
@@ -34,10 +35,11 @@
     <span class="screen-name">Auto full screen</span>
     <app-help-link-button section="s11-3-auto-fullscreen" label="Help: Auto full screen" />
     <label class="toggle-switch">
-      <input type="checkbox" aria-label="Auto full screen"
+      <input #fullSwitch type="checkbox" role="switch" aria-label="Auto full screen"
              [checked]="settings.settings().autoFullscreen"
              [disabled]="!fullscreen.supported && !settings.settings().autoFullscreen"
-             (change)="onAutoFullscreenChange($event)">
+             (change)="onAutoFullscreenChange($event)"
+             (keydown.enter)="$event.preventDefault(); fullSwitch.click()">
       <span class="toggle-slider"></span>
     </label>
   </div>

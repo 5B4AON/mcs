@@ -1,5 +1,5 @@
 <div class="emoji-edit-overlay" (appBackdropClick)="requestClose()" [appBackClose]="backClose">
-  <div #dialog class="emoji-edit-dialog" (click)="$event.stopPropagation()" role="dialog"
+  <div #dialog appArrowNav class="emoji-edit-dialog" (click)="$event.stopPropagation()" role="dialog"
        aria-modal="true" tabindex="-1" (keydown)="onDialogKeydown($event)"
        aria-label="Edit Emoji Mapping">
 

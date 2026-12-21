@@ -1,3 +1,4 @@
+import { ArrowNavDirective } from './components/arrow-nav.directive';
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, HostBinding, HostListener, NgZone, computed, effect, inject, signal, untracked } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -110,7 +111,7 @@ const FIRST_RUN_HINT_DONE_KEY = 'mcsFirstRunHintDone';
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, NgTemplateOutlet, CollapseDirective, MorsePatternComponent, KochHelpOverlayComponent, SendPromptComponent, EbookReaderComponent, BookDialogComponent, CwScopeComponent, AudioFilePlayerComponent, PracticeNextLessonComponent, PracticeCompareComponent, FireworksComponent, MorseSpeedsComponent, ConfirmDialogComponent, AudioWaitDialogComponent, FlashlightScreenComponent, HelpComponent, SettingsModalComponent, FullscreenModalComponent, SymbolsRefComponent, SetupWizardV2Component, GoalNavigatorModalComponent],
+  imports: [ArrowNavDirective, FormsModule, NgTemplateOutlet, CollapseDirective, MorsePatternComponent, KochHelpOverlayComponent, SendPromptComponent, EbookReaderComponent, BookDialogComponent, CwScopeComponent, AudioFilePlayerComponent, PracticeNextLessonComponent, PracticeCompareComponent, FireworksComponent, MorseSpeedsComponent, ConfirmDialogComponent, AudioWaitDialogComponent, FlashlightScreenComponent, HelpComponent, SettingsModalComponent, FullscreenModalComponent, SymbolsRefComponent, SetupWizardV2Component, GoalNavigatorModalComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })

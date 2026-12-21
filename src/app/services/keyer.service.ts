@@ -377,9 +377,12 @@ export class KeyerService implements OnDestroy {
     if (!this.enabled || !this.keyboardMappingsEnabled) return;
     const s = this.settings.settings();
     if (!s.keyboardKeyerEnabled) return;
-    // Let Space/Enter click a focused dialog button: the click fires from the default keyup action
+    // Let Space/Enter click a focused dialog button, and Space toggle a focused checkbox or radio:
+    // the click fires from the default keyup action (keydown already ignores form controls)
     const target = e.target as HTMLElement;
-    const keepDefault = target?.tagName === 'BUTTON' && !!target.closest('[role="dialog"]');
+    const tag = target?.tagName;
+    const keepDefault = (tag === 'BUTTON' && !!target.closest('[role="dialog"]'))
+      || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
     const mappings = s.keyboardInputMappings;
     let releasedIdx = -1;

@@ -2,6 +2,7 @@
  * Morse Code Studio
  */
 
+import { ArrowNavDirective } from '../../arrow-nav.directive';
 import {
   Component, EventEmitter, Input, Output, OnInit, OnDestroy,
   HostListener
@@ -45,7 +46,7 @@ import {
 @Component({
   selector: 'app-fs-toolbar',
   standalone: true,
-  imports: [FormsModule, CollapseDirective, MorseSpeedsComponent],
+  imports: [ArrowNavDirective, FormsModule, CollapseDirective, MorseSpeedsComponent],
   templateUrl: './fs-toolbar.component.html',
   styleUrls: ['./fs-toolbar.component.css'],
 })

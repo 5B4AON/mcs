@@ -2,6 +2,7 @@
  * Morse Code Studio
  */
 
+import { ArrowNavDirective } from '../arrow-nav.directive';
 import { resolveMidiPort } from '../../services/midi-device-match';
 import {
   AfterViewInit,
@@ -89,6 +90,7 @@ import { BackCloseDirective } from '../back-close.directive';
   selector: 'app-settings-modal',
   standalone: true,
   imports: [
+    ArrowNavDirective,
     FormsModule,
     DatePipe,
     BackdropClickDirective,

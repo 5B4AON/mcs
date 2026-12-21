@@ -2,6 +2,7 @@
  * Morse Code Studio
  */
 
+import { ArrowNavDirective } from '../arrow-nav.directive';
 import {
   AfterViewInit,
   Component,
@@ -69,7 +70,7 @@ type Stage = 'steps' | 'review';
 @Component({
   selector: 'app-setup-wizard-v2',
   standalone: true,
-  imports: [FormsModule, NgComponentOutlet, ConfirmDialogComponent, BackdropClickDirective,
+  imports: [ArrowNavDirective, FormsModule, NgComponentOutlet, ConfirmDialogComponent, BackdropClickDirective,
     MappingPageComponent, MappingListComponent, HelpLinkButtonComponent, ListeningSlideComponent],
   templateUrl: './setup-wizard-v2.component.html',
   styleUrls: ['./setup-wizard-v2.component.css'],

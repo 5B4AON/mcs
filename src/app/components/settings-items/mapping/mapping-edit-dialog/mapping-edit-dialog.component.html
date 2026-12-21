@@ -1,5 +1,5 @@
 <div class="md-overlay" (appBackdropClick)="requestClose()" [appBackClose]="backClose">
-  <div #dialog class="md-dialog" (click)="$event.stopPropagation()" role="dialog"
+  <div #dialog appArrowNav class="md-dialog" (click)="$event.stopPropagation()" role="dialog"
        aria-modal="true" tabindex="-1" (keydown)="onKeydown($event)" [attr.aria-label]="ariaLabel || title">
 
     <div class="md-header">

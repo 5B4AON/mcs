@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.35.2] - 2026-12-21
+
+### Fixed
+
+- **Card switches work with the keyboard** — The on/off switch in a Settings card header (Copy Practice and the others, and the two in Screen Settings) now toggles with Space and Enter, and is announced as a switch with the card's name. Space did nothing before, because the Keyboard Keyer cancelled it when Space was a mapped key.
+
+### Added
+
+- **Arrow keys move between controls** — In the two menus, Settings, Presets, the Setup Wizard, the goal list, the edit windows and question dialogs, the arrow keys move focus like Tab does (Home/End jump to the first and last button). Sliders keep ←/→ as minus/plus, text boxes keep the cursor, radio groups keep their own arrows and the Settings tabs keep ←/→. Help 11.8 describes it.
+
 ## [2.35.1] - 2026-12-21
 
 ### Changed

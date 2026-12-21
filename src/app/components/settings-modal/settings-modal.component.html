@@ -1,6 +1,6 @@
 @if (!presetsOnly) {
 <div class="settings-overlay" (appBackdropClick)="close()">
-  <div #settingsDialog class="settings-modal" role="dialog" aria-modal="true"
+  <div #settingsDialog appArrowNav class="settings-modal" role="dialog" aria-modal="true"
        aria-labelledby="settings-modal-title" tabindex="-1"
        (click)="$event.stopPropagation()" (keydown)="onSettingsDialogKeydown($event)">
 
@@ -211,7 +211,7 @@
 @if (showPresets) {
   <div class="settings-transfer-overlay" (appBackdropClick)="closePresets()"
      [appBackClose]="backPresets" [backCloseDisabled]="presetsOnly">
-    <section class="settings-transfer-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-transfer-title" tabindex="-1" (click)="$event.stopPropagation()" (keydown)="onPresetsKeydown($event)">
+    <section appArrowNav class="settings-transfer-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-transfer-title" tabindex="-1" (click)="$event.stopPropagation()" (keydown)="onPresetsKeydown($event)">
       <header class="settings-transfer-header">
         <h2 id="settings-transfer-title" [class.preset-review-title]="transferReview && reviewPreset">{{ transferReview && reviewPreset ? reviewPreset.name : 'Presets' }}</h2>
         <button type="button" class="settings-close-btn" (click)="closePresets()" [attr.aria-label]="transferReview ? 'Back to presets' : 'Close presets'" [title]="transferReview ? 'Back to presets' : 'Close presets'">

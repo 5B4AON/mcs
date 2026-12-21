@@ -2,6 +2,7 @@
  * Morse Code Studio
  */
 
+import { ArrowNavDirective } from '../arrow-nav.directive';
 import { AfterViewInit, Component, ElementRef, EventEmitter, Output, ViewChild } from '@angular/core';
 import { GoalNavigatorComponent } from '../settings-modal/goal-navigator/goal-navigator.component';
 import { WizardGoalId } from '../settings-modal/goal-navigator/setup-goals';
@@ -16,7 +17,7 @@ import { BackdropClickDirective } from '../backdrop-click.directive';
 @Component({
   selector: 'app-goal-navigator-modal',
   standalone: true,
-  imports: [GoalNavigatorComponent, BackdropClickDirective],
+  imports: [ArrowNavDirective, GoalNavigatorComponent, BackdropClickDirective],
   templateUrl: './goal-navigator-modal.component.html',
   styleUrls: ['./goal-navigator-modal.component.css'],
 })

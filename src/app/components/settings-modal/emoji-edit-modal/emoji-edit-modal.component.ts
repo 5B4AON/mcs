@@ -2,6 +2,7 @@
  * Morse Code Studio
  */
 
+import { ArrowNavDirective } from '../../arrow-nav.directive';
 import {
   AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, inject,
 } from '@angular/core';
@@ -36,7 +37,7 @@ export interface EmojiEditSaveEvent {
 @Component({
   selector: 'app-emoji-edit-modal',
   standalone: true,
-  imports: [FormsModule, EmojiPickerComponent, BackdropClickDirective, BackCloseDirective],
+  imports: [ArrowNavDirective, FormsModule, EmojiPickerComponent, BackdropClickDirective, BackCloseDirective],
   templateUrl: './emoji-edit-modal.component.html',
   styleUrls: ['./emoji-edit-modal.component.css'],
 })

@@ -2,6 +2,7 @@
  * Morse Code Studio
  */
 
+import { ArrowNavDirective } from '../../../arrow-nav.directive';
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild, inject } from '@angular/core';
 import { ConfirmService } from '../../../../services/confirm.service';
 import { focusDialog, restoreDialogFocus, trapDialogTabKey } from '../../../modal-accessibility';
@@ -18,7 +19,7 @@ import { BackCloseDirective } from '../../../back-close.directive';
 @Component({
   selector: 'app-mapping-edit-dialog',
   standalone: true,
-  imports: [BackdropClickDirective, BackCloseDirective],
+  imports: [ArrowNavDirective, BackdropClickDirective, BackCloseDirective],
   templateUrl: './mapping-edit-dialog.component.html',
   styleUrls: ['./mapping-edit-dialog.component.css'],
 })
