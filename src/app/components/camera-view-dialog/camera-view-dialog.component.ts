@@ -19,9 +19,9 @@ import { StepperComponent } from '../settings-items/stepper/stepper.component';
  * Full-screen camera view: aim the camera and set the detection circle. The picture fills the screen with the
  * crosshair and the circle (what the detector averages); two fingers (or the mouse wheel) zoom, a slider sets the
  * circle's size.
- * Everything is saved at once (like the Mode list), the detector keeps decoding meanwhile, though with the camera's
- * exposure as set: with Manual exposure the picture shows the fixed exposure's true result and the exposure control is here. Opened by a tap on the
- * viewfinder in the scope; Back, Escape or the close button return.
+ * Everything is saved at once (like the Mode list), the detector keeps decoding meanwhile. With Manual exposure the
+ * exposure control is here, the dark picture can be brightened on screen, and a warning shows when the circle is
+ * washed out. Opened by a tap on the viewfinder in the scope; Back, Escape or the close button return.
  */
 @Component({
   selector: 'app-camera-view-dialog',
@@ -90,6 +90,10 @@ export class CameraViewDialogComponent implements AfterViewInit, OnDestroy {
 
   setExposure(value: number): void {
     this.settings.updateAndPersist({ cameraInputExposureLevel: Math.round(value) });
+  }
+
+  setBrighten(event: Event): void {
+    this.settings.updateAndPersist({ cameraInputBrighten: (event.target as HTMLInputElement).checked });
   }
 
   setZoom(value: number): void {

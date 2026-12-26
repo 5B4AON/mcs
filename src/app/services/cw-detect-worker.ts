@@ -85,10 +85,18 @@ async function __run(readable) {
 `;
 
 /**
- * The light (Video Decoder) runner: the same processor source, with its detector in light mode. It gets
- * `{ __frame: true, t, v, rebase? }` messages (capture time in ms, the mean luma 0..1 of the detection area, and `rebase`
- * when the area was moved so its level is the new background) and
- * passes every other message (`{ wpm }`) to the detector.
+ * The light (Video Decoder) runner: the same processor source, with its detector in light mode. The frames come
+ * in one of two ways, and every other message (`{ wpm }`) is passed to the detector.
+ *
+ * Measured on the page: `{ __frame: true, t, v, rebase? }` (capture time in ms, the mean luma 0..1 of the detection
+ * area, and `rebase` when the area was moved so its level is the new background).
+ *
+ * Read here (Chromium): `{ __init: true, readable, size, zoom, hold, echoMs }` with the camera track's frame stream
+ * (transferred). `size` is the detection circle in percent of the picture's shorter side and `zoom` the digital zoom;
+ * `{ __config, size, zoom }` changes them, `{ __rebase }` takes the next level as the new background and
+ * `{ __hold }` says the app's own flashlight is lit (the level is then held, and for `echoMs` after). The worker posts
+ * `__ready` at the first frame, `__second` (`fps`, `darkest` level) once a second and `__failed` when the frames
+ * cannot be read. `{ __read: false }` stops reading and `{ __stop }` ends the worker.
  */
 const LIGHT_RUNNER = `
 let __det = null;
@@ -99,10 +107,130 @@ function __make() {
   __early.length = 0;
   self.postMessage({ type: '__ready' });
 }
+
+// Each source of frames has its own clock: a new one carries on where the last one stopped
+let __source = null, __offset = 0, __lastT = 0, __lastWall = 0;
+function __feed(source, t, v, rebase) {
+  const now = performance.now();
+  if (source !== __source) {
+    __offset = __source === null ? 0 : __lastT + (now - __lastWall) - t;
+    __source = source;
+  }
+  __lastWall = now;
+  __lastT = t + __offset;
+  if (!__det) __make();
+  __det.feedLight(__lastT, v, rebase);
+}
+
+let __reader = null, __size = 10, __zoom = 1, __rebase = false;
+let __holding = false, __holdUntil = 0, __echoMs = 0, __clean = 0;
+let __timer = 0, __since = 0, __count = 0, __darkest = 1;
+
+let __buffer = null, __ctx = null;
+const __GRID = 24;
+function __inCircle(x, y, side) {
+  const c = (side - 1) / 2;
+  return (x - c) * (x - c) + (y - c) * (y - c) <= side * side / 4;
+}
+// Mean luma 0..1 of the circle in the middle of the frame (turning the picture does not move it)
+async function __luma(f) {
+  if (/^(I420A?|I422|I444|NV12)$/.test(f.format)) {
+    // The first plane is the brightness itself; the colour planes need an even corner and size
+    const r = f.visibleRect, short = Math.min(r.width, r.height);
+    const side = Math.min(2 * Math.floor(short / 2), Math.max(4, 2 * Math.round(__size / 200 * short / __zoom)));
+    const rect = { x: 2 * Math.floor((r.x + (r.width - side) / 2) / 2), y: 2 * Math.floor((r.y + (r.height - side) / 2) / 2), width: side, height: side };
+    const bytes = f.allocationSize({ rect });
+    if (!__buffer || __buffer.byteLength < bytes) __buffer = new Uint8Array(bytes);
+    const plane = (await f.copyTo(__buffer, { rect }))[0];
+    let sum = 0, n = 0;
+    for (let y = 0; y < side; y++) {
+      const row = plane.offset + y * plane.stride;
+      for (let x = 0; x < side; x++) if (__inCircle(x, y, side)) { sum += __buffer[row + x]; n++; }
+    }
+    // Video-range luma runs from 16 to 235
+    return f.colorSpace && f.colorSpace.fullRange ? sum / n / 255 : Math.min(1, (sum / n - 16) / 219);
+  }
+  // Other formats: through a small canvas
+  if (!__ctx) __ctx = new OffscreenCanvas(__GRID, __GRID).getContext('2d', { willReadFrequently: true });
+  const w = f.displayWidth, h = f.displayHeight;
+  const d = Math.max(4, __size / 100 * Math.min(w, h) / __zoom);
+  __ctx.drawImage(f, (w - d) / 2, (h - d) / 2, d, d, 0, 0, __GRID, __GRID);
+  const data = __ctx.getImageData(0, 0, __GRID, __GRID).data;
+  let sum = 0, n = 0;
+  for (let y = 0; y < __GRID; y++) {
+    for (let x = 0; x < __GRID; x++) {
+      if (!__inCircle(x, y, __GRID)) continue;
+      const i = 4 * (y * __GRID + x);
+      sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      n++;
+    }
+  }
+  return sum / n / 255;
+}
+
+function __cancel() {
+  const reader = __reader;
+  __reader = null;
+  return reader ? reader.cancel().catch(() => {}) : Promise.resolve();
+}
+
+function __report() {
+  const now = performance.now();
+  self.postMessage({ type: '__second', fps: Math.round(__count * 1000 / (now - __since)), darkest: __count ? __darkest : 0 });
+  __since = now; __count = 0; __darkest = 1;
+}
+
+async function __read(readable) {
+  __cancel();
+  const reader = __reader = readable.getReader();
+  if (!__timer) { __since = performance.now(); __timer = setInterval(__report, 1000); }
+  try {
+    for (;;) {
+      const { value: f, done } = await reader.read();
+      if (done) return;
+      let t, v;
+      try {
+        t = f.timestamp / 1000;
+        v = await __luma(f);
+      } finally {
+        f.close();
+      }
+      if (reader !== __reader) return;
+      if (__holding || performance.now() < __holdUntil) v = __clean || v;
+      else __clean = v;
+      __darkest = Math.min(__darkest, v);
+      __count++;
+      __feed(reader, t, v, __rebase);
+      __rebase = false;
+    }
+  } catch {
+    if (reader === __reader) self.postMessage({ type: '__failed' });
+  }
+}
+
 self.onmessage = (e) => {
   const d = e.data;
-  if (d && d.__frame) { if (!__det) __make(); __det.feedLight(d.t, d.v, d.rebase); return; }
-  if (__det) __det._onMessage(d); else __early.push(d);
+  if (d.__frame) { __feed('page', d.t, d.v, d.rebase); return; }
+  if (d.__init) {
+    __size = d.size; __zoom = d.zoom; __holding = d.hold; __echoMs = d.echoMs;
+    __read(d.readable);
+  } else if (d.__config) {
+    if (d.size !== __size || d.zoom !== __zoom) __rebase = true;
+    __size = d.size; __zoom = d.zoom;
+  } else if (d.__rebase) {
+    __rebase = true;
+  } else if (d.__hold !== undefined) {
+    if (__holding && !d.__hold) __holdUntil = performance.now() + __echoMs;
+    __holding = d.__hold;
+  } else if (d.__read === false || d.__stop) {
+    clearInterval(__timer);
+    __timer = 0;
+    __cancel().then(() => { if (d.__stop) self.close(); });
+  } else if (__det) {
+    __det._onMessage(d);
+  } else {
+    __early.push(d);
+  }
 };
 `;
 

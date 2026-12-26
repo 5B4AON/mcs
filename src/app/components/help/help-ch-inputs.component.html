@@ -1361,7 +1361,10 @@
   twin of the Audio Decoder and uses the same decoder: it learns the levels
   and the speed by itself, locks onto the rhythm, keeps the first letters, and
   ignores noise until real Morse shows. Only the front end differs: instead of
-  a tone it follows how bright the detection circle is.
+  a tone it follows how bright the detection circle is. A light is less noisy
+  than radio, so it starts to show text sooner, after a dot and a dash (or three
+  of the same), and it holds its on and off levels through the gaps between
+  words.
 </p>
 
 <h3>Turning it on</h3>
@@ -1420,8 +1423,12 @@
 <ul>
   <li>The camera takes about 30 pictures a second, so a dit must last a few
     pictures: roughly <strong>20&nbsp;WPM at most</strong>, and a phone camera
-    that offers 60 frames a second does better. The status line shows the
-    frame rate.</li>
+    that offers 60 frames a second does better. The app uses a small picture
+    (about 640&nbsp;×&nbsp;480) and asks the camera for its fast mode. The
+    full-screen camera view shows the picture size, the frames per second you
+    actually get and the camera's own figure. <em>direct</em> there means the
+    pictures are read in the background, so a busy screen loses fewer of them
+    (Chrome, for example); <em>via page</em> is used elsewhere.</li>
   <li>How sharp the edges on the scope are depends on the camera: each picture
     averages the light over its exposure, and pictures come 33&nbsp;ms apart at
     30 fps (17&nbsp;ms at 60). The app asks for 60&nbsp;fps and, with
@@ -1431,10 +1438,12 @@
     <em>Automatic</em> instead. The <strong>Exposure time</strong> control under
     Manual makes the picture brighter or darker in small steps: raise it if the
     picture is black, lower it if it is washed out white. The full-screen camera
-    view has the same control and shows the picture with the fixed exposure as
-    it is, so you can adjust it there; it also shows the frame rate and exposure
-    the camera gave. The small viewfinder is brightened on screen to make up for
-    a short exposure (what the detector sees is not changed).</li>
+    view has the same control and also shows the exposure the camera reports.
+    Both viewfinders brighten the dark picture on screen to make up for a short
+    exposure (what the detector sees is not changed). In the full-screen view,
+    untick <strong>Brighten the picture on screen</strong> to see it as it is; a
+    warning shows there when the detection circle stays white, so that a blink
+    could not be told apart.</li>
   <li>If the Flashlight Output (rear flashlight) is on, the camera ignores
     its picture while the flashlight is lit and for a moment after, so the app
     does not decode its own flash. The whole-screen flash lights the other side

@@ -4,6 +4,12 @@
 
 import { Injectable, computed, signal } from '@angular/core';
 
+/** A camera mode from this many frames per second up counts as fast */
+const FAST_FPS = 50;
+
+/** Only brightness levels are read from the picture, so it is small: less work per frame, and faster modes */
+const SMALL_PICTURE: MediaTrackConstraints = { width: { ideal: 640 }, height: { ideal: 480 } };
+
 /** What a camera request ended in, for the cards that show it. */
 export type CameraError = 'unsupported' | 'denied' | 'busy' | 'failed';
 
@@ -75,20 +81,26 @@ export class CameraService {
   }
 
   /**
-   * Zoom the picture to `factor` (1 = none): in the camera where it can (the picture then really is magnified,
+   * Set the picture controls (`controls`, e.g. the exposure) and the zoom (1 = none) in one request, so that one
+   * cannot undo the other. The zoom is done in the camera where it can (the picture then really is magnified,
    * and sharper), otherwise digitally (`digitalZoom`, applied by the viewfinders and the sampling area).
+   * Resolves false when the camera refused the request.
    */
-  async setZoom(factor: number): Promise<void> {
+  async setPicture(zoom: number, controls: Record<string, unknown> = {}): Promise<boolean> {
     const range = this.zoomRange;
     const track = this.track;
-    if (range && track) {
+    const set = { ...controls };
+    if (range) set['zoom'] = Math.max(range.min, Math.min(range.max, zoom));
+    let accepted = true;
+    if (track && Object.keys(set).length) {
       try {
-        await track.applyConstraints({ advanced: [{ zoom: Math.max(range.min, Math.min(range.max, factor)) } as MediaTrackConstraintSet] });
-        this.digitalZoom.set(1);
-        return;
-      } catch { /* fall back to a digital zoom */ }
+        await track.applyConstraints({ advanced: [set as MediaTrackConstraintSet] });
+      } catch {
+        accepted = false;
+      }
     }
-    this.digitalZoom.set(Math.max(1, factor));
+    this.digitalZoom.set(range && accepted ? 1 : Math.max(1, zoom));
+    return accepted;
   }
 
   /** Whether this browser can open a camera at all */
@@ -207,12 +219,13 @@ export class CameraService {
   /** Replace the stream by one opened with `video` constraints; the frames are played in a hidden video so the camera starts delivering */
   private async reopen(video: MediaTrackConstraints): Promise<void> {
     this.close();
-    // A high frame rate sharpens the edges of a blinking light (a frame is the shortest time that can be told apart);
-    // 720p keeps 60 fps within reach of phone cameras. Only ideals: the closest the camera has is used.
+    // A high frame rate sharpens the edges of a blinking light (a frame is the shortest time that can be told apart).
+    // Only ideals: the closest the camera has is used.
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: { ...video, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } },
+      video: { ...video, ...SMALL_PICTURE, frameRate: { ideal: 60 } },
       audio: false,
     });
+    await this.preferFrameRate(stream.getVideoTracks()[0]);
     this.stream = stream;
     this.liveStream.set(stream);
     this.digitalZoom.set(1);
@@ -229,6 +242,18 @@ export class CameraService {
     document.body.appendChild(el);
     this.video = el;
     try { await el.play(); } catch { /* the stream is open either way */ }
+  }
+
+  /**
+   * The browser weighs the ideals of a request together, so it may settle for 30 fps at the asked size although the
+   * camera has a faster mode at another one. This asks the chosen camera for a fast mode as a must; a camera without
+   * one refuses and the track stays as it is.
+   */
+  private async preferFrameRate(track: MediaStreamTrack): Promise<void> {
+    if ((track.getSettings().frameRate ?? 0) >= FAST_FPS) return;
+    try {
+      await track.applyConstraints({ ...SMALL_PICTURE, frameRate: { min: FAST_FPS, ideal: 60 } });
+    } catch { /* no fast mode */ }
   }
 
   private close(): void {

@@ -117,6 +117,9 @@ const LIGHT_MIN_STEP = 5;   // light mode: the signal class must be this many no
 const LIGHT_PROV_STEP = 20; // light mode: with no clear levels yet, a mark is expected to be at least this many noise deviations high
 const LIGHT_LONG_MARK = 5.5; // light mode: a mark longer than this many units (400 ms at least) is a change of the picture, not Morse: the level is taken as the new background
 const LIGHT_GAP_MS = 150;   // light mode: a longer pause between frames holds the last value instead of ramping across it
+const LIGHT_SINK_MS = 8000; // light mode: time constant (at least) with which the threshold follower sinks between marks
+const LIGHT_SIG_FLOOR = 0.6; // light mode: the signal level assumed for the thresholds is never below this share of the learned one
+const LIGHT_OPEN_MARKS = 2; // light mode: a dot and a dash (with a gap inside a letter) open the gate; marks all alike need 3
 const DIT_RUN_MAX = 24;   // dits in a row (no dah) after which an open gate stops trusting the marks
 const LV_LIN = new Float64Array(LV_BINS);
 for (let b = 0; b < LV_BINS; b++) LV_LIN[b] = Math.pow(10, ((b + 0.5) / 2 - 120) / 20);
@@ -655,10 +658,12 @@ class CwDetector {
     this.curMu = mu; this.curSig = sig;
 
     // Fast signal follower for fading (QSB): rises within a few ms, sinks toward
-    // the noise over ~10 units, never below what noise peaks could reach
+    // the noise over ~10 units, never below what noise peaks could reach.
+    // Light does not fade like radio, so it holds its thresholds through letter and word gaps:
+    // it sinks over seconds, and never far below the level learned
     if (env > this.pk) this.pk += 0.2 * (env - this.pk);
-    else this.pk += (mu - this.pk) / (10 * U);
-    const sigEff = Math.max(this.pk, mu + 5 * sdev, mu + 0.25 * (sig - mu));
+    else this.pk += (mu - this.pk) / (this.light ? Math.max(LIGHT_SINK_MS, 40 * U) : 10 * U);
+    const sigEff = Math.max(this.pk, mu + 5 * sdev, mu + (this.light ? LIGHT_SIG_FLOOR : 0.25) * (sig - mu));
 
     const range = sigEff - mu;
     this.hi = mu + 0.5 * range;
@@ -1003,7 +1008,22 @@ class CwDetector {
     const steady = off / Math.min(M, 5) <= SQ_OFF_OPEN && offMax <= SQ_OFF_BAD && U > MIN_UNIT_MS + 1;
     // Every mark on pitch, not only the newest: what weak stretches (noise left by a station) must show
     const steadyAll = steady && offAll / M <= SQ_OFF_OPEN && offAllMax <= SQ_OFF_BAD;
-    return { M, U, meanQ: sumQ / M, minQ, t0, j0, structure: dit && dah && inGap, inGap, whole, steady, steadyAll, amp: amps[amps.length >> 1] };
+    // Light: a dot and a dash give the speed at once. Marks all alike (MOM, EE) are told apart only by their
+    // length against the short gaps between them, which must be clear
+    let alike = false;
+    if (this.light && dit !== dah) {
+      let gapSum = 0, gapN = 0, markSum = 0, markN = 0;
+      for (let j = j0; j < this.run.length; j++) {
+        const e = this.run[j];
+        if (e.k === 'm') { markSum += e.d; markN++; }
+        else if (e.k === 'g' && this._gapClass(e.d, U) === 1) { gapSum += e.d; gapN++; }
+      }
+      const ratio = gapN ? (markSum / markN) / (gapSum / gapN) : 0;
+      alike = gapN > 0 && (dit ? ratio <= 1.7 : ratio >= 2.2);
+    }
+    const mixed = dit && dah;
+    const structure = inGap && (mixed || alike);
+    return { M, U, meanQ: sumQ / M, minQ, t0, j0, structure, mixed, inGap, whole, steady, steadyAll, amp: amps[amps.length >> 1] };
   }
 
   /**
@@ -1060,7 +1080,7 @@ class CwDetector {
 
   /** Enough of a stretch to open on: weak ones need more marks, all of them clean and on pitch */
   _enough(st) {
-    return this._weak(st) ? st.M >= SQ_WEAK_M && st.steadyAll && st.minQ >= SQ_Q_TRUST : st.M >= 3;
+    return this._weak(st) ? st.M >= SQ_WEAK_M && st.steadyAll && st.minQ >= SQ_Q_TRUST : st.M >= (this.light && st.mixed ? LIGHT_OPEN_MARKS : 3);
   }
 
   _tryOpen(ms) {

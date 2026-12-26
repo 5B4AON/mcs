@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.37.0] - 2026-12-26
+
+### Added
+
+- **Brighter full-screen camera view** — With Manual exposure the Video Decoder's full-screen camera view now brightens the dark picture on screen. Untick **Brighten the picture on screen** to see it as the detector does. What the detector sees is not changed.
+- **Washed-out warning** — The full-screen camera view warns when the detection circle stays white, so that a blink could not be told apart.
+
+### Changed
+
+- **Faster camera capture** — The camera is now asked for a small picture (640 × 480) and, where it has one, a fast mode, which can give more frames per second.
+- **Light decodes sooner** — The Video Decoder now starts showing text after a dot and a dash, or after three of the same, so a word of only dots or only dashes is read too. Before it needed three, with both a dot and a dash, so first letters and short words were often lost. A false letter can now appear a little more often.
+- **Steadier light levels** — The Video Decoder now holds its on and off levels between letters and words instead of letting them sink towards the noise. The Audio Decoder is not changed.
+- **Camera frames read in the background** — In browsers that allow it, such as Chrome on Android, the Video Decoder now reads the camera's frames in its background worker, so a busy screen loses fewer of them.
+- **Camera details** — The full-screen camera view shows the frames per second actually received, with the camera's own figure, and whether the frames are read directly.
+
+### Fixed
+
+- **Camera exposure shown as auto** — Zoom and exposure are now sent to the camera together and only when they change, and the full-screen view follows what the camera reports, so Manual exposure is no longer shown as auto.
+- **First letter decoded twice** — With the Audio or Video Decoder, the first letter of a message could appear twice, once on the line before the rest.
+
 ## [2.36.2] - 2026-12-26
 
 ### Changed

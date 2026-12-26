@@ -498,10 +498,12 @@ export class MorseDecoderService {
     this.finishWord(pipeline, path);
   }
 
-  /** The input locked onto a signal: what follows starts a new line */
+  /**
+   * The input locked onto a signal: what follows starts a new line. The dots and dashes on screen are not turned into
+   * a letter here: they belong to the letter the input sends right after this.
+   */
   externalNewLine(path: InputPath, source: 'rx' | 'tx', opts: DecoderKeyOptions): void {
     const pipeline = this.getOrCreatePipeline(path, source, { ...opts, externalTiming: true });
-    this.finishCharacter(pipeline, path);
     this.pushTagged({
       type: source, char: '\n', newLine: true, inputPath: path,
       fromFile: pipeline.fromFile || undefined, name: pipeline.name || undefined, color: pipeline.color || undefined,

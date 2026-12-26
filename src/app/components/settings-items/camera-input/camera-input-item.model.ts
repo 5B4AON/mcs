@@ -48,6 +48,8 @@ export interface CameraInputSettings {
   cameraInputExposure: CameraExposure;
   /** Manual exposure level, in thirds of a stop from 4 ms: negative is darker and sharper, positive brighter */
   cameraInputExposureLevel: number;
+  /** Brighten the dark Manual-exposure picture in the full-screen camera view (screen only) */
+  cameraInputBrighten: boolean;
   /** Optional display name (e.g. callsign) — triggers line breaks in conversation views */
   cameraInputName: string;
   /** Optional text color (CSS color string) — overrides RX/TX default in fullscreen views */
@@ -63,6 +65,7 @@ export const CAMERA_INPUT_DEFAULTS: CameraInputSettings = {
   cameraInputZoom: 1,
   cameraInputExposure: 'fast',
   cameraInputExposureLevel: 0,
+  cameraInputBrighten: true,
   cameraInputName: '',
   cameraInputColor: '',
 };
@@ -82,7 +85,8 @@ export const CAMERA_INPUT_DESCRIPTOR: ItemDescriptor = {
   id: 'camera-input',
   keys: [
     'cameraInputEnabled', 'cameraDecoderActive', 'cameraInputSource', 'cameraInputDeviceId', 'cameraInputSize',
-    'cameraInputZoom', 'cameraInputExposure', 'cameraInputExposureLevel', 'cameraInputName', 'cameraInputColor',
+    'cameraInputZoom', 'cameraInputExposure', 'cameraInputExposureLevel', 'cameraInputBrighten', 'cameraInputName',
+    'cameraInputColor',
   ],
   validate: () => [],
   review: labelledReview({
@@ -94,6 +98,7 @@ export const CAMERA_INPUT_DESCRIPTOR: ItemDescriptor = {
     cameraInputZoom: 'Camera zoom',
     cameraInputExposure: 'Camera exposure',
     cameraInputExposureLevel: 'Camera manual exposure level',
+    cameraInputBrighten: 'Brighten the camera view',
     cameraInputName: 'Video Decoder name',
     cameraInputColor: 'Video Decoder colour',
   }),
