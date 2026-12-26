@@ -120,16 +120,16 @@ export class FullscreenModalComponent implements OnInit, OnDestroy, AfterViewIni
   @ViewChild('fitProbes') private fitProbes?: ElementRef<HTMLElement>;
   private fitObserver?: ResizeObserver;
 
-  /** Base size, largest size and line width in px, measured from hidden probes that use the CSS values themselves. */
-  readonly fontFit = signal<FontFit>({ base: FONT_UNITS, cap: FONT_UNITS, line: 0 });
+  /** Smallest, base and largest sizes and line width in px, measured from hidden probes that use the CSS values themselves. */
+  readonly fontFit = signal<FontFit>({ min: FONT_UNITS / 2, base: FONT_UNITS, cap: FONT_UNITS, line: 0 });
 
   private measureFontFit(): void {
     const probes = this.fitProbes?.nativeElement;
     if (!probes) return;
     const width = (selector: string) => Math.round((probes.querySelector(selector)?.getBoundingClientRect().width ?? 0) * 10) / 10;
-    const next = { base: width('.fs-probe-base'), cap: width('.fs-probe-cap'), line: width('.fs-probe-line') };
+    const next = { min: width('.fs-probe-min'), base: width('.fs-probe-base'), cap: width('.fs-probe-cap'), line: width('.fs-probe-line') };
     const now = this.fontFit();
-    if (next.base !== now.base || next.cap !== now.cap || next.line !== now.line) this.fontFit.set(next);
+    if (next.min !== now.min || next.base !== now.base || next.cap !== now.cap || next.line !== now.line) this.fontFit.set(next);
   }
 
   /** True while the touch keys cover the bottom of the conversation (Key mode with the touch keyer on). */

@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.36.2] - 2026-12-26
+
+### Changed
+
+- **Smaller full-screen text** — The text size can now go below the fitted size, down to half of it and never below 12 px. The 1–10 size levels cover the wider range, so the normal size now shows a level in the middle (about 4.5 on a phone). Saved sizes look as before.
+- **Tighter full-screen rows** — The tightest row spacing now gives rows 1.15 times the text size apart, with no extra gap between messages. The default spacing now shows as ×6 instead of ×3 and looks as before. Very old saved values tighter than the former minimum are now shown as saved.
+- **Short landscape screens** — In full screen on a short, wide screen, such as a car display or a phone held sideways, the touch keys and the decoder scope are lower, and text that does not all fit scrolls.
+
+### Fixed
+
+- **Text size and row spacing on short screens** — The text size buttons were disabled, and changing the row spacing had little or no effect, when the screen left little height for the text.
+- **Space lost with the on-screen keyboard** — Full screen no longer keeps the bottom margin out of the text size calculation while the keyboard is up.
+- **Main screen below 560 px high** — With the touch keyer on, but hidden because it does not fit, the screen now uses the whole height, the same as with the touch keyer off. The sound button no longer touches the panel above it.
+
+### Added
+
+- **Help** — Troubleshooting (12.2) explains what to do when the Google Play app says "Audio output is waiting for a tap" at every start: make Chrome the default browser.
+
 ## [2.36.1] - 2026-12-26
 
 ### Fixed

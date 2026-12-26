@@ -189,7 +189,7 @@ export class FsConversationViewComponent implements OnInit, OnDestroy, OnChanges
 
   /** Bottom space kept clear of the touch keyer buttons. */
   get lensBottomInset(): string {
-    return this.inputMode === 'key' && this.settings.settings().touchKeyerEnabled ? '100px' : '0px';
+    return this.inputMode === 'key' && this.settings.settings().touchKeyerEnabled ? 'calc(var(--fs-keys-h, 96px) + 4px)' : '0px';
   }
 
   /**

@@ -45,6 +45,7 @@
 
       <!-- The text size is auto-fitted to the body box; the stored value is a multiplier (24 = 1x), capped by the rows the view needs -->
       <div class="fs-fit" [class.touch-on]="touchKeysShown" [class.prompt-on]="sendPromptShown" [class.scope-on]="cwScopeShown" [class.audio-on]="audioFile.loaded()"
+           [class.vk-open]="viewport.keyboardOpen()"
            [class.regular-only]="regularOnlyFont"
            [style.--fs-rows]="minRows"
            [style.--fs-pattern-em]="showsSymbols ? null : 0"
@@ -59,7 +60,7 @@
                              (replayRequested)="replayRequested.emit($event)"
                              (bookRequested)="bookRequested.emit()"></app-fs-conversation-view>
         <div #fitProbes class="fs-fit-probes" aria-hidden="true">
-          <span class="fs-probe-base"></span><span class="fs-probe-cap"></span><span class="fs-probe-line"></span>
+          <span class="fs-probe-min"></span><span class="fs-probe-base"></span><span class="fs-probe-cap"></span><span class="fs-probe-line"></span>
         </div>
       </div>
 

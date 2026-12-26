@@ -311,7 +311,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 90px;
+  /* Follows the keyer height set by the view (--fs-keys-h, smaller on short screens) */
+  min-height: calc(var(--fs-keys-h, 96px) - 6px);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -447,7 +448,7 @@
   outline-offset: 2px;
 }
 .fs-btn-stack-above-touch {
-  bottom: 106px;
+  bottom: calc(var(--fs-keys-h, 96px) + 10px);
 }
 /* The audio file player runs along the bottom, from the left edge to the round buttons (44px + 12px margin + 8px gap) */
 .fs-audio-bar {
@@ -458,7 +459,7 @@
   z-index: 25;
 }
 .fs-audio-bar-above-touch {
-  bottom: 106px;
+  bottom: calc(var(--fs-keys-h, 96px) + 10px);
 }
 .fs-float-btn {
   width: 44px;

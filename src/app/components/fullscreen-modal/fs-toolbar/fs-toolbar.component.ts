@@ -11,7 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { CollapseDirective } from '../../collapse.directive';
 import { MorseSpeedsComponent } from '../../morse-speeds/morse-speeds.component';
 import { Subscription } from 'rxjs';
-import { SettingsService, AppSettings, ModalDisplaySettings } from '../../../services/settings.service';
+import { SettingsService, AppSettings, ModalDisplaySettings, MIN_FULLSCREEN_LINE_SPACING } from '../../../services/settings.service';
 import { AudioDeviceService } from '../../../services/audio-device.service';
 import { MorseDecoderService } from '../../../services/morse-decoder.service';
 import { MorseEncoderService } from '../../../services/morse-encoder.service';
@@ -63,8 +63,8 @@ export class FsToolbarComponent implements OnInit, OnDestroy {
   /** False in the practice modes and with a book, which need their buttons (Vintage Look hides them). */
   @Input() vintageAllowed = true;
 
-  /** Measured base size, largest size that fits and line width of the text view, which set the font size scale. */
-  @Input() fontFit: FontFit = { base: 24, cap: 24, line: 0 };
+  /** Measured smallest, base and largest sizes and line width of the text view, which set the font size scale. */
+  @Input() fontFit: FontFit = { min: 12, base: 24, cap: 24, line: 0 };
 
   /** Emitted when the user chooses Vintage Look; the full screen asks for confirmation. */
   @Output() vintageRequested = new EventEmitter<void>();
@@ -329,10 +329,10 @@ export class FsToolbarComponent implements OnInit, OnDestroy {
   readonly ROW_MULT_MAX = 10;
 
   /** Row spacing (em) at level ×1 and the step between whole levels; ×10 is the widest the setting allows (0.5) */
-  private static readonly ROW_SPACING_AT_MIN = -0.04;
-  private static readonly ROW_SPACING_PER_LEVEL = 0.06;
+  private static readonly ROW_SPACING_AT_MIN = MIN_FULLSCREEN_LINE_SPACING;
+  private static readonly ROW_SPACING_PER_LEVEL = (0.5 - MIN_FULLSCREEN_LINE_SPACING) / 9;
 
-  /** Font size as a level from 1 (the fitted size) to 10 (the largest that fits this screen and view), in steps of 0.5 */
+  /** Font size as a level from 1 (the smallest) to 10 (the largest that fits this screen and view), in steps of 0.5 */
   get fontLevel(): number {
     return fontLevelOf(this.settings.modalDisplay().fontSize, this.fontFit);
   }

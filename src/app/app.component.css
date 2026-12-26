@@ -1856,8 +1856,11 @@ select { max-width: 300px; }
 /* ============================================================
    MAIN SCREEN TOUCH KEYER: STRAIGHT-KEY SPRITE BUTTON AND PADDLE SPRITE
    ============================================================ */
-.panel:has(+ .touch-key-sprite-wrapper) {
-  margin-bottom: 0;
+/* Only where the sprite is drawn: on shorter screens the panel keeps its gap to the audio row */
+@media (min-height: 560px) {
+  .panel:has(+ .touch-key-sprite-wrapper) {
+    margin-bottom: 0;
+  }
 }
 /* The wrapper is the size container: the sprite takes the room left over, at most one frame ratio tall */
 .touch-key-sprite-wrapper {
@@ -1998,8 +2001,8 @@ select { max-width: 300px; }
  * Sprite fit (`spriteShown` puts `sprite-fit` on the host): the host is one viewport high and the
  * output panel shrinks (text box first, down to 7rem) so the sprite keeps at least 100px; leftover
  * output panel shrinks (text box first, down to 7rem) so the sprite keeps at least 100px; leftover
- * room goes to the sprite. Screens shorter than 560px (including phone landscape) keep the natural
- * layout and have no sprite.
+ * room goes to the sprite. Screens shorter than 560px (including phone landscape) have no sprite
+ * and are laid out as with the touch keyer off (see "Fill fit").
  */
 @media (min-height: 560px) {
   :host(.sprite-fit) {
@@ -2035,6 +2038,15 @@ select { max-width: 300px; }
 }
 @media (max-height: 559.98px) {
   .touch-key-sprite-wrapper { display: none; }
+  /* The same as fill fit below */
+  :host(.sprite-fit) :is(.panel, .decoded-parchment) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+  :host(.sprite-fit) .decoded-text {
+    flex: 1 0 auto;
+  }
 }
 
 /*

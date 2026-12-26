@@ -1,0 +1,7 @@
+{
+  // The Gradle extension's checker cannot resolve groovy.xml in the Bubblewrap-generated
+  // build.gradle, although the real build does. Plain Groovy keeps the colouring without it.
+  "files.associations": {
+    "**/android-wrapper/**/*.gradle": "groovy"
+  }
+}

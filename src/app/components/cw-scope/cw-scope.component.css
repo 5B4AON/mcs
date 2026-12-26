@@ -107,3 +107,27 @@
   border: 1px solid rgba(255,255,255,.35);
   background: rgba(255,255,255,.12);
 }
+
+/*
+ * Short landscape full-screen views (the `fsbody` container; the main screen has none): a lower scope. The status line
+ * lies over the trace, so the plot stays tall enough for the 44px Load button.
+ */
+@media (orientation: landscape) {
+  @container fsbody (max-height: 500px) {
+    .cw-scope {
+      position: relative;
+      height: 3.5rem;
+    }
+    .cw-scope-status {
+      position: absolute;
+      top: .3rem;
+      left: .7rem;
+      right: 35%;
+      pointer-events: none;
+      text-shadow: 0 0 3px #000, 0 0 3px #000;
+    }
+    .cw-scope-legend {
+      display: none;
+    }
+  }
+}
