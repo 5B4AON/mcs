@@ -24,7 +24,7 @@ const SPAN_MS = 2500;
  * The highlighted band at the right edge is the analysis window the tone
  * search works on.
  *
- * Right: the spectrum of the search band (400–1500 Hz) with a marker at the
+ * Right: the spectrum of the search band (400–3000 Hz) with a marker at the
  * locked tone, and, while no audio file is loaded, the Load button for one.
  *
  * With `kind` camera (the Video Decoder) the trace is the light the camera sees and the right box is the camera's

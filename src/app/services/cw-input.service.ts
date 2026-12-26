@@ -60,9 +60,9 @@ export interface CwStatus {
 }
 
 /** Top of the detector's tone search (Hz); the bottom is 400 Hz. Must match SEARCH_HI in `cw-detect-processor.js`. */
-export const SEARCH_HI_HZ = 1500;
+export const SEARCH_HI_HZ = 3000;
 
-/** Short status line (one line on a phone): "Locked · 643 Hz · 24 WPM · 18 dB", "Listening at 643 Hz…" or "Searching 400–1500 Hz…" */
+/** Short status line (one line on a phone): "Locked · 643 Hz · 24 WPM · 18 dB", "Listening at 643 Hz…" or "Searching 400–3000 Hz…" */
 export function cwStatusText(st: CwStatus): string {
   if (st.state === 'search') return `Searching 400–${SEARCH_HI_HZ} Hz…`;
   if (st.gate === 'closed') return `Listening at ${Math.round(st.freq)} Hz…`;
