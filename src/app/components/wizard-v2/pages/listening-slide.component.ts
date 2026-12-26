@@ -5,6 +5,8 @@
 import { Component, OnDestroy, computed, effect, inject, input, output, signal } from '@angular/core';
 import { MORSE_TABLE, adjustGapTimings, timingsFromWpm } from '../../../morse-table';
 import { AppSettings, SettingsService } from '../../../services/settings.service';
+import { AudioOutputService } from '../../../services/audio-output.service';
+import { ExampleTone } from '../../../services/example-tone';
 import { cwDecoderOn } from '../../../services/cw-decoder-state';
 import { pickPaddleElement } from '../../../services/paddle-pick';
 import { msUntil, plannedElementStart } from '../../../services/paddle-timing';
@@ -114,8 +116,23 @@ export class ListeningSlideComponent implements OnDestroy {
   });
   private frame = 0;
   private readonly live = inject(SettingsService);
-  readonly listening = computed(() => cwDecoderOn(this.live.settings()) || this.live.settings().micBiasInputEnabled);
-  private context?: AudioContext;
+  private readonly audioOutput = inject(AudioOutputService);
+  /** The Audio Decoder's microphone would hear the examples */
+  readonly decoderListening = computed(() => cwDecoderOn(this.live.settings()));
+  /** One tone for the examples and the tapping, kept while the lesson is open */
+  private tone?: ExampleTone;
+  private run = 0;
+  /** Opens the sound before the first press, so a phone's audio hardware has time to wake */
+  private readonly warmUpEffect = effect(() => {
+    if (!slideHasSound(this.page()) || this.decoderListening()) return;
+    try {
+      this.openTone();
+    } catch { /* reported when an example is played */ }
+  });
+
+  private openTone(): ExampleTone {
+    return this.tone ??= new ExampleTone();
+  }
 
   /** The mystery button: a new random letter every time; after a set of five it starts a new set. */
   async playMystery(): Promise<void> {
@@ -148,33 +165,21 @@ export class ListeningSlideComponent implements OnDestroy {
 
   /** Which tool is being tapped now ('' = none), drawn pressed */
   readonly held = signal<'' | 'straight' | 'dit' | 'dah' | 'both'>('');
-  private tapContext?: AudioContext;
-  private tapGain?: GainNode;
   private tapTimer = 0;
 
   private async tapTone(on: boolean): Promise<void> {
-    if (this.listening()) return;
-    if (!this.tapContext) {
-      const context = new AudioContext();
-      const osc = context.createOscillator();
-      const gain = context.createGain();
-      osc.frequency.value = 650;
-      gain.gain.value = 0;
-      osc.connect(gain).connect(context.destination);
-      osc.start();
-      this.tapContext = context;
-      this.tapGain = gain;
-    }
-    if (this.tapContext.state !== 'running') await this.tapContext.resume();
-    const now = this.tapContext.currentTime;
-    this.tapGain!.gain.cancelScheduledValues(now);
-    this.tapGain!.gain.setTargetAtTime(on ? 1 : 0, now, .004);
+    if (this.decoderListening() || this.gone) return;
+    const tone = this.openTone();
+    await tone.resume();
+    tone.set(on);
+    this.audioOutput.quietKeepAlive(on ? null : 0);
   }
 
   /** Straight key: the tone lasts as long as the key is held */
   pressKey(event: Event): void {
     event.preventDefault();
     if (this.held() === 'straight') return;
+    if (this.playing()) this.stop();
     this.held.set('straight');
     void this.tapTone(true);
   }
@@ -200,6 +205,7 @@ export class ListeningSlideComponent implements OnDestroy {
   tapPaddle(element: 'dit' | 'dah', event: Event): void {
     event.preventDefault();
     if (this.paddlesDown.has(element)) return;
+    if (this.playing()) this.stop();
     this.paddlesDown.add(element);
     this.paddleMemory.add(element);
     this.showPaddles();
@@ -266,62 +272,47 @@ export class ListeningSlideComponent implements OnDestroy {
   /** Play exactly the marks drawn in the diagram, on the system output after a click. */
   async play(sample: Sample): Promise<void> {
     this.stop();
-    if (this.listening() || !sample.letters.length) return;
+    if (this.decoderListening() || !sample.letters.length) return;
     this.canGuess.set(false);
     this.answer.set('');
     this.current.set(sample);
     this.error.set('');
-    let context: AudioContext | undefined;
+    const run = this.run;
     try {
-      context = new AudioContext();
-      this.context = context;
-      await context.resume();
-      if (this.context !== context) return;
-      const osc = context.createOscillator();
-      const gain = context.createGain();
-      const origin = context.currentTime + 0.015;
-      osc.frequency.value = 650;
-      osc.connect(gain).connect(context.destination);
-      gain.gain.value = 0;
-      for (const mark of this.trace()) {
-        const start = origin + mark.start / 1000;
-        const end = origin + mark.end / 1000;
-        gain.gain.setValueAtTime(0, start);
-        gain.gain.linearRampToValueAtTime(1, start + .004);
-        gain.gain.setValueAtTime(1, end - .004);
-        gain.gain.linearRampToValueAtTime(0, end);
-      }
-      osc.onended = () => { if (this.context === context) this.stop(); };
-      osc.start(origin);
-      const lastMarkEnd = origin + this.duration() / 1000;
-      // Let the faded last mark reach the speaker before onended closes the output.
-      const silentTail = .1 + (context.baseLatency ?? 0) + (context.outputLatency ?? 0);
-      osc.stop(lastMarkEnd + silentTail);
+      const tone = this.openTone();
+      await tone.ready();
+      if (run !== this.run) return;
+      const origin = tone.play(this.trace().map(mark => ({ start: mark.start / 1000, end: mark.end / 1000 })));
+      // The last mark has to reach the speaker before the example counts as over
+      const doneAt = origin + this.duration() / 1000 + tone.tail;
+      this.audioOutput.quietKeepAlive(doneAt - tone.time);
       this.playing.set(true);
       this.markPressed(sample.label);
       this.canGuess.set(sample.label === 'Mystery letter');
-      const clock = context;
       const follow = () => {
-        const time = clock.currentTime;
+        const time = tone.time;
         this.elapsed.set(Math.min(this.duration(), Math.max(0, (time - origin) * 1000)));
-        if (time < lastMarkEnd) this.frame = requestAnimationFrame(follow);
+        if (time < doneAt) this.frame = requestAnimationFrame(follow);
+        else this.stop();
       };
       follow();
     } catch (err) {
-      if (this.context !== context) return;
+      if (run !== this.run) return;
       this.stop();
       this.error.set(`The speaker example could not play: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
-  /** Disconnect even a pending resume when the user leaves this slide. */
+  /** Silence the example, or drop one that is still waiting for the sound to start. */
   stop(): void {
+    this.run++;
     cancelAnimationFrame(this.frame);
     this.elapsed.set(0);
-    const ctx = this.context;
-    this.context = undefined;
+    if (this.playing()) {
+      this.tone?.set(false);
+      this.audioOutput.quietKeepAlive(0);
+    }
     this.playing.set(false);
-    if (ctx && ctx.state !== 'closed') void ctx.close();
   }
 
   ngOnDestroy(): void {
@@ -329,8 +320,8 @@ export class ListeningSlideComponent implements OnDestroy {
     this.paddlesDown.clear();
     this.stop();
     window.clearTimeout(this.tapTimer);
-    const ctx = this.tapContext;
-    this.tapContext = undefined;
-    if (ctx && ctx.state !== 'closed') void ctx.close();
+    if (this.tone) this.audioOutput.quietKeepAlive(0);
+    this.tone?.close();
+    this.tone = undefined;
   }
 }

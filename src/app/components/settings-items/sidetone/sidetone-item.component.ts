@@ -70,6 +70,8 @@ export class SidetoneItemComponent {
   /** Wizard test: play the draft values through a throwaway audio context, leaving live audio alone */
   testDraft(): void {
     const v = this.s();
+    // The running sidetone's keep-alive must not add to the test tone
+    this.audioOutput.quietKeepAlive(2);
     void playTestTone({
       frequency: v.sidetoneFrequency,
       amplitude: v.sidetoneAmplitude,

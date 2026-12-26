@@ -636,6 +636,16 @@ export class AudioOutputService {
     if (until !== null) bus.gain.setTargetAtTime(1, Math.max(until, at) + KEEP_ALIVE_HOLD_S, 0.08);
   }
 
+  /**
+   * Keep the keep-alive closed while a sound from outside this service plays: for the next `seconds`,
+   * or with null until a later call (0 opens it again after the usual hold).
+   */
+  quietKeepAlive(seconds: number | null): void {
+    const ctx = this.sharedCtx;
+    if (!ctx) return;
+    this.duckKeepAlive(ctx, ctx.currentTime, seconds === null ? null : ctx.currentTime + seconds);
+  }
+
   /** Largest value the keep-alive signal reaches at a level (peaks of its parts added) */
   private keepAlivePeak(level: OutputKeepAlive): number {
     if (level === 'off') return 0;

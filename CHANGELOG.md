@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.36.1] - 2026-12-26
+
+### Fixed
+
+- **Lesson sound examples on phones** — The examples in the Discover and Learn guides, and the tappable key and paddles, sounded distorted on some Android phones. They now use the same kind of sound output and envelope as the sidetone, with a fixed level below full scale, one sound output kept open for the whole lesson (so the phone has time to wake it), and the sidetone's inaudible keep-alive signal turned down while they play. The sidetone Test button in the guides uses the same setup.
+- **Sound examples with Mic Bias Input on** — The guides no longer switch their sound examples off when Mic Bias Input is on; that input is a headset button and does not use the microphone. They are still off while the Audio Decoder is listening, and the message now says so.
+
 ## [2.36.0] - 2026-12-21
 
 ### Added

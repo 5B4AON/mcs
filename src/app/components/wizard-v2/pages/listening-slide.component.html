@@ -87,16 +87,16 @@
       @if (playing()) { <line class="playhead" [attr.x1]="elapsed()" [attr.x2]="elapsed()" y1="0" y2="14" stroke="#fc6" stroke-width="2" vector-effect="non-scaling-stroke"/> }
     </svg>
     }
-    @if (listening()) { <p>Sound examples are off while a microphone input is enabled. Follow the timing strip instead.</p> }
+    @if (decoderListening()) { <p>Sound examples are off while the Audio Decoder is listening, because the microphone would hear them. Follow the timing strip instead.</p> }
     <div class="actions">
       @for (sample of samples(); track sample.label) {
-        <button type="button" class="pill-btn" [class.pill-primary]="nextLabel() === sample.label" [disabled]="listening() || (page() === 'name' && !sample.letters.length)" (click)="play(sample)">{{ sample.label }}</button>
+        <button type="button" class="pill-btn" [class.pill-primary]="nextLabel() === sample.label" [disabled]="decoderListening() || (page() === 'name' && !sample.letters.length)" (click)="play(sample)">{{ sample.label }}</button>
       }
       @if (page() === 'mystery') {
         <button type="button" class="pill-btn" [class.pill-primary]="nextLabel() === 'Reveal'" (click)="reveal()">Reveal</button>
       }
       @if (page() === 'listen') {
-        <button type="button" class="pill-btn" [class.pill-primary]="nextLabel() === 'Mystery'" [disabled]="listening()" aria-label="Play mystery letter" (click)="playMystery()">{{ setDone() ? 'Play again' : rounds().length ? 'Next one' : 'Mystery' }}</button>
+        <button type="button" class="pill-btn" [class.pill-primary]="nextLabel() === 'Mystery'" [disabled]="decoderListening()" aria-label="Play mystery letter" (click)="playMystery()">{{ setDone() ? 'Play again' : rounds().length ? 'Next one' : 'Mystery' }}</button>
       }
     </div>
     @if (revealed()) { <br/><p role="status"><b>SOS!</b> Three short, three long, three short.<br/><br/>It is one continuous distress signal, without letter gaps.</p> }
