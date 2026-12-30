@@ -572,7 +572,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- **Paddle on the main screen** — The key at the bottom of the main screen can now be a pair of paddles instead of a straight key. The card is renamed **Main Screen Touch Keyer** (Settings → Inputs, below the Fullscreen Touch Keyer) and has the same choices: Touch Mode (Straight Key or Paddle), **Reverse Paddles** and **Paddle Mode** (Iambic A and B, Ultimatic, Single Lever). The picture is split exactly in the middle: the left half sends dots and the right half dashes (swapped by Reverse Paddles), and each pressed paddle swings inward. A new set of four pictures shows the paddles at rest, left pressed, right pressed and squeezed.
+- **Paddle on the main screen** (tester feedback) — The key at the bottom of the main screen can now be a pair of paddles instead of a straight key. The card is renamed **Main Screen Touch Keyer** (Settings → Inputs, below the Fullscreen Touch Keyer) and has the same choices: Touch Mode (Straight Key or Paddle), **Reverse Paddles** and **Paddle Mode** (Iambic A and B, Ultimatic, Single Lever). The picture is split exactly in the middle: the left half sends dots and the right half dashes (swapped by Reverse Paddles), and each pressed paddle swings inward. A new set of four pictures shows the paddles at rest, left pressed, right pressed and squeezed.
 - **Setup Wizard** — The main screen touch keyer now appears in the same guides as the fullscreen touch keyer, with the same levels: **Key and see the text** (a new "Main screen touch keyer" choice with its own pages for mode, paddle behaviour, name and colour) and **Practice sending Morse** (touch mode on touch screens). From Intermediate level a new page picks which other inputs also move the on-screen key.
 - **Straight key / paddle toggle** — A round button in the top left corner of the main screen touch keyer area switches between the straight key and the paddles. Its picture shows the other choice, and the choice is saved at once without opening Settings.
 - **Animation from paddles** — "Also animate when these inputs key" (formerly "Also press down when these inputs key") follows the mode. With the paddles it offers keyboard, mouse, MIDI and serial paddles and the keyboard encoder; a dot moves the left paddle and a dash the right one, whatever Reverse Paddles is set to, and a squeeze moves both. The microphone straight key is offered only for the straight key.
@@ -804,7 +804,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- **Fullscreen Touch Keyer** — The Touch Keyer card, its wizard steps, the review labels and Help 4.3 are renamed to "Fullscreen Touch Keyer", and Help states plainly that it works only in the full-screen view, not on the main screen.
+- **Fullscreen Touch Keyer** (tester feedback) — The Touch Keyer card, its wizard steps, the review labels and Help 4.3 are renamed to "Fullscreen Touch Keyer", and Help states plainly that it works only in the full-screen view, not on the main screen.
 - **Help title** — It now reads just "Morse Code Studio"; the version is in Settings → Other → App Updates.
 - **Practice words** — Copy Practice no longer uses sexual, vulgar, violent or religious words.
 
