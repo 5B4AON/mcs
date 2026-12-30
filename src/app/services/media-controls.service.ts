@@ -6,6 +6,8 @@ import { Injectable, NgZone, computed, effect, inject, signal, untracked } from 
 import { Subject } from 'rxjs';
 import { AudioFileService } from './audio-file.service';
 import { AudioOutputService } from './audio-output.service';
+import { EbookService } from './ebook.service';
+import { MediaText, mediaTextFor } from './media-metadata';
 import { MorseEncoderService } from './morse-encoder.service';
 import { PracticeService } from './practice.service';
 import { MediaControl } from './settings-common';
@@ -88,6 +90,7 @@ export class MediaControlsService {
   private readonly encoder = inject(MorseEncoderService);
   private readonly audioFile = inject(AudioFileService);
   private readonly audioOut = inject(AudioOutputService);
+  private readonly ebook = inject(EbookService);
 
   /**
    * True while the app is doing what a press would stop: Copy practice playing, the encoder sending or an audio
@@ -95,6 +98,14 @@ export class MediaControlsService {
    */
   private readonly busy = computed(() =>
     this.practice.state() === 'playing' || this.encoder.isSending() || this.audioFile.playing());
+
+  /** What car displays, headsets and lock screens show; changes only when one of its lines does. */
+  private readonly mediaText = computed(
+    () => mediaTextFor(
+      this.settings.settings(),
+      this.ebook.info()?.name ?? '',
+      this.audioFile.loaded() ? this.audioFile.fileName() : null),
+    { equal: (a, b) => a.title === b.title && a.album === b.album && a.artist === b.artist });
 
   private readonly keyHandler = (e: KeyboardEvent) => this.onKey(e);
   /** A browser starts media only after a user gesture, so a start that was refused is retried on the next one. */
@@ -131,6 +142,10 @@ export class MediaControlsService {
     effect(() => {
       const busy = this.busy();
       untracked(() => this.alignToApp(busy));
+    });
+    effect(() => {
+      const text = this.mediaText();
+      untracked(() => this.showMediaText(text));
     });
     effect(() => {
       const s = this.settings.settings();
@@ -264,6 +279,12 @@ export class MediaControlsService {
     }
   }
 
+  /** Writes the song title, album and artist while this service holds the media session. */
+  private showMediaText(text: MediaText): void {
+    if (!('mediaSession' in navigator) || !this.loopEl || !this.held()) return;
+    navigator.mediaSession.metadata = new MediaMetadata({ ...text });
+  }
+
   private startLoop(): void {
     if (!('mediaSession' in navigator)) return;
     if (!this.loopEl) {
@@ -286,7 +307,7 @@ export class MediaControlsService {
       }
       document.removeEventListener('pointerdown', this.gestureHandler, true);
       document.removeEventListener('keydown', this.gestureHandler, true);
-      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Morse Code Studio' });
+      this.showMediaText(this.mediaText());
       navigator.mediaSession.playbackState = 'playing';
       // The session exists now; an idle app leaves the sound paused (a moment later, so the session is registered first)
       setTimeout(() => { if (this.loopEl === el) this.alignToApp(this.busy()); }, 600);

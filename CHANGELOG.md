@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.38.0] - 2026-12-30
+
+### Added
+
+- **Song details on car displays and lock screens** — With Media Controls on, a Bluetooth car display, headset screen or lock screen now shows what the app is doing: the content as the song title (for example "Random Callsigns", "Koch Lesson 5: S", or the name of the loaded e-book or recording), the mode as the album ("Copy Practice") and "Morse Code Studio" as the artist. Before, only the app's name was shown.
+
 ## [2.37.2] - 2026-12-30
 
 ### Added
