@@ -71,33 +71,75 @@
     <div class="md-warning">{{ warning }}</div>
   }
 
-  @if (midiInputMappings.length > 0) {
-    <div class="md-field">
-      <span class="md-label">Relay from MIDI Input</span>
-      <span class="md-hint">
-        Choose inputs to relay through this output.
-        <app-help-link-button section="s8-4" label="Help: relaying from MIDI input" />
-      </span>
-      <div class="md-checkbox-row">
-        @for (input of midiInputMappings; track $index) {
-          @if (isInputCompatible(input)) {
+  <div class="md-field" role="group" [attr.aria-labelledby]="idPrefix + 'Inputs'">
+    <span class="md-label" [id]="idPrefix + 'Inputs'">Relay from other Inputs</span>
+    <span class="md-hint">
+      Tick the inputs to send to this output. Nothing else is sent.
+      <app-help-link-button section="midi-output-inputs" label="Help: relaying from other inputs" />
+    </span>
+    <div class="md-checkbox-row md-input-list">
+      @for (row of rows; track row.id) {
+        <div class="md-input-row" [class.md-input-off]="!row.available">
+          <label>
+            <input type="checkbox" [checked]="editInputs.includes(row.id)" (change)="toggleInput(row.id)">
+            <span>{{ rowLabel(row) }}</span>
+          </label>
+          @if (editMode === 'paddle' && row.paddle) {
             <label>
-              <input type="checkbox" [checked]="editRelayInputIndices.includes($index)"
-                     (change)="toggleRelayInput($index)">
-              {{ inputMappingLabel(input, $index) }}
+              <input type="checkbox" [checked]="editPassthrough.includes(row.id)" [disabled]="!editInputs.includes(row.id)"
+                     [attr.aria-label]="'Passthrough: ' + row.label" (change)="togglePassthrough(row.id)">
+              <span>Passthrough</span>
             </label>
           }
-        }
-        @if (editRelayInputIndices.length > 0) {
-          <label>
-            <input type="checkbox" [(ngModel)]="editRelaySuppressOtherInputs">
-            Suppress other inputs
-          </label>
-        }
-      </div>
-      @if (editRelayInputIndices.length > 0) {
-        <span class="md-hint">Only the relay sources above are sent. Other inputs are held back.</span>
+        </div>
       }
+    </div>
+    @if (sendsNothing) {
+      <div class="md-warning">No input is ticked, so this output sends nothing.</div>
+    }
+  </div>
+
+  @if (hasPassthrough) {
+    <div class="md-warning">
+      Passthrough sends the paddle to your external keyer at once, and the app cannot read that keyer's settings. Set the
+      same paddle mode on this input and the same Keyer speed in the app as on the external keyer, or the text shown here
+      may differ from what is sent.
+      <app-help-link-button section="midi-output-keyer" label="Help: matching the external keyer" />
+    </div>
+  }
+
+  @if (ownKeyerSettings) {
+    <div class="md-field">
+      <label class="md-label" [for]="idPrefix + 'PaddleMode'">External keyer: Paddle Mode</label>
+      <div style="display: flex; align-items: center">
+        <select style="flex: 1" [id]="idPrefix + 'PaddleMode'" class="md-select" [(ngModel)]="editPaddleMode">
+          @for (mode of paddleModes; track mode) {
+            <option [value]="mode">{{ paddleModeLabels[mode] }}</option>
+          }
+        </select>
+        <app-help-link-button section="paddle-modes" />
+      </div>
+    </div>
+
+    <div class="md-field">
+      <span class="md-label">External keyer: Speed {{ editWpm }} WPM</span>
+      <app-stepper [value]="editWpm" [min]="minWpm" [max]="maxWpm" label="external keyer speed in WPM"
+                   (valueChange)="editWpm = $event" />
+      <span class="md-hint">
+        Letters are sent as paddle presses timed for this mode and speed, and there is no feedback from the keyer. Set
+        both exactly as on it. The Encoder and Keyer speeds do not change this one.
+        <app-help-link-button section="midi-output-keyer" label="Help: matching the external keyer" />
+      </span>
+    </div>
+
+    <div class="md-field">
+      <span class="md-label">Word gap {{ editWordGap }} dits</span>
+      <app-stepper [value]="editWordGap" [min]="minWordGap" [max]="maxWordGap" label="word gap in dits"
+                   (valueChange)="editWordGap = $event" />
+      <span class="md-hint">
+        The standard is 7. Raise it if the external keyer runs words together.
+        <app-help-link-button section="midi-output-word-gap" label="Help: word gap" />
+      </span>
     </div>
   }
 

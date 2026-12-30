@@ -4,8 +4,9 @@
 
 import { resolveMidiPort } from '../../../services/midi-device-match';
 import { Component, Input, inject } from '@angular/core';
-import { MidiOutputMapping } from './midi-output-item.model';
+import { MidiOutputMapping, newMidiOutputMapping } from './midi-output-item.model';
 import { MidiOutputService } from '../../../services/midi-output.service';
+import { effectiveInputs } from '../../../services/midi-output-inputs';
 import { ViewportService } from '../../../services/viewport.service';
 import { MidiOutputEditModalComponent, MidiOutputEditSaveEvent } from '../../settings-modal/midi-output-edit-modal/midi-output-edit-modal.component';
 import { ItemShellComponent } from '../item-shell/item-shell.component';
@@ -18,7 +19,8 @@ import { MappingListComponent } from '../mapping/mapping-list/mapping-list.compo
  *
  * Displays a table of MIDI output mappings (straight key / paddle),
  * with add/edit/delete support via the MIDI output edit modal.
- * Each mapping has its own device, channel, mode, and note assignments.
+ * Each mapping has its own device, channel, mode, notes, ticked inputs and
+ * (Paddle) keyer mode and speed; one with no ticked input is pointed out.
  * The override-WPM option is at the item level. In a wizard step only the
  * master switch and the override option are shown: the mappings are edited
  * on their own pages (repeat step). Starting/stopping MIDI output and
@@ -47,11 +49,7 @@ export class MidiOutputItemComponent {
   editIndex = -1;
 
   /** Scratch copy of the mapping passed to the edit modal */
-  editMapping: MidiOutputMapping = {
-    enabled: true, deviceId: '', channel: 1,
-    forward: 'tx', mode: 'straightKey', value: 80, dahValue: -1, relayInputIndices: [],
-    relaySuppressOtherInputs: false,
-  };
+  editMapping: MidiOutputMapping = newMidiOutputMapping();
 
   /** Whether the edit modal is visible */
   showEditModal = false;
@@ -93,11 +91,7 @@ export class MidiOutputItemComponent {
   /** Open the edit modal for a new mapping */
   addMapping(): void {
     this.editIndex = -1;
-    this.editMapping = {
-      enabled: true, deviceId: '', channel: 1,
-      forward: 'tx', mode: 'straightKey', value: 80, dahValue: -1, relayInputIndices: [],
-      relaySuppressOtherInputs: false,
-    };
+    this.editMapping = newMidiOutputMapping();
     this.showEditModal = true;
     this.ensureDevicesEnumerated();
   }
@@ -106,29 +100,9 @@ export class MidiOutputItemComponent {
   onEditSaved(event: MidiOutputEditSaveEvent): void {
     const mappings = [...this.s().midiOutputMappings];
     if (this.editIndex >= 0) {
-      mappings[this.editIndex] = {
-        ...mappings[this.editIndex],
-        deviceId: event.deviceId,
-        channel: event.channel,
-        forward: event.forward,
-        mode: event.mode,
-        value: event.value,
-        dahValue: event.dahValue,
-        relayInputIndices: event.relayInputIndices,
-        relaySuppressOtherInputs: event.relaySuppressOtherInputs,
-      };
+      mappings[this.editIndex] = { ...mappings[this.editIndex], ...event };
     } else {
-      mappings.push({
-        enabled: true,
-        deviceId: event.deviceId,
-        channel: event.channel,
-        forward: event.forward,
-        mode: event.mode,
-        value: event.value,
-        dahValue: event.dahValue,
-        relayInputIndices: event.relayInputIndices,
-        relaySuppressOtherInputs: event.relaySuppressOtherInputs,
-      });
+      mappings.push({ enabled: true, ...event });
     }
     this.scope.update({ midiOutputMappings: mappings });
     this.showEditModal = false;
@@ -152,6 +126,17 @@ export class MidiOutputItemComponent {
   /** Short row summary: the MIDI note number, or dit|dah for a paddle (device and channel are in the editor) */
   mappingSummary(m: MidiOutputMapping): string {
     return m.mode === 'straightKey' ? String(m.value) : `${m.value}|${m.dahValue}`;
+  }
+
+  /** Whether a mapping has no ticked input that can send anything through it */
+  sendsNothing(m: MidiOutputMapping): boolean {
+    return !effectiveInputs(this.s(), m).length;
+  }
+
+  /** The numbers of the switched-on mappings that send nothing, e.g. "1 and 3"; '' when there are none */
+  silentMappings(): string {
+    const numbers = this.s().midiOutputMappings.flatMap((m, i) => m.enabled && this.sendsNothing(m) ? [`${i + 1}`] : []);
+    return numbers.length > 1 ? `${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}` : numbers.join('');
   }
 
   /** Get a device display name for a mapping */

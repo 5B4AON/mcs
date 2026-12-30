@@ -10,6 +10,7 @@ import { EbookService } from './ebook.service';
 import { erasingProsigns, joinPhrases } from './prosign-erase';
 import { SettingsService } from './settings.service';
 import { cwDecoderOn } from './cw-decoder-state';
+import { midiOutputSends } from './midi-output-inputs';
 import { ViewportService } from './viewport.service';
 
 /** An audio format a person may know by name, and how to ask the browser whether it can play it */
@@ -296,7 +297,7 @@ export class AudioFileService {
     if (s.cwOutputPipeline !== 'full') return true;
     const outputs: string[] = [];
     if (s.winkeyerEnabled) outputs.push('WinKeyer');
-    if (s.midiOutputEnabled) outputs.push('MIDI output');
+    if (midiOutputSends(s, ['cw'])) outputs.push('MIDI output');
     if (s.rtdbOutputEnabled) outputs.push('Firebase RTDB');
     if (!outputs.length) return true;
     return this.confirm.ask({

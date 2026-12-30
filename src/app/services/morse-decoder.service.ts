@@ -243,11 +243,15 @@ export class MorseDecoderService {
    * | Pipeline type                       | audio | serial | vibration | midi |
    * (the flashlight follows the vibration column)
    * |-------------------------------------|-------|--------|-----------|------|
-   * | Receive (mic, cwAudio, MIDI, Serial)|   ✓   |   ✗    |     ✓     |  ✗   |
-   * | Local keyer (keyboard/mouse/touch)  |   ✓   |   ✓    |     ✓     |  ✓   |
+   * | Receive (mic, cwAudio, MIDI, Serial)|   ✓   |   ✗    |     ✓     |  *   |
+   * | Local keyer (keyboard/mouse/touch)  |   ✓   |   ✓    |     ✓     |  *   |
+   *
+   * `*` MIDI output follows a key only through the mappings where the user
+   * ticked that input (`MidiOutputService.keyDown()`); the Audio and Video
+   * Decoder never key it live, their text is sent as characters.
    *
    * Receive pipelines (mic, cwAudio, MIDI straight/paddle, Serial
-   * straight/paddle) must NOT activate serial or MIDI output. Their
+   * straight/paddle) must NOT activate serial or MIDI output by themselves. Their
    * signals may originate from the same physical chain — serial output
    * keys the radio whose CW feeds back into the CW detector or mic,
    * MIDI output echoes on the common MIDI bus, and serial input pins
@@ -381,7 +385,7 @@ export class MorseDecoderService {
         pipeline.activatedOutputs.add('serial');
         this.serialOutput.keyDown(source);
       } else if (externalAllowed && pipeline.fromSerial) {
-        const idx = this.extractInputIndex(path, 'serial');
+        const idx = this.serialInputIndex(path);
         const outMappings = this.settings.settings().serialOutputMappings;
         if (idx !== undefined && this.hasRelayOutput(outMappings, idx, source)) {
           pipeline.activatedOutputs.add('serial');
@@ -389,20 +393,10 @@ export class MorseDecoderService {
         }
       }
 
-      // MIDI output: local keyer pipelines only.
-      // Receive pipelines must not echo onto the MIDI bus or radio chain.
-      // Exception: when the user has enabled per-mapping relay from a
-      // specific MIDI input to specific MIDI output(s).
-      if (externalAllowed && !isReceive) {
+      // MIDI output: only the mappings where the user ticked this input. The
+      // service keeps track of which input holds which note.
+      if (externalAllowed && this.midiOutput.keyDown(path, source)) {
         pipeline.activatedOutputs.add('midi');
-        this.midiOutput.keyDown(source);
-      } else if (externalAllowed && pipeline.fromMidi) {
-        const idx = this.extractInputIndex(path, 'midi');
-        const outMappings = this.settings.settings().midiOutputMappings;
-        if (idx !== undefined && this.hasRelayOutput(outMappings, idx, source)) {
-          pipeline.activatedOutputs.add('midi');
-          this.midiOutput.keyDown(source, idx);
-        }
       }
     }
   }
@@ -434,13 +428,17 @@ export class MorseDecoderService {
     const released = [...pipeline.activatedOutputs];
     pipeline.activatedOutputs.clear();
     for (const output of released) {
+      // Inputs can key different MIDI outputs, so each one releases its own notes
+      if (output === 'midi') {
+        this.midiOutput.keyUp(path);
+        continue;
+      }
       if (this.holders(output) > 0) continue;
       switch (output) {
         case 'audio': this.audioOutput.keyUp(); break;
         case 'serial': this.serialOutput.keyUp(); break;
         case 'vibration': this.vibrationOutput.keyUp(); break;
         case 'flashlight': this.flashlightOutput.keyUp(); break;
-        case 'midi': this.midiOutput.keyUp(); break;
       }
     }
     if (pipeline.externalTiming) return;
@@ -542,7 +540,7 @@ export class MorseDecoderService {
       this.serialOutput.keyUp();
       this.vibrationOutput.keyUp();
       this.flashlightOutput.keyUp();
-      this.midiOutput.keyUp();
+      this.midiOutput.releaseKeys();
     }
     this.rxCurrentPattern.set('');
     this.txCurrentPattern.set('');
@@ -779,11 +777,9 @@ export class MorseDecoderService {
     this.estimatedWpmSignalForSource(source).set(Math.max(1, Math.min(60, wpm)));
   }
 
-  /** Extract the input mapping index from an InputPath string, e.g. 'midiStraightKey:2' → 2 */
-  private extractInputIndex(path: InputPath, prefix: 'midi' | 'serial'): number | undefined {
-    const m = path.match(prefix === 'midi'
-      ? /^midi(?:StraightKey|Paddle):(\d+)/
-      : /^serial(?:StraightKey|Paddle):(\d+)/);
+  /** The mapping index of a serial input path, e.g. 'serialStraightKey:2' → 2 */
+  private serialInputIndex(path: InputPath): number | undefined {
+    const m = path.match(/^serial(?:StraightKey|Paddle):(\d+)/);
     return m ? parseInt(m[1], 10) : undefined;
   }
 

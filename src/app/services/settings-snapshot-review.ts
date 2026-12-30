@@ -355,7 +355,7 @@ function cloneMidiInputMapping(mapping: MidiInputMapping): MidiInputMapping {
 }
 
 function cloneMidiOutputMapping(mapping: MidiOutputMapping): MidiOutputMapping {
-  return { ...mapping, relayInputIndices: [...mapping.relayInputIndices] };
+  return { ...mapping, inputs: [...mapping.inputs], passthroughInputs: [...mapping.passthroughInputs] };
 }
 
 function settingGroup(field: keyof PortableAppSettings): SettingChange['group'] {

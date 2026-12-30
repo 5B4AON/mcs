@@ -508,14 +508,10 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
           // Used both for loop detection exclusion and for output forwarding.
           const s = this.settings.settings();
           let isRelayEntry = false;
-          let midiRelayIndex: number | undefined;
           if (entry.fromMidi && entry.inputPath) {
             const m = entry.inputPath.match(/^midi(?:StraightKey|Paddle):(\d+)/);
             if (m) {
-              midiRelayIndex = parseInt(m[1], 10);
-              isRelayEntry = s.midiOutputMappings.some(
-                om => om.enabled && om.relayInputIndices.includes(midiRelayIndex!),
-              );
+              isRelayEntry = s.midiOutputMappings.some(om => om.enabled && om.inputs.includes(`midi:${m[1]}`));
             }
           } else if (entry.fromSerial && entry.inputPath) {
             const m = entry.inputPath.match(/^serial(?:StraightKey|Paddle):(\d+)/);
@@ -523,7 +519,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
               const serialRelayIndex = parseInt(m[1], 10);
               isRelayEntry = s.serialOutputMappings.some(
                 om => om.enabled && om.relayInputIndices.includes(serialRelayIndex),
-              );
+              ) || s.midiOutputMappings.some(om => om.enabled && om.inputs.includes(`serial:${serialRelayIndex}`));
             }
           }
 
@@ -544,30 +540,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
           // Forward to WinKeyer (all entries including RTDB-sourced)
           this.winkeyerOutput.forwardDecodedChar(entry.char, entry.type);
 
-          // Forward to MIDI output — skip chars that originated from MIDI input
-          // or serial input (prevents echo loops), unless the specific input
-          // mapping is configured as a relay source in at least one output
-          // mapping's relayInputIndices.
-          // Local keyer pipelines (keyboard, mouse, touch) already fire
-          // straight-key notes in real-time via keyDown/keyUp, so pass
-          // paddleOnly=true for those (and for MIDI relay entries whose
-          // straight-key notes are already fired via the decoder) to avoid
-          // double-firing straight-key mappings while still driving
-          // paddle-mode mappings through the character path.
-          {
-            const midiAllowed = !entry.fromMidi || isRelayEntry;
-            const serialAllowed = !entry.fromSerial;
-            if (midiAllowed && serialAllowed) {
-              const isLocalKeyer = entry.inputPath &&
-                (entry.inputPath === 'keyboardStraightKey' || entry.inputPath.startsWith('keyboardPaddle') ||
-                 entry.inputPath === 'mouseStraightKey' || entry.inputPath === 'mousePaddle' ||
-                 entry.inputPath === 'touchStraightKey' || entry.inputPath === 'touchPaddle' ||
-                 entry.inputPath === 'micBiasStraightKey');
-              // MIDI relay entries already have real-time keyDown/keyUp for straight-key notes
-              const paddleOnly = !!isLocalKeyer || !!entry.fromMidi;
-              this.midiOutput.forwardDecodedChar(entry.char, entry.type, entry.wpm, paddleOnly, isRelayEntry);
-            }
-          }
+          // Forward to MIDI output: each mapping sends only the inputs ticked in it, and leaves out the keys
+          // it already followed live (straight keys, passed-through paddles)
+          this.midiOutput.forwardChar(entry.char, entry.type, entry, entry.wpm);
 
           // Forward to RTDB output only for non-RTDB chars (prevent echo),
           // unless the user has enabled relay AND input/output use different
@@ -2375,7 +2350,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     if (s.midiOutputEnabled) {
       s.midiOutputMappings.forEach((mapping, index) => {
-        if (mapping.enabled && matchesSource(mapping.forward)) {
+        if (mapping.enabled && matchesSource(mapping.forward) && mapping.inputs.includes('encoder')) {
           const device = this.midiOutput.midiOutputs().find(output => output.id === mapping.deviceId)?.name
             || mapping.deviceId
             || this.midiOutput.midiOutputs()[0]?.name

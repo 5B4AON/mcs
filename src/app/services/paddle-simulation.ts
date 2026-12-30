@@ -118,8 +118,15 @@ export function simulatePaddleKeyer(mode: PaddleMode, steps: PaddleContactStep[]
  *
  * Every plan is played through `simulatePaddleKeyer()` first and the next idea is tried when it would not
  * send the same dots and dashes, so what is drawn is what that keyer really does.
+ *
+ * `target` says who works from the plan. `picture` (the animated paddle) moves like a hand. `keyer` (MIDI output)
+ * drives a real keyer that runs on its own clock and may look at the contacts at any moment between the end of an
+ * element and the start of the next, so every change is made in the middle of an element, as far as possible from
+ * both: the next paddle closes there, and the last one opens before its last element has ended.
  */
-export function planPaddleContacts(morse: string, mode: PaddleMode, timings: PaddleTimings): PaddleContactStep[] {
+export function planPaddleContacts(
+  morse: string, mode: PaddleMode, timings: PaddleTimings, target: 'picture' | 'keyer' = 'picture',
+): PaddleContactStep[] {
   const n = morse.length;
   if (n === 0) return [];
   const sides: Side[] = Array.from(morse, c => (c === '.' ? 'dit' : 'dah'));
@@ -134,6 +141,9 @@ export function planPaddleContacts(morse: string, mode: PaddleMode, timings: Pad
   const end = (i: number) => start[i] + dur[i];
   const window = (i: number) => dur[i] + gap;
   const lead = Math.min(Math.max(timings.dit * 0.6, 50), 140);
+  const forKeyer = target === 'keyer';
+  /** When the last paddle opens */
+  const finalRelease = () => (forKeyer ? start[n - 1] + dur[n - 1] * 0.55 : end(n - 1) + gap * 0.2);
   const fullyAlternating = n >= 3 && sides.every((s, i) => i === 0 || s !== sides[i - 1]);
 
   const toSteps = (intervals: Interval[]): PaddleContactStep[] =>
@@ -152,13 +162,17 @@ export function planPaddleContacts(morse: string, mode: PaddleMode, timings: Pad
     });
     const intervals: Interval[] = [];
     // Presses and releases at a hand-over are filled in below
-    runs.forEach(run => intervals.push({ side: run.side, press: 0, release: end(run.last) + gap * 0.2 }));
+    runs.forEach(run => intervals.push({ side: run.side, press: 0, release: finalRelease() }));
     for (let j = 1; j < runs.length; j++) {
       const e = runs[j - 1].last;
       const w = window(e);
       const prev = intervals[j - 1];
       const cur = intervals[j];
-      if (style === 'overlap') {
+      if (forKeyer) {
+        // Both closed for half a dit, except on a single lever, which leaves one side before it reaches the other
+        cur.press = start[e] + dur[e] * (style === 'lever' ? 0.55 : 0.5);
+        prev.release = style === 'lever' ? start[e] + dur[e] * 0.4 : cur.press + gap * 0.5;
+      } else if (style === 'overlap') {
         cur.press = start[e] + w * 0.45;
         prev.release = cur.press + Math.min(lead, w * 0.3);
       } else if (style === 'ultimatic') {
@@ -175,12 +189,13 @@ export function planPaddleContacts(morse: string, mode: PaddleMode, timings: Pad
   /** All the way alternating: both paddles held, the first one leading by `lead` */
   const squeeze = (releaseEarly: boolean): Interval[] => {
     const leader = sides[0];
-    const followerPress = Math.min(lead, window(0) * 0.8);
+    const followerPress = forKeyer ? dur[0] * 0.5 : Math.min(lead, window(0) * 0.8);
     const lastIdx = n - 1;
     // A lets go during the last element; B during the one before it (it then adds the last one itself)
     const k = releaseEarly ? lastIdx - 1 : lastIdx;
     const first = start[k] + dur[k] * 0.35;
-    const second = Math.min(first + lead * 0.7, end(k) + gap * 0.5);
+    // A keyer may remember only what is closed late in the element, so in B the needed paddle stays to its end
+    const second = forKeyer ? (releaseEarly ? end(k) + gap * 0.2 : start[k] + dur[k] * 0.6) : Math.min(first + lead * 0.7, end(k) + gap * 0.5);
     const needed = sides[lastIdx];
     // The paddle that must not be closed during the last element goes first, the other one after it
     const firstToGo: Side = other(needed);
@@ -196,6 +211,12 @@ export function planPaddleContacts(morse: string, mode: PaddleMode, timings: Pad
   /** One odd element in the middle: the common paddle is held, the other tapped around the keyer's look */
   const holdAndTap = (k: number): Interval[] => {
     const holder = other(sides[k]);
+    if (forKeyer) {
+      return [
+        { side: holder, press: 0, release: finalRelease() },
+        { side: sides[k], press: start[k - 1] + dur[k - 1] * 0.5, release: start[k] + dur[k] * 0.4 },
+      ];
+    }
     const pick = start[k];
     const pre = Math.min(Math.max(timings.dit * 0.5, 25), window(k - 1) * 0.7);
     const post = Math.min(Math.max(timings.dit * 0.4, 25), window(k) - 5);

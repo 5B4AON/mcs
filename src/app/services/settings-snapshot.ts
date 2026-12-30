@@ -3,6 +3,7 @@
  */
 
 import { AppSettings, SETTINGS_FIELD_RULES } from './settings.service';
+import { upgradeMidiOutputMapping } from '../components/settings-items/midi-output/midi-output-item.model';
 
 export const SETTINGS_SNAPSHOT_MAX_BYTES = 1_048_576;
 
@@ -27,6 +28,7 @@ export type SettingsSnapshotValidation =
   | { valid: false; error: string };
 
 const ENUMS = SETTINGS_FIELD_RULES.enums;
+const PATTERNS = SETTINGS_FIELD_RULES.patterns;
 const COLOR_FIELDS = new Set(SETTINGS_FIELD_RULES.colors);
 const NUMBER_RANGES = SETTINGS_FIELD_RULES.ranges;
 const INTEGER_FIELDS = new Set(SETTINGS_FIELD_RULES.integers);
@@ -72,6 +74,11 @@ export function validatePortableSettings(
   const normalized = Object.fromEntries(
     portableFields(defaults).map(field => [field, value[field] ?? defaults[field]]),
   );
+  // Mappings saved before the output chose its own inputs have other fields
+  const midiOutputs = normalized['midiOutputMappings'];
+  if (Array.isArray(midiOutputs)) {
+    normalized['midiOutputMappings'] = midiOutputs.map(m => isRecord(m) ? upgradeMidiOutputMapping(m) : m);
+  }
   if (!matchesSettingsShape(normalized, defaults)) return null;
   return structuredClone(normalized) as PortableAppSettings;
 }
@@ -135,8 +142,9 @@ function matchesValue(value: unknown, template: unknown, path: string): boolean 
 
   if (Array.isArray(template)) {
     if (!Array.isArray(value)) return false;
-    // An empty default list of whole numbers (e.g. relay indices) has no entry to copy the type from
-    const itemTemplate = template[0] ?? (INTEGER_FIELDS.has(`${path}[]`) ? 0 : undefined);
+    // An empty default list of whole numbers (e.g. relay indices) or texts has no entry to copy the type from
+    const itemTemplate = template[0]
+      ?? (INTEGER_FIELDS.has(`${path}[]`) ? 0 : PATTERNS[`${path}[]`] ? '' : undefined);
     return itemTemplate === undefined
       ? value.length === 0
       : value.every(item => matchesValue(item, itemTemplate, `${path}[]`));
@@ -160,6 +168,10 @@ function matchesValue(value: unknown, template: unknown, path: string): boolean 
       && Number.isFinite(value)
       && (!INTEGER_FIELDS.has(path) || Number.isSafeInteger(value))
       && (!range || (value >= range[0] && value <= range[1]));
+  }
+
+  if (PATTERNS[path]) {
+    return typeof value === 'string' && PATTERNS[path].test(value);
   }
 
   if (COLOR_FIELDS.has(path)) {

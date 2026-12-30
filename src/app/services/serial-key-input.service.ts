@@ -7,6 +7,7 @@ import { Subject } from 'rxjs';
 import { SettingsService, InputPath } from './settings.service';
 import { PaddleMode } from './settings-common';
 import { SerialInputMapping, SerialInputPin } from '../components/settings-items/serial-input/serial-input-item.model';
+import { MidiOutputService } from './midi-output.service';
 import { MorseDecoderService } from './morse-decoder.service';
 import { SerialKeyOutputService } from './serial-key-output.service';
 import { timingsFromWpm } from '../morse-table';
@@ -169,7 +170,11 @@ export class SerialKeyInputService implements OnDestroy {
     private settings: SettingsService,
     private decoder: MorseDecoderService,
     private zone: NgZone,
+    midiOutput: MidiOutputService,
   ) {
+    // First subscriber: a passed-through paddle reaches the MIDI output before anything else reacts to it
+    this.paddleEvent$.subscribe(event => midiOutput.paddleContact(event));
+
     // Listen for newly connected serial devices for auto-reconnect
     if ('serial' in navigator) {
       navigator.serial.addEventListener('connect', this.onSerialConnect);
@@ -701,7 +706,7 @@ export class SerialKeyInputService implements OnDestroy {
     if (down && !ks.leftPaddleDown) {
       ks.leftPaddleDown = true;
       ks.ditMemory = true;
-      this.paddleContacts.set(`serialPaddle:${mappingIndex}`, 'dit', true);
+      this.paddleContacts.set(`serialPaddle:${mappingIndex}`, 'dit', true, source);
       this.startMappingKeyer(mappingIndex, paddleMode);
     } else if (!down) {
       ks.leftPaddleDown = false;
@@ -716,7 +721,7 @@ export class SerialKeyInputService implements OnDestroy {
     if (down && !ks.rightPaddleDown) {
       ks.rightPaddleDown = true;
       ks.dahMemory = true;
-      this.paddleContacts.set(`serialPaddle:${mappingIndex}`, 'dah', true);
+      this.paddleContacts.set(`serialPaddle:${mappingIndex}`, 'dah', true, source);
       this.startMappingKeyer(mappingIndex, paddleMode);
     } else if (!down) {
       ks.rightPaddleDown = false;

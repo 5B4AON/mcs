@@ -7,9 +7,11 @@ import { SerialInputMapping } from '../serial-input/serial-input-item.model';
 import { SerialOutputMapping } from '../serial-output/serial-output-item.model';
 import { KeyboardInputMapping } from '../keyboard-keyer/keyboard-keyer-item.model';
 import { MidiInputMapping } from '../midi-input/midi-input-item.model';
-import { MidiOutputMapping } from '../midi-output/midi-output-item.model';
+import { MidiOutputMapping, newMidiOutputMapping, PADDLE_MODE_LABELS } from '../midi-output/midi-output-item.model';
 import { midiNoteName } from '../../../services/midi-input.service';
 import { midiOutputNoteName } from '../../../services/midi-output.service';
+import { effectiveInputs, usesOwnKeyerSettings, withoutInputMapping } from '../../../services/midi-output-inputs';
+import { midiOutputInputRows } from '../midi-output/midi-output-input-rows';
 import { ItemDescriptor } from '../item-descriptor';
 import { formatKeyCode } from './keyboard-mapping-editor/keyboard-mapping-editor.component';
 import { KeyboardShortcut, SHORTCUT_ACTION_LABELS } from '../keyboard-shortcuts/keyboard-shortcuts-item.model';
@@ -43,10 +45,11 @@ export interface MappingKind {
 /** Descriptor shared by all mapping kinds: the list is the unit of change. */
 function listDescriptor(
   id: string, list: keyof AppSettings, label: string, summary: (m: unknown) => string,
+  inSettings: (m: unknown, settings: AppSettings) => string = summary,
 ): ItemDescriptor {
   const describe = (settings: AppSettings) => {
     const items = settings[list] as unknown[];
-    return items.length ? items.map(summary).join('; ') : 'none';
+    return items.length ? items.map(m => inSettings(m, settings)).join('; ') : 'none';
   };
   return {
     id,
@@ -99,6 +102,16 @@ const midiOutputSummary = (raw: unknown): string => {
   const notes = m.mode === 'paddle' ? `${note(m.value)} / ${note(m.dahValue)}` : note(m.value);
   const fwd = m.forward === 'both' ? 'RX/TX' : m.forward.toUpperCase();
   return `${m.mode === 'paddle' ? 'Paddle' : 'Straight'} ${notes}, ch ${m.channel} (${fwd})`;
+};
+
+/** For the review: also what is sent, and the keyer settings where they are used */
+const midiOutputReview = (raw: unknown, settings: AppSettings): string => {
+  const m = raw as MidiOutputMapping;
+  const sent = effectiveInputs(settings, m);
+  const names = midiOutputInputRows(settings).filter(row => sent.includes(row.id))
+    .map(row => row.label + (m.mode === 'paddle' && row.paddle && m.passthroughInputs.includes(row.id) ? ' (passthrough)' : ''));
+  const keyer = usesOwnKeyerSettings(settings, m) ? `, ${PADDLE_MODE_LABELS[m.paddleMode]} at ${m.wpm} WPM, word gap ${m.wordGap} dits` : '';
+  return `${midiOutputSummary(m)}${keyer}, sends ${names.length ? names.join(', ') : 'nothing'}`;
 };
 
 const modeLabel = (mode: string) => (mode === 'paddle' ? 'Paddle' : 'Straight');
@@ -160,6 +173,9 @@ export const MAPPING_REGISTRY: Record<string, MappingKind> = {
     }),
     summary: keyboardSummary,
     rowSummary: keyboardRow,
+    onRemove: (settings, index) => ({
+      midiOutputMappings: withoutInputMapping(settings.midiOutputMappings, 'keyboard', index),
+    }),
     descriptor: listDescriptor(
       'keyboard-mapping-editor', 'keyboardInputMappings', 'Keyboard keys', keyboardSummary),
   },
@@ -175,12 +191,7 @@ export const MAPPING_REGISTRY: Record<string, MappingKind> = {
     rowSummary: midiInputRow,
     // Output mappings refer to inputs by position, so deleting one shifts them
     onRemove: (settings, index) => ({
-      midiOutputMappings: settings.midiOutputMappings.map(om => ({
-        ...om,
-        relayInputIndices: (om.relayInputIndices || [])
-          .filter(idx => idx !== index)
-          .map(idx => idx > index ? idx - 1 : idx),
-      })),
+      midiOutputMappings: withoutInputMapping(settings.midiOutputMappings, 'midi', index),
     }),
     descriptor: listDescriptor(
       'midi-input-mapping-editor', 'midiInputMappings', 'MIDI input mappings', midiInputSummary),
@@ -205,6 +216,7 @@ export const MAPPING_REGISTRY: Record<string, MappingKind> = {
           .filter(idx => idx !== index)
           .map(idx => idx > index ? idx - 1 : idx),
       })),
+      midiOutputMappings: withoutInputMapping(settings.midiOutputMappings, 'serial', index),
     }),
     descriptor: listDescriptor(
       'serial-input-mapping-editor', 'serialInputMappings', 'Serial input mappings', serialInputSummary),
@@ -226,15 +238,11 @@ export const MAPPING_REGISTRY: Record<string, MappingKind> = {
     id: 'midi-output-mapping-editor',
     list: 'midiOutputMappings',
     noun: 'MIDI output mapping',
-    create: (): MidiOutputMapping => ({
-      enabled: true, deviceId: '', channel: 1,
-      forward: 'tx', mode: 'straightKey', value: 80, dahValue: -1, relayInputIndices: [],
-      relaySuppressOtherInputs: false,
-    }),
+    create: newMidiOutputMapping,
     summary: midiOutputSummary,
     rowSummary: midiOutputRow,
     descriptor: listDescriptor(
-      'midi-output-mapping-editor', 'midiOutputMappings', 'MIDI output mappings', midiOutputSummary),
+      'midi-output-mapping-editor', 'midiOutputMappings', 'MIDI output mappings', midiOutputSummary, midiOutputReview),
   },
 };
 

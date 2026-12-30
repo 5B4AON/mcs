@@ -10,6 +10,7 @@ import { resolveMidiPort } from '../../../services/midi-device-match';
 import { Component, Input, computed, inject } from '@angular/core';
 import { SettingsService } from '../../../services/settings.service';
 import { DecoderSource } from '../../../services/settings-common';
+import { withoutInputMapping } from '../../../services/midi-output-inputs';
 import { DEFAULT_MIDI_PADDLE_MODE, MidiInputMapping } from './midi-input-item.model';
 import { MidiInputService } from '../../../services/midi-input.service';
 import { ViewportService } from '../../../services/viewport.service';
@@ -174,15 +175,8 @@ export class MidiInputItemComponent {
   removeMapping(index: number): void {
     if (index >= 0 && index < this.s().midiInputMappings.length) {
       const mappings = this.s().midiInputMappings.filter((_, i) => i !== index);
-      // Clean up relay references in output mappings: remove the deleted index
-      // and decrement any index greater than the deleted one.
-      const outputMappings = this.s().midiOutputMappings.map(om => ({
-        ...om,
-        relayInputIndices: (om.relayInputIndices || [])
-          .filter(idx => idx !== index)
-          .map(idx => idx > index ? idx - 1 : idx),
-      }));
-      this.scope.update({ midiInputMappings: mappings, midiOutputMappings: outputMappings });
+      // The output mappings refer to inputs by position
+      this.scope.update({ midiInputMappings: mappings, midiOutputMappings: withoutInputMapping(this.s().midiOutputMappings, 'midi', index) });
       this.reattach();
     }
   }

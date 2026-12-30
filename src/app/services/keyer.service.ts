@@ -7,6 +7,7 @@ import { Subject } from 'rxjs';
 import { SettingsService, InputPath } from './settings.service';
 import { PaddleMode } from './settings-common';
 import { KeyboardInputMapping } from '../components/settings-items/keyboard-keyer/keyboard-keyer-item.model';
+import { MidiOutputService } from './midi-output.service';
 import { MorseDecoderService } from './morse-decoder.service';
 import { timingsFromWpm } from '../morse-table';
 import { PaddleContacts } from './paddle-contacts';
@@ -127,7 +128,10 @@ export class KeyerService implements OnDestroy {
     private settings: SettingsService,
     private decoder: MorseDecoderService,
     private zone: NgZone,
+    midiOutput: MidiOutputService,
   ) {
+    // First subscriber: a passed-through paddle reaches the MIDI output before anything else reacts to it
+    this.paddleEvent$.subscribe(event => midiOutput.paddleContact(event));
     this.keydownHandler = (e: KeyboardEvent) => this.onKeyDown(e);
     this.keyupHandler = (e: KeyboardEvent) => this.onKeyUp(e);
     this.blurHandler = () => this.releaseAll();
@@ -293,7 +297,7 @@ export class KeyerService implements OnDestroy {
     if (down && !ks.leftPaddleDown) {
       ks.leftPaddleDown = true;
       ks.ditMemory = true;
-      this.paddleContacts.set(path, 'dit', true);
+      this.paddleContacts.set(path, 'dit', true, src);
       this.startKeyer(ks);
     } else if (!down) {
       ks.leftPaddleDown = false;
@@ -325,7 +329,7 @@ export class KeyerService implements OnDestroy {
     if (down && !ks.rightPaddleDown) {
       ks.rightPaddleDown = true;
       ks.dahMemory = true;
-      this.paddleContacts.set(path, 'dah', true);
+      this.paddleContacts.set(path, 'dah', true, src);
       this.startKeyer(ks);
     } else if (!down) {
       ks.rightPaddleDown = false;
@@ -536,7 +540,7 @@ export class KeyerService implements OnDestroy {
     if (ks.leftPaddleDown) return;
     ks.leftPaddleDown = true;
     ks.ditMemory = true;
-    this.paddleContacts.set(path, 'dit', true);
+    this.paddleContacts.set(path, 'dit', true, m.source);
     this.startKeyer(ks);
   }
 
@@ -554,7 +558,7 @@ export class KeyerService implements OnDestroy {
     if (ks.rightPaddleDown) return;
     ks.rightPaddleDown = true;
     ks.dahMemory = true;
-    this.paddleContacts.set(path, 'dah', true);
+    this.paddleContacts.set(path, 'dah', true, m.source);
     this.startKeyer(ks);
   }
 

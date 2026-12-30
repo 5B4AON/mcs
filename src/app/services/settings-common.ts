@@ -65,6 +65,8 @@ export type KeyInputMode = typeof KEY_INPUT_MODES[number];
 export interface SettingsFieldRules {
   /** Allowed string values */
   enums?: Record<string, readonly string[]>;
+  /** Text fields that must have a certain shape (also gives an empty default list of texts its entry type) */
+  patterns?: Record<string, RegExp>;
   /** Fields that must be hex colours (so a file cannot put arbitrary CSS into the display) */
   colors?: readonly string[];
   /** Allowed numeric ranges, inclusive */
@@ -77,8 +79,9 @@ export interface SettingsFieldRules {
 
 /** Combine the rules of several items into one lookup. */
 export function mergeFieldRules(...parts: SettingsFieldRules[]): Required<SettingsFieldRules> {
-  const merged = { enums: {}, colors: [], ranges: {}, integers: [], optional: [] } as {
+  const merged = { enums: {}, patterns: {}, colors: [], ranges: {}, integers: [], optional: [] } as {
     enums: Record<string, readonly string[]>;
+    patterns: Record<string, RegExp>;
     colors: string[];
     ranges: Record<string, readonly [number, number]>;
     integers: string[];
@@ -86,6 +89,7 @@ export function mergeFieldRules(...parts: SettingsFieldRules[]): Required<Settin
   };
   for (const part of parts) {
     Object.assign(merged.enums, part.enums);
+    Object.assign(merged.patterns, part.patterns);
     merged.colors.push(...part.colors ?? []);
     Object.assign(merged.ranges, part.ranges);
     merged.integers.push(...part.integers ?? []);

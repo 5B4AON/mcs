@@ -148,15 +148,6 @@ export class MidiInputService implements OnDestroy {
    */
   private keepAliveTimer: ReturnType<typeof setInterval> | null = null;
 
-  /**
-   * Timer that clears MIDI output break-in after a word-gap of silence
-   * from the remote party.  Reset on every MIDI input note-on; fires
-   * when no further input activity is detected within one word gap.
-   * @deprecated Break-in is no longer used — MIDI input during gaps is
-   * allowed since each input has its own decoder pipeline.
-   */
-  private breakInClearTimer: ReturnType<typeof setTimeout> | null = null;
-
   // ---- Independent MIDI paddle keyer state (per mapping) ----
   // Each MIDI paddle mapping gets its own iambic keyer so multiple
   // paddle mappings can operate simultaneously without shared state.
@@ -170,7 +161,10 @@ export class MidiInputService implements OnDestroy {
     private decoder: MorseDecoderService,
     private zone: NgZone,
     private midiOutput: MidiOutputService,
-  ) {}
+  ) {
+    // First subscriber: a passed-through paddle reaches the MIDI output before anything else reacts to it
+    this.paddleEvent$.subscribe(event => midiOutput.paddleContact(event));
+  }
 
   ngOnDestroy(): void {
     this.shutdown();
@@ -248,7 +242,6 @@ export class MidiInputService implements OnDestroy {
     if (!this.started) return;
     this.releaseAll();
     this.learnCallback = null;
-    this.cancelBreakInClear();
     this.clearKeepAlive();
 
     if (this.midiAccess) {
@@ -483,8 +476,8 @@ export class MidiInputService implements OnDestroy {
     // hardware simultaneously mirrors the signal on the input.
     //
     // The check is moved INTO the per-mapping loop so that input mappings
-    // that are explicitly configured as relay sources (referenced by at
-    // least one output mapping's relayInputIndices) bypass the isSending
+    // that are explicitly configured as relay sources (ticked in at least
+    // one output mapping's inputs) bypass the isSending
     // gate — the user has asserted those inputs are on separate hardware.
     //
     // Non-relay input mappings are still blanket-muted while ANY output
@@ -530,7 +523,7 @@ export class MidiInputService implements OnDestroy {
       // this input is a relay source for at least one output mapping.
       // Even when suppressed, register the note in activeNotes so the
       // matching note-off is handled correctly (prevents orphaned paddle state).
-      const suppressed = sending && !outputMappings.some(om => om.enabled && om.relayInputIndices?.includes(mi));
+      const suppressed = sending && !outputMappings.some(om => om.enabled && om.inputs.includes(`midi:${mi}`));
 
       if (mapping.mode === 'straightKey' && note === mapping.value) {
         this.activeNotes.set(noteKey, { action: 'straightKey', source: mapping.source, name: mapping.name || '', color: mapping.color || '', mappingIndex: mi, noteOnTime: performance.now(), suppressed });
@@ -560,28 +553,6 @@ export class MidiInputService implements OnDestroy {
           return;
         }
       }
-    }
-  }
-
-  /**
-   * Schedule clearing the break-in state after one word gap of silence.
-   * Resets on every call so that continued MIDI input activity keeps
-   * the output muted until the remote party truly stops.
-   */
-  private scheduleBreakInClear(): void {
-    this.cancelBreakInClear();
-    const timings = timingsFromWpm(this.settings.settings().encoderWpm);
-    this.breakInClearTimer = setTimeout(() => {
-      this.midiOutput.clearBreakIn();
-      this.breakInClearTimer = null;
-    }, timings.interWord);
-  }
-
-  /** Cancel any pending break-in clear timer. */
-  private cancelBreakInClear(): void {
-    if (this.breakInClearTimer) {
-      clearTimeout(this.breakInClearTimer);
-      this.breakInClearTimer = null;
     }
   }
 
@@ -669,7 +640,7 @@ export class MidiInputService implements OnDestroy {
       ks.leftPaddleDown = true;
       ks.leftPaddleDownTime = performance.now();
       ks.ditMemory = true;
-      this.paddleContacts.set(ks.path, 'dit', true);
+      this.paddleContacts.set(ks.path, 'dit', true, source);
       this.startMidiKeyer(ks);
     } else if (!down) {
       ks.leftPaddleDown = false;
@@ -685,7 +656,7 @@ export class MidiInputService implements OnDestroy {
       ks.rightPaddleDown = true;
       ks.rightPaddleDownTime = performance.now();
       ks.dahMemory = true;
-      this.paddleContacts.set(ks.path, 'dah', true);
+      this.paddleContacts.set(ks.path, 'dah', true, source);
       this.startMidiKeyer(ks);
     } else if (!down) {
       ks.rightPaddleDown = false;

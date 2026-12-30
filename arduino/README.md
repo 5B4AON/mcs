@@ -282,6 +282,7 @@ flowchart LR
 5. Upload the sketch.
 6. Wire your key/paddles to the input pins (see diagrams above).
 7. In Morse Code Studio, enable **MIDI Input** and/or **MIDI Output** in Settings and select the Arduino device.
+8. In each **MIDI Output** mapping, tick the inputs to send under **Relay from other Inputs**; nothing is sent from an input that is not ticked. If an external keyer is wired to the paddle outputs, set its paddle mode and speed in the Paddle mapping too.
 
 ---
 

@@ -623,7 +623,7 @@
 </div>
 
 <div class="example-box">
-  <div class="example-title">Full-duplex echo prevention &amp; break-in (QSK)</div>
+  <div class="example-title">Full-duplex echo prevention</div>
   <p>
     When MIDI input and output share the same bus or device, the app
     automatically prevents feedback loops at <strong>two independent
@@ -633,12 +633,8 @@
   <ul>
     <li><strong>Echo suppression</strong> &mdash; while a MIDI output note
         is physically held, all incoming note-on messages are treated as
-        loopback echoes and dropped.</li>
-    <li><strong>Break-in</strong> &mdash; when a valid (non-echo) MIDI
-        input note arrives, the entire MIDI output queue is flushed, held
-        notes are released, and output is muted. New characters from the
-        encoder are dropped until the remote party goes silent for a full
-        word gap, at which point output resumes automatically.</li>
+        loopback echoes and dropped, unless you ticked that MIDI input in
+        an output mapping.</li>
   </ul>
   <h4>2. Software-level: Decoder output routing</h4>
   <ul>
@@ -646,14 +642,13 @@
         events are tagged with <code>fromMidi</code> and classified as
         &ldquo;receive&rdquo; pipelines in the decoder. Receive pipelines
         activate <em>only</em> sidetone and vibration for monitoring.
-        They do <strong>not</strong> activate serial output or MIDI
-        output through the real-time keyDown/keyUp path. This prevents a
+        They do <strong>not</strong> activate serial output, and MIDI
+        output only where you tick the input (&sect;8.4). This prevents a
         software feedback loop where a MIDI key press would trigger the
         serial or MIDI output, which could then echo back.</li>
     <li><strong>Reverse-path tagging</strong> &mdash; characters decoded
-        from MIDI input carry a <code>fromMidi</code> tag and are never
-        forwarded back to MIDI output or serial output through the
-        character forwarding path.</li>
+        from MIDI input carry a <code>fromMidi</code> tag and are
+        forwarded to a MIDI output only where you tick that input.</li>
   </ul>
   <p>
     Together, these two layers ensure that MIDI input can safely coexist
@@ -935,16 +930,15 @@
         input events are tagged with <code>fromSerial</code> and classified
         as &ldquo;receive&rdquo; pipelines in the decoder. Receive
         pipelines activate <em>only</em> sidetone and vibration for
-        monitoring. They do <strong>not</strong> activate serial output
-        or MIDI output through the real-time keyDown/keyUp path. Without
+        monitoring. They activate serial or MIDI output only where you
+        choose that input in the output mapping. Without
         this, pressing a serial key would trigger the serial output
         (asserting DTR/RTS), creating an immediate software feedback
         loop &mdash; even when the hardware <code>isSending</code>
         muting would eventually suppress the echo.</li>
     <li><strong>Reverse-path tagging</strong> &mdash; characters decoded
-        from serial input carry a <code>fromSerial</code> tag and are
-        never forwarded back to MIDI output through the character
-        forwarding path. This prevents decoded serial input from echoing
+        from serial input go to a MIDI output only where you tick that
+        input (&sect;8.4). This prevents decoded serial input from echoing
         onto the MIDI bus.</li>
     <li><strong>Independent keyer</strong> &mdash; Serial Input has its
         own self-contained iambic keyer that calls the decoder directly,

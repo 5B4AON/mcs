@@ -631,6 +631,15 @@ select.midi-octave-select {
   border-left: 3px solid #486;
   border-radius: 2px;
 }
+.cw-hint-warn {
+  color: #da0;
+  border-left-color: #da0;
+}
+.midi-mapping-alert {
+  flex: none;
+  color: #da0;
+  font-weight: 700;
+}
 .cw-hint a {
   color: #8cf;
   text-decoration: underline;

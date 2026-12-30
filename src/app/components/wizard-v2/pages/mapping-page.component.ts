@@ -52,7 +52,6 @@ import { MidiOutputMappingEditorComponent } from '../../settings-items/mapping/m
       @case ('midi-output-mapping-editor') {
         <app-midi-output-mapping-editor [mapping]="asMidiOut()" [editIndex]="index"
                                         [allMappings]="asMidiOutList()"
-                                        [midiInputMappings]="scope.value().midiInputMappings"
                                         [midiDevices]="midiOutput.midiOutputs()" idPrefix="wzMidiOut"
                                         [showTestButton]="false" />
       }

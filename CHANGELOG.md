@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.37.2] - 2026-12-30
+
+### Added
+
+- **Passthrough for paddles on MIDI Output** — A Paddle mapping can send the contacts of a paddle to an external keyer the moment they open and close, while the app decodes the same paddle. Each paddle (keyboard, MIDI, serial, mouse, touch) has its own checkbox. Touching the paddle drops text waiting on that output. The app cannot read the external keyer's settings, so the paddle mode and Keyer speed must be matched by hand.
+- **External keyer settings on MIDI Output** — Each Paddle mapping has its own Paddle Mode (Iambic B, Iambic A, Ultimatic, Single Lever), speed (5–50 WPM) and word gap (7–10 dits, 8 at first), independent of the Encoder and Keyer speeds.
+
+### Changed
+
+- **MIDI Output sends only the inputs you tick** — "Relay from other Inputs" replaces "Relay from MIDI Input" and "Suppress other inputs", and lists every input: the Keyboard Encoder, each key and paddle, Firebase RTDB and the decoders. **Nothing is ticked at first, also in mappings saved before this version: open each MIDI Output mapping and tick its inputs, or it sends nothing.** Serial inputs can now be sent to MIDI Output as well.
+- **Paddle presses that suit an external keyer** — In Paddle mode, letters are now sent the way a hand works the paddles in the chosen mode, for example one held dit for H, one held dah for O and a squeeze for C in the iambic modes. Before, every dit and dah was a press of its own, which put external keyers out of step.
+- **Stopping the encoder** — A Paddle mapping finishes the letter it is sending and drops the rest.
+- **Override input WPM** — This MIDI Output option now applies to Straight Key mappings only.
+- **Help** — The MIDI Output section (8.4) is rewritten and explains why the external keyer's settings must match.
+
+### Fixed
+
+- **MIDI Output mappings kept apart** — An input ticked in one mapping no longer plays through other Paddle mappings, and a key releases only the notes it holds itself.
+
 ## [2.37.1] - 2026-12-26
 
 ### Changed

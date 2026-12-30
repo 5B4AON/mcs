@@ -3,9 +3,54 @@
  */
 
 import { resolveMidiPort } from './midi-device-match';
-import { Injectable, OnDestroy, NgZone, signal } from '@angular/core';
+import { Injectable, OnDestroy, NgZone, effect, signal, untracked } from '@angular/core';
 import { SettingsService } from './settings.service';
 import { MORSE_TABLE, timingsFromWpm, adjustGapTimings } from '../morse-table';
+import type { MidiOutputMapping } from '../components/settings-items/midi-output/midi-output-item.model';
+import { keyInputId } from './key-input-id';
+import { midiOutputInputId, passesThrough, takesInput } from './midi-output-inputs';
+import { planPaddleContacts } from './paddle-simulation';
+import type { PaddleContactEvent } from './paddle-contacts';
+import { SendPracticeGateService } from './send-practice-gate.service';
+import { LoopDetectionService } from './loop-detection.service';
+
+/** A character waiting to be sent through one mapping */
+interface QueuedChar {
+  char: string;
+  source: 'rx' | 'tx';
+  /** Id of the input it came from (see `midi-output-inputs.ts`) */
+  inputId: string;
+  /** Speed it arrived at (relay) */
+  wpm?: number;
+  /** When it should start (page clock, ms), from the encoder's timeline */
+  startAt?: number;
+  /** Taken back before it started */
+  dropped?: boolean;
+}
+
+/** What one mapping is sending. Every mapping has its own, because every external keyer runs at its own speed. */
+interface Lane {
+  queue: QueuedChar[];
+  /** The character taken from the queue: waiting for its start, or being sent */
+  current: QueuedChar | null;
+  running: boolean;
+  /** Where the next character may start (page clock, ms): the end of the last one with its gap */
+  nextStart: number;
+  /** Changes when what is being sent must stop between two contacts or elements */
+  cut: number;
+  /** Time of the last contact handed over for a letter that goes out contact by contact */
+  letterHandedTo: number | null;
+  /** Cuts the wait of a word gap short */
+  wakeGap: (() => void) | null;
+  /** Contacts of passed-through paddles that are closed now */
+  contacts: Set<string>;
+  /** Text is refused until then (page clock, ms): the paddle was used a moment ago */
+  mutedUntil: number;
+  /** Contacts are sent `tailShift` ms late until then, behind the last contacts of an interrupted letter */
+  tailEnd: number;
+  tailShift: number;
+  lastContactAt: number;
+}
 
 /**
  * MIDI note name lookup (scientific pitch notation).
@@ -55,28 +100,27 @@ export function noteOctave(note: number): number {
  * interfacing with the application.
  *
  * Multiple output mappings are supported, each targeting a specific MIDI
- * device, channel, note, and mode (straight key or paddle). Each enabled
- * mapping fires independently during playback.
+ * device, channel, note, and mode (straight key or paddle), and each listing
+ * the inputs it sends (`inputs`, see `midi-output-inputs.ts`); nothing else
+ * reaches it.
  *
- * Operation is character-based (like WinKeyer): decoded characters from any
- * input source are played back as individual morse elements using the encoder
- * WPM timing. Each element fires the straight key note plus the appropriate
- * dit or dah note simultaneously.
+ * **Straight Key** mappings send one note. Keys (keyboard, mouse, touch, MIDI,
+ * serial) are followed live through `keyDown()`/`keyUp()`; text (encoder,
+ * relay, decoders) is played element by element at its own speed.
  *
- * This design works for ALL input types:
- *  - Encoder typed text → forwarded directly from the encoder send loop
- *  - Keyer paddles → decoded character forwarded from app component effect
- *  - Straight key → decoded character forwarded from app component effect
- *  - Audio inputs → decoded character forwarded from app component effect
- *  - MIDI input → decoded character forwarded from app component effect
- *  - Firebase RTDB → decoded character forwarded from app component effect
+ * **Paddle** mappings send the dit and the dah contact of a paddle to an
+ * external keyer, which makes the elements itself. There is no feedback from
+ * that keyer, so what is sent must fit its mode and speed:
+ *  - *Passthrough* (`passthroughInputs`): `paddleContact()` sends the contacts
+ *    of a paddle as they open and close, while the app decodes the same paddle
+ *    in parallel. Using the paddle takes the output over from waiting text.
+ *  - Everything else is decoded first and each letter is keyed the way a hand
+ *    would in the mapping's own `paddleMode` and `wpm`
+ *    (`planPaddleContacts(..., 'keyer')`: H is one held dit, C a squeeze).
  *
  * MIDI access is independent of the audio start/stop lifecycle. It starts
  * when the user enables MIDI output and stays alive across audio restarts
  * and browser refreshes (Chrome remembers the grant).
- *
- * Each output mapping has a configurable MIDI note number (0-127) and
- * mode (straight key or paddle). Velocity is always 127.
  *
  * The service shares the same Web MIDI access obtained by MidiInputService.
  * It enumerates MIDI *output* ports and allows the user to select one.
@@ -126,93 +170,57 @@ export class MidiOutputService implements OnDestroy {
   private startingPromise: Promise<void> | null = null;
 
   /**
-   * Track currently held notes for proper release.
-   * Key: "note:channel" — value: { note, channel, output } so we can
-   * send the note-off on the correct port and channel even if settings
-   * change between note-on and note-off.
+   * Notes that are on, or handed over to go on, by output, channel and note, so they can be released on
+   * the right port even if the settings change meanwhile. `offHandedOver`: its note-off is already placed.
    */
-  private activeNotes = new Map<string, { note: number; channel: number; output: MIDIOutput; seq: number }>();
+  private activeNotes = new Map<string, {
+    note: number; channel: number; output: MIDIOutput; seq: number; at: number; offHandedOver: boolean;
+  }>();
 
   /** Numbers the note-ons, so a note-off that was placed ahead of time does not release a later note-on of the same note */
   private noteSeq = 0;
 
   /**
-   * Where the next character may start (page clock, ms) when it is not given a start time: the end of
-   * the last one, including its letter gap. Playing from it, instead of waiting with chained timers,
-   * keeps a burst of characters on an even rhythm.
+   * Notes held by keys and passed-through paddles, by output, channel and note, with everyone who holds them.
+   * A note goes off when its last holder lets go, so one key never releases a note another still holds.
    */
-  private nextStart = 0;
+  private holds = new Map<string, { note: number; channel: number; output: MIDIOutput; holders: Set<string> }>();
 
   /**
    * A note is placed this far ahead of its start (ms). Web MIDI delivers a message with a timestamp at that
    * time, which is exact, but a message that has been handed over cannot be taken back (Chrome has no
-   * `clear()`), so it is kept short: a break-in or a stop lets at most this and the element in hand finish.
+   * `clear()`), so it is kept short. A letter for an external keyer is handed over whole instead, unless a
+   * passed-through paddle may have to interrupt it.
    */
   private static readonly LEAD_MS = 40;
 
-  /**
-   * Track note keys activated by keyDown() (real-time straight-key path).
-   * keyUp() only releases these — not notes from the character playback queue.
-   * Without this separation, keyUp() would prematurely cut short paddle notes
-   * being played by the queue at a different (slower) WPM.
-   */
-  private realTimeNoteKeys = new Set<string>();
-
-  /** Character playback queue */
-  private charQueue: { char: string; source: 'rx' | 'tx'; wpm?: number; paddleOnly?: boolean; isFromRelay?: boolean; startAt?: number }[] = [];
-  private playing = false;
-  private abortPlayback = false;
-
-  /**
-   * True while break-in is active — MIDI output refuses new characters
-   * until the remote party stops (word-gap silence detected by MidiInputService).
-   */
-  private breakInActive = false;
-
-  /**
-   * Resolve function for the interruptible space sleep.
-   * When set, calling it cuts the word-gap sleep short so the next
-   * queued character can play immediately.
-   */
-  private spaceSleepResolve: (() => void) | null = null;
+  private readonly lanes = new Map<number, Lane>();
 
   /** Keep-alive timer — periodically refreshes output list */
   private keepAliveTimer: ReturnType<typeof setInterval> | null = null;
 
-  /**
-   * Full break-in: abort current playback, flush the queue, release held
-   * notes, and enter a muted state where `forwardDecodedChar` drops incoming
-   * characters. Call `clearBreakIn()` to resume normal operation.
-   *
-   * Called by MIDI input when a valid (non-echo) note-on arrives — the
-   * remote party is responding, so our output must yield immediately.
-   */
-  breakIn(): void {
-    this.breakInActive = true;
-    this.abortPlayback = true;
-    this.charQueue.length = 0;
-    if (this.spaceSleepResolve) {
-      this.spaceSleepResolve();
-      this.spaceSleepResolve = null;
-    }
-    this.releaseAll();
-  }
-
-  /**
-   * Clear the break-in state, allowing `forwardDecodedChar` to accept
-   * characters again.  Called by MidiInputService after a word-gap of
-   * silence from the remote party.
-   */
-  clearBreakIn(): void {
-    this.breakInActive = false;
-  }
-
   constructor(
     private settings: SettingsService,
     private zone: NgZone,
-  ) {}
+    private sendPracticeGate: SendPracticeGateService,
+    private loopDetection: LoopDetectionService,
+  ) {
+    // Lanes and held notes belong to a mapping by its position: start clean when the mappings change
+    let mappings = settings.settings().midiOutputMappings;
+    effect(() => {
+      const now = settings.settings().midiOutputMappings;
+      if (now === mappings) return;
+      mappings = now;
+      untracked(() => this.releaseAll());
+    });
+    // A note left on when the page goes away would keep the external keyer sending
+    window.addEventListener('pagehide', this.pageHideHandler);
+  }
+
+  private readonly pageHideHandler = (): void => this.releaseAll();
 
   ngOnDestroy(): void {
+    window.removeEventListener('pagehide', this.pageHideHandler);
     this.shutdown();
   }
 
@@ -262,26 +270,9 @@ export class MidiOutputService implements OnDestroy {
     }
   }
 
-  /** Soft stop — abort playback, release held notes, keep MIDI access alive */
-  stop(): void {
-    this.abortPlayback = true;
-    this.charQueue.length = 0;
-    if (this.spaceSleepResolve) {
-      this.spaceSleepResolve();
-      this.spaceSleepResolve = null;
-    }
-    this.releaseAll();
-  }
-
   /** Full shutdown — tear down everything including MIDI access */
   shutdown(): void {
     if (!this.started) return;
-    this.abortPlayback = true;
-    this.charQueue.length = 0;
-    if (this.spaceSleepResolve) {
-      this.spaceSleepResolve();
-      this.spaceSleepResolve = null;
-    }
     this.releaseAll();
     this.clearKeepAlive();
 
@@ -337,115 +328,174 @@ export class MidiOutputService implements OnDestroy {
     }
   }
 
-  // ---- Character-based forwarding (like WinKeyer) ----
+  // ---- Text and decoded characters ----
 
   /**
-   * Forward a decoded character to MIDI output.
+   * Send a character through every mapping that has its input ticked.
    *
-   * The character is enqueued and played back as individual morse elements
-   * (dits and dahs) using the encoder WPM timing. During each element the
-   * straight key note fires, plus the dit or dah note as appropriate.
+   * Keys are left out where they already went out by themselves: a Straight Key mapping follows them live
+   * (`keyDown()`), a passed-through paddle sends its contacts (`paddleContact()`).
    *
-   * Works for ALL input types: encoder text, keyer paddles, straight key,
-   * audio inputs, MIDI input, and Firebase RTDB.
-   *
-   * @param char       The decoded character (e.g. 'A', ' ')
-   * @param source     'rx' or 'tx' — checked against forward setting
-   * @param wpm        Optional WPM from the source (e.g. Firebase RTDB remote speed)
-   * @param paddleOnly When true, only paddle-mode mappings fire; straight-key
-   *                   mappings are skipped (they are already keyed in real-time
-   *                   via the keyDown/keyUp path for local keyer inputs).
-   * @param startAt    When the character should start sounding (page clock, ms), from the
-   *                   encoder's timeline; the notes are then placed at exact times from it.
-   *                   Without it the character follows the one before it.
+   * @param char     The character (e.g. 'A', ' ', '<SK>')
+   * @param source   'rx' or 'tx' — checked against each mapping's forward setting
+   * @param from     'encoder' for typed text and practice, else the decoded entry's input path or relay flag
+   * @param wpm      Speed the character arrived at (relay); used by Straight Key mappings only
+   * @param startAt  When it should start sounding (page clock, ms), from the encoder's timeline. Without it
+   *                 the character follows the one before it.
    */
-  forwardDecodedChar(char: string, source: 'rx' | 'tx', wpm?: number, paddleOnly = false, isFromRelay = false, startAt?: number): void {
+  forwardChar(
+    char: string, source: 'rx' | 'tx', from: 'encoder' | { inputPath?: string; fromRtdb?: boolean },
+    wpm?: number, startAt?: number,
+  ): void {
     if (!this.isActive()) return;
-    // During break-in the remote party has priority — drop outgoing chars.
-    if (this.breakInActive) return;
-    this.charQueue.push({ char, source, wpm, paddleOnly, isFromRelay, startAt });
-    // If we're sleeping through a word gap and a real character arrives,
-    // cut the sleep short so the new character plays immediately.
-    if (char !== ' ' && this.spaceSleepResolve) {
-      this.spaceSleepResolve();
-      this.spaceSleepResolve = null;
-    }
-    if (!this.playing) {
-      this.processCharQueue();
+    const inputId = from === 'encoder' ? from : midiOutputInputId(from);
+    if (!inputId) return;
+    const path = from === 'encoder' ? undefined : from.inputPath;
+    this.settings.settings().midiOutputMappings.forEach((mapping, index) => {
+      if (!takesInput(mapping, inputId, source)) return;
+      const sentLive = mapping.mode === 'straightKey' ? keyInputId(path) !== null : passesThrough(mapping, path);
+      if (sentLive) return;
+      const lane = this.laneOf(index);
+      // The paddle has the output: text that comes meanwhile is not sent
+      if (lane.contacts.size || performance.now() < lane.mutedUntil) return;
+      lane.queue.push({ char, source, inputId, wpm, startAt });
+      // If we're waiting through a word gap and a real character arrives, it plays immediately
+      if (char !== ' ') lane.wakeGap?.();
+      if (!lane.running) this.zone.runOutsideAngular(() => void this.processLane(lane, index));
+    });
+  }
+
+  /** The encoder was stopped or cleared: its text that has not started yet is not sent. A letter that has started is finished. */
+  dropEncoderText(): void {
+    for (const lane of this.lanes.values()) {
+      lane.queue = lane.queue.filter(entry => entry.inputId !== 'encoder');
+      if (lane.current?.inputId === 'encoder') lane.current.dropped = true;
     }
   }
 
-  private async processCharQueue(): Promise<void> {
-    if (this.playing) return;
-    this.playing = true;
-    this.abortPlayback = false;
+  private laneOf(index: number): Lane {
+    let lane = this.lanes.get(index);
+    if (!lane) {
+      lane = {
+        queue: [], current: null, running: false, nextStart: 0, cut: 0, letterHandedTo: null, wakeGap: null,
+        contacts: new Set(), mutedUntil: 0, tailEnd: 0, tailShift: 0, lastContactAt: 0,
+      };
+      this.lanes.set(index, lane);
+    }
+    return lane;
+  }
+
+  /** Drop everything a lane has waiting and stop what it is sending at the next contact or element */
+  private emptyLane(lane: Lane): void {
+    lane.queue = [];
+    if (lane.current) lane.current.dropped = true;
+    lane.cut++;
+    lane.nextStart = 0;
+    lane.wakeGap?.();
+  }
+
+  private async processLane(lane: Lane, index: number): Promise<void> {
+    lane.running = true;
     try {
-      while (this.charQueue.length > 0 && !this.abortPlayback) {
-        const entry = this.charQueue.shift()!;
-        await this.playCharElements(entry.char, entry.source, entry.wpm, entry.paddleOnly, entry.isFromRelay, entry.startAt);
+      while (lane.queue.length) {
+        const entry = lane.queue.shift()!;
+        const mapping = this.settings.settings().midiOutputMappings[index];
+        if (!mapping?.enabled || !this.isActive()) continue;
+        lane.current = entry;
+        if (mapping.mode === 'paddle') await this.sendToKeyer(lane, mapping, entry);
+        else await this.playElements(lane, mapping, entry);
       }
     } finally {
-      this.playing = false;
+      lane.current = null;
+      lane.running = false;
     }
   }
 
   /**
-   * Play a single character as MIDI note elements.
-   * Each dit/dah fires the straight key note + the element-specific note.
-   *
-   * Uses the provided remote WPM if available and the override setting is off;
-   * otherwise falls back to the local encoder WPM.
+   * Send one character to the external keyer of a Paddle mapping: the contacts a hand would make in the
+   * mapping's paddle mode and speed. The keyer makes the elements, so nothing here depends on the speed the
+   * character was typed or keyed at; when that is faster, the characters wait and none is lost.
    */
-  private async playCharElements(
-    char: string, source: 'rx' | 'tx', wpm?: number, paddleOnly = false, isFromRelay = false, startAt?: number,
-  ): Promise<void> {
-    const s0 = this.settings.settings();
-    const effectiveWpm = (wpm && !s0.midiOutputOverrideWpm) ? wpm : s0.encoderWpm;
-    const baseTimings = timingsFromWpm(effectiveWpm);
-    const timings = adjustGapTimings(baseTimings, effectiveWpm, source, s0);
+  private async sendToKeyer(lane: Lane, mapping: MidiOutputMapping, entry: QueuedChar): Promise<void> {
+    const timings = adjustGapTimings(timingsFromWpm(mapping.wpm), mapping.wpm, entry.source, this.settings.settings());
+    if (entry.char === ' ') {
+      // The mapping's own word gap, or a longer one from Farnsworth
+      const wordGap = Math.max(timings.interWord, mapping.wordGap * timings.dit);
+      lane.nextStart = Math.max(lane.nextStart, performance.now()) + wordGap - timings.interChar;
+      return;
+    }
+    const morse = MORSE_TABLE[entry.char];
+    if (!morse) return;
+
+    const planned = Math.max(entry.startAt ?? 0, lane.nextStart, performance.now() + 2);
+    await this.sleepUntil(planned - MidiOutputService.LEAD_MS);
+    if (entry.dropped) return;
+    const output = this.getOutputForDevice(mapping.deviceId);
+    if (!output) return;
+
+    const begin = Math.max(planned, performance.now() + 2);
+    const length = Array.from(morse).reduce(
+      (sum, element) => sum + (element === '.' ? timings.dit : timings.dah), (morse.length - 1) * timings.intraChar);
+    lane.nextStart = begin + length + timings.interChar;
+
+    // Handed over whole, the letter keeps its exact times even when the page is busy. Where a paddle may
+    // interrupt it, it goes contact by contact, because a message that was handed over cannot be taken back.
+    const interruptible = mapping.passthroughInputs.length > 0;
+    const cut = lane.cut;
+    const seqs = { dit: 0, dah: 0 };
+    for (const step of planPaddleContacts(morse, mapping.paddleMode, timings, 'keyer')) {
+      const at = begin + step.at;
+      if (interruptible) {
+        await this.sleepUntil(at - MidiOutputService.LEAD_MS);
+        if (lane.cut !== cut) return;
+        lane.letterHandedTo = at;
+      }
+      const note = step.side === 'dit' ? mapping.value : mapping.dahValue;
+      if (step.down) seqs[step.side] = this.sendNoteOn(note, 127, mapping.channel, output, at);
+      else this.sendNoteOff(note, mapping.channel, output, at, seqs[step.side]);
+    }
+  }
+
+  /**
+   * Play one character of text through a Straight Key mapping, one note per dit or dah.
+   *
+   * Uses the speed it arrived at if there is one and the override setting is off; otherwise the local
+   * encoder speed.
+   */
+  private async playElements(lane: Lane, mapping: MidiOutputMapping, entry: QueuedChar): Promise<void> {
+    const { char, source, wpm, startAt } = entry;
     const s = this.settings.settings();
-    const velocity = 127;
+    const effectiveWpm = (wpm && !s.midiOutputOverrideWpm) ? wpm : s.encoderWpm;
+    const timings = adjustGapTimings(timingsFromWpm(effectiveWpm), effectiveWpm, source, s);
 
     if (char === ' ') {
       // With a start time the encoder's timeline already holds the gap. Without one the gap is added to the
       // timeline, unless a real character arrives first: then that character plays as soon as the one before
       // it is done, as it always did.
       if (startAt === undefined) {
-        const gapEnd = Math.max(this.nextStart, performance.now()) + (timings.interWord - timings.interChar);
-        const whole = await this.interruptibleSleepMs(gapEnd - performance.now());
-        if (whole) this.nextStart = gapEnd;
+        const gapEnd = Math.max(lane.nextStart, performance.now()) + (timings.interWord - timings.interChar);
+        const whole = await this.waitGap(lane, gapEnd - performance.now());
+        if (whole) lane.nextStart = gapEnd;
       }
       return;
     }
 
     const morse = MORSE_TABLE[char];
-    if (!morse) return;
-
-    // Collect enabled mappings whose forward filter matches the source.
-    // When paddleOnly is set, skip straight-key mappings (they are already
-    // keyed in real-time via keyDown/keyUp for local keyer inputs).
-    // When not from a relay source, skip mappings with relaySuppressOtherInputs.
-    const enabledMappings = s.midiOutputMappings.filter(m =>
-      m.enabled && (m.forward === 'both' || m.forward === source)
-      && (!paddleOnly || m.mode === 'paddle')
-      && (isFromRelay || !m.relaySuppressOtherInputs)
-    );
+    if (!morse || mapping.value < 0) return;
+    const cut = lane.cut;
 
     // The character starts at the time it was given, or after the one before it; never in the past
     const now = performance.now();
-    let begin = Math.max(startAt ?? this.nextStart, now + 2);
+    let begin = Math.max(startAt ?? lane.nextStart, now + 2);
     let offset = 0;
 
     for (let i = 0; i < morse.length; i++) {
-      if (this.abortPlayback) return;
-
-      const element = morse[i];
-      const duration = element === '.' ? timings.dit : timings.dah;
+      const duration = morse[i] === '.' ? timings.dit : timings.dah;
 
       // Wake a little before the element is due and place its note-on and note-off at exact times
       let at = begin + offset;
       await this.sleepUntil(at - MidiOutputService.LEAD_MS);
-      if (this.abortPlayback) return;
+      if (lane.cut !== cut || (i === 0 && entry.dropped)) return;
       // The page stalled for longer than the lead: carry on from now, keeping the length of the element
       const late = performance.now() + 1 - at;
       if (late > 0) {
@@ -453,25 +503,17 @@ export class MidiOutputService implements OnDestroy {
         at += late;
       }
 
-      for (const mapping of enabledMappings) {
-        const output = this.getOutputForDevice(mapping.deviceId);
-        if (!output) continue;
-
-        // Straight key fires on every element; a paddle mapping has a dit note and a dah note
-        let note = -1;
-        if (mapping.mode === 'straightKey') note = mapping.value;
-        else if (element === '.') note = mapping.value;
-        else note = mapping.dahValue;
-        if (note < 0) continue;
-        const seq = this.sendNoteOn(note, velocity, mapping.channel, output, at);
-        this.sendNoteOff(note, mapping.channel, output, at + duration, seq);
+      const output = this.getOutputForDevice(mapping.deviceId);
+      if (output) {
+        const seq = this.sendNoteOn(mapping.value, 127, mapping.channel, output, at);
+        this.sendNoteOff(mapping.value, mapping.channel, output, at + duration, seq);
       }
 
       offset += duration + (i < morse.length - 1 ? timings.intraChar : 0);
     }
 
     // The next character that has no start time of its own follows this one's letter gap
-    this.nextStart = begin + offset + timings.interChar;
+    lane.nextStart = begin + offset + timings.interChar;
     if (startAt === undefined) await this.sleepUntil(begin + offset - MidiOutputService.LEAD_MS);
   }
 
@@ -479,78 +521,142 @@ export class MidiOutputService implements OnDestroy {
     return new Promise(resolve => setTimeout(resolve, Math.max(0, atMs - performance.now())));
   }
 
-  private sleepMs(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
-  }
-
   /**
-   * Sleep that can be resolved early by setting and calling spaceSleepResolve.
-   * Used for the word-gap pause so incoming characters cut it short.
+   * Wait for a word gap, unless `lane.wakeGap()` ends it because a character arrived.
    * Resolves true when the whole time passed, false when it was cut short.
    */
-  private interruptibleSleepMs(ms: number): Promise<boolean> {
+  private waitGap(lane: Lane, ms: number): Promise<boolean> {
     return new Promise<boolean>(resolve => {
       const timer = setTimeout(() => {
-        this.spaceSleepResolve = null;
+        lane.wakeGap = null;
         resolve(true);
       }, Math.max(0, ms));
-      this.spaceSleepResolve = () => {
+      lane.wakeGap = () => {
         clearTimeout(timer);
+        lane.wakeGap = null;
         resolve(false);
       };
     });
   }
 
-  // ---- Real-time keying (used by MorseDecoderService) ----
+  // ---- Keys and paddles, live ----
 
   /**
-   * Real-time key down — sends note-on on the straight key note.
+   * A key went down (a straight key, or an element of the app's own paddle keyer): send note-on through the
+   * Straight Key mappings that have this input ticked, in time with the sidetone.
    *
-   * Used by the decoder to key the radio in real-time when local keyer
-   * inputs (keyboard, mouse, touch) are active. This provides immediate
-   * radio keying that matches the sidetone timing exactly, unlike the
-   * character-based forwarding path which introduces decode delay.
-   *
-   * Not called for MIDI-originated inputs (fromMidi) to prevent echo loops,
-   * unless relay is enabled for the specific input-output pair.
-   *
-   * @param source            Signal source ('rx' or 'tx')
-   * @param relayInputIndex   When provided, only fire output mappings whose
-   *                          relayInputIndices includes this index.
+   * Called by MorseDecoderService. Returns whether any mapping sends it.
    */
-  keyDown(source: 'rx' | 'tx' = 'tx', relayInputIndex?: number): void {
-    if (!this.isActive()) return;
-    const s = this.settings.settings();
-    const velocity = 127;
-    for (const mapping of s.midiOutputMappings) {
-      if (!mapping.enabled || mapping.mode !== 'straightKey') continue;
-      if (mapping.forward !== 'both' && mapping.forward !== source) continue;
-      if (relayInputIndex !== undefined && !mapping.relayInputIndices.includes(relayInputIndex)) continue;
-      if (relayInputIndex === undefined && mapping.relaySuppressOtherInputs) continue;
+  keyDown(path: string, source: 'rx' | 'tx'): boolean {
+    const inputId = keyInputId(path);
+    if (!inputId || !this.isActive()) return false;
+    let sent = false;
+    for (const mapping of this.settings.settings().midiOutputMappings) {
+      if (mapping.mode !== 'straightKey' || mapping.value < 0 || !takesInput(mapping, inputId, source)) continue;
       const output = this.getOutputForDevice(mapping.deviceId);
-      if (!output || mapping.value < 0) continue;
-      this.sendNoteOn(mapping.value, velocity, mapping.channel, output);
-      this.realTimeNoteKeys.add(`${mapping.value}:${mapping.channel}`);
+      if (!output) continue;
+      this.hold(path, mapping.value, mapping.channel, output);
+      sent = true;
     }
+    return sent;
+  }
+
+  /** The key of this input went up: release what it holds. Safe to call when it holds nothing. */
+  keyUp(path: string): void {
+    this.letGo(path);
+  }
+
+  /** Release what all keys hold (the decoder was cleared and will not report their key-up). Paddle contacts stay. */
+  releaseKeys(): void {
+    const contacts = new Set([...this.lanes.values()].flatMap(lane => [...lane.contacts]));
+    const keys = new Set([...this.holds.values()].flatMap(held => [...held.holders]).filter(h => !contacts.has(h)));
+    keys.forEach(key => this.letGo(key));
   }
 
   /**
-   * Real-time key up — sends note-off on the straight key note.
-   *
-   * Counterpart to keyDown(). Safe to call even when no note is active;
-   * the method checks activeNotes before sending.
+   * A paddle contact closed or opened: send it at once through the Paddle mappings that pass this paddle
+   * through. The keyer services call this before their own keyer reacts, so the external keyer never waits
+   * for the app. An opening contact is always honoured, whatever changed since it closed.
    */
-  keyUp(): void {
-    // Release only notes activated by keyDown() (real-time straight-key path).
-    // Notes from the character playback queue are managed by playCharElements()
-    // and must not be released here — they run at a potentially different WPM.
-    for (const key of this.realTimeNoteKeys) {
-      const info = this.activeNotes.get(key);
-      if (info) {
-        this.sendNoteOff(info.note, info.channel, info.output);
+  paddleContact(event: PaddleContactEvent): void {
+    const { inputPath, element } = event;
+    const holder = (index: number) => `${index}|${inputPath}|${element}`;
+
+    if (!event.down) {
+      for (const [index, lane] of this.lanes) {
+        if (!lane.contacts.delete(holder(index))) continue;
+        this.letGo(holder(index), this.contactTime(lane));
+        // Text may use the output again after a word gap without the paddle
+        if (!lane.contacts.size) {
+          lane.mutedUntil = performance.now() + timingsFromWpm(this.settings.settings().keyerWpm).interWord;
+        }
       }
+      return;
     }
-    this.realTimeNoteKeys.clear();
+
+    const inputId = keyInputId(inputPath);
+    const source = event.source;
+    if (!inputId || !source || !this.isActive()) return;
+    // The same limits as every other key: practice on this device only, and a detected feedback loop
+    if (this.sendPracticeGate.blocked() || this.loopDetection.isSuppressed) return;
+    this.settings.settings().midiOutputMappings.forEach((mapping, index) => {
+      if (!passesThrough(mapping, inputPath) || !takesInput(mapping, inputId, source)) return;
+      const note = element === 'dit' ? mapping.value : mapping.dahValue;
+      const output = this.getOutputForDevice(mapping.deviceId);
+      if (!output || note < 0) return;
+      const lane = this.laneOf(index);
+      this.interruptText(lane, mapping, output);
+      lane.contacts.add(holder(index));
+      this.hold(holder(index), note, mapping.channel, output, this.contactTime(lane));
+    });
+  }
+
+  /** The paddle takes the output over: waiting text is dropped and a letter that is being keyed stops. */
+  private interruptText(lane: Lane, mapping: MidiOutputMapping, output: MIDIOutput): void {
+    this.emptyLane(lane);
+    const handedTo = lane.letterHandedTo;
+    if (handedTo === null) return;
+    lane.letterHandedTo = null;
+    const now = performance.now();
+    const closed = [mapping.value, mapping.dahValue].flatMap(note => {
+      const active = this.activeNotes.get(this.noteKey(note, mapping.channel, output));
+      return active ? [active] : [];
+    });
+    if (!closed.length && handedTo <= now) return;
+    // Contacts already handed over come first (up to LEAD_MS), then both contacts open, then the paddle
+    const openAt = Math.max(now, handedTo + 1);
+    closed.forEach(({ note, seq }) => this.sendNoteOff(note, mapping.channel, output, openAt, seq));
+    lane.tailEnd = openAt + 1;
+    lane.tailShift = lane.tailEnd - now;
+  }
+
+  /** When to send a contact that changes now: at once (undefined), or after the tail of an interrupted letter */
+  private contactTime(lane: Lane): number | undefined {
+    const now = performance.now();
+    const at = Math.max(now < lane.tailEnd ? now + lane.tailShift : now, lane.lastContactAt);
+    lane.lastContactAt = at;
+    return at > now ? at : undefined;
+  }
+
+  /** `holder` (an input path or a paddle contact) holds a note: it goes on with its first holder */
+  private hold(holder: string, note: number, channel: number, output: MIDIOutput, at?: number): void {
+    const key = this.noteKey(note, channel, output);
+    const held = this.holds.get(key);
+    if (held) {
+      held.holders.add(holder);
+      return;
+    }
+    this.holds.set(key, { note, channel, output, holders: new Set([holder]) });
+    this.sendNoteOn(note, 127, channel, output, at);
+  }
+
+  /** `holder` lets go of all its notes: each goes off with its last holder */
+  private letGo(holder: string, at?: number): void {
+    for (const [key, held] of this.holds) {
+      if (!held.holders.delete(holder) || held.holders.size) continue;
+      this.holds.delete(key);
+      this.sendNoteOff(held.note, held.channel, held.output, at, this.activeNotes.get(key)?.seq);
+    }
   }
 
   /**
@@ -567,15 +673,30 @@ export class MidiOutputService implements OnDestroy {
 
   // ---- Internal MIDI message methods ----
 
+  private noteKey(note: number, channel: number, output: MIDIOutput): string {
+    return `${output.id}:${channel}:${note}`;
+  }
+
+  /** Hand a message to the port. A port that went away must not break the key or keyer that is sending. */
+  private transmit(output: MIDIOutput, message: number[], at?: number): void {
+    try {
+      if (at === undefined) output.send(message);
+      else output.send(message, at);
+    } catch {
+      // Unplugged: the state-change handler updates the device list
+    }
+  }
+
   /** Send a note-on, now or (with `at`, the page clock in ms) at an exact time; returns its number for the matching note-off. */
   private sendNoteOn(note: number, velocity: number, channel: number, output: MIDIOutput, at?: number): number {
     if (note < 0 || note > 127) return 0;
     // MIDI note-on: 0x90 + channel (0-based)
     const status = 0x90 | ((channel - 1) & 0x0f);
-    if (at === undefined) output.send([status, note, velocity & 0x7f]);
-    else output.send([status, note, velocity & 0x7f], at);
+    this.transmit(output, [status, note, velocity & 0x7f], at);
     const seq = ++this.noteSeq;
-    this.activeNotes.set(`${note}:${channel}`, { note, channel, output, seq });
+    this.activeNotes.set(this.noteKey(note, channel, output), {
+      note, channel, output, seq, at: at ?? performance.now(), offHandedOver: false,
+    });
     // Cancel any pending holdoff — we are actively sending again
     if (this.isSendingHoldoff) {
       clearTimeout(this.isSendingHoldoff);
@@ -594,18 +715,21 @@ export class MidiOutputService implements OnDestroy {
     if (note < 0 || note > 127) return;
     // MIDI note-off: 0x80 + channel (0-based)
     const status = 0x80 | ((channel - 1) & 0x0f);
+    const key = this.noteKey(note, channel, output);
     if (at !== undefined && at > performance.now() + 1) {
-      output.send([status, note, 0], at);
-      setTimeout(() => this.noteReleased(note, channel, seq), at - performance.now());
+      this.transmit(output, [status, note, 0], at);
+      const active = this.activeNotes.get(key);
+      if (active && active.seq === seq) active.offHandedOver = true;
+      setTimeout(() => this.noteReleased(key, seq), at - performance.now());
       return;
     }
-    output.send([status, note, 0]);
-    this.noteReleased(note, channel);
+    // A time that has just come is still passed on: the note-on before it may have been placed at a time too
+    this.transmit(output, [status, note, 0], at);
+    this.noteReleased(key);
   }
 
   /** A note-off has taken effect: the note is no longer held, and the sending flag follows after its holdoff. */
-  private noteReleased(note: number, channel: number, seq?: number): void {
-    const key = `${note}:${channel}`;
+  private noteReleased(key: string, seq?: number): void {
     if (seq !== undefined && this.activeNotes.get(key)?.seq !== seq) {
       // A later note-on holds the note, or everything was released meanwhile
       if (this.activeNotes.has(key)) return;
@@ -635,11 +759,17 @@ export class MidiOutputService implements OnDestroy {
     return true;
   }
 
-  /** Release all currently held notes */
+  /** Forget all waiting text and release every note */
   private releaseAll(): void {
-    for (const [, info] of this.activeNotes) {
-      const status = 0x80 | ((info.channel - 1) & 0x0f);
-      info.output.send([status, info.note, 0]);
+    for (const lane of this.lanes.values()) this.emptyLane(lane);
+    this.lanes.clear();
+    this.holds.clear();
+    const now = performance.now();
+    for (const { note, channel, output, at, offHandedOver } of this.activeNotes.values()) {
+      const off = [0x80 | ((channel - 1) & 0x0f), note, 0];
+      this.transmit(output, off);
+      // A note-on that is placed but not due yet would come after this note-off
+      if (!offHandedOver && at > now) this.transmit(output, off, at + 1);
     }
     this.activeNotes.clear();
     // Immediate clear — no holdoff needed when explicitly releasing all

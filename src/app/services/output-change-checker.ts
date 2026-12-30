@@ -100,7 +100,7 @@ function activeExternalRoutes(
         type: 'MIDI radio keying',
         target: JSON.stringify([
           mapping.deviceId, mapping.channel, mapping.mode, mapping.value, mapping.dahValue,
-          mapping.forward, mapping.relayInputIndices, mapping.relaySuppressOtherInputs,
+          mapping.forward, mapping.inputs, mapping.passthroughInputs,
         ]),
         destination: `MIDI device ${mapping.deviceId || '(unspecified)'}, channel ${mapping.channel}, note ${mapping.value}${mapping.mode === 'paddle' ? ` / ${mapping.dahValue}` : ''}`,
         enabled: true,

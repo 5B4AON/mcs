@@ -4,6 +4,7 @@
 
 import { AppSettings } from '../../../services/settings.service';
 import { OutputForward } from '../../../services/settings-common';
+import { midiOutputSends } from '../../../services/midi-output-inputs';
 import { PracticeState } from '../../../services/practice.service';
 import { KOCH_LESSON_COUNT, KOCH_NEWEST_WEIGHT, kochNewChars, kochPool } from '../../../data/koch-lessons';
 import { MORSE_TABLE, adjustGapTimings, timingsFromWpm } from '../../../morse-table';
@@ -89,9 +90,7 @@ export function practiceExternalRouteNotice(settings: AppSettings): string | nul
   )) {
     routes.push('Serial');
   }
-  if (settings.midiOutputEnabled && settings.midiOutputMappings.some(mapping =>
-    mapping.enabled && !mapping.relaySuppressOtherInputs && matchesEncoderSource(mapping.forward)
-  )) {
+  if (midiOutputSends(settings, ['encoder'])) {
     routes.push('MIDI');
   }
   if (settings.winkeyerEnabled && settings.winkeyerPortIndex >= 0

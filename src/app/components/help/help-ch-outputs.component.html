@@ -90,7 +90,7 @@
 <p>
   Characters arriving from a <strong>relay-allowed</strong> input path are
   excluded from loop detection. An input path is relay-allowed when the
-  input mapping appears in at least one output mapping&rsquo;s
+  input mapping is ticked in at least one output mapping&rsquo;s
   <strong>Relay from&hellip;</strong> list (&sect;8.5 for Serial, &sect;8.4
   for MIDI). This means deliberately relayed traffic &mdash; e.g. a MIDI
   input on one device being replayed on a MIDI output on a different
@@ -162,14 +162,18 @@
 
 <p>
   The MIDI output sends <strong>note-on</strong> and <strong>note-off</strong>
-  messages to a MIDI device for each decoded character's morse elements.
-  Unlike the serial and audio outputs which key in real time with the input,
-  MIDI output is <strong>character-based</strong> &mdash; it receives decoded
-  characters and <em>plays them back</em> as individual dits and dahs using
-  the <strong>Encoder WPM</strong> timing setting. This is similar to how
-  WinKeyer output (&sect;8.6) works: the application sends characters, and
-  the output produces properly timed morse elements.
+  messages to a MIDI device, such as an Arduino that keys a transmitter. Each
+  mapping sends only the inputs you tick in it, in one of two modes:
 </p>
+<ul>
+  <li><strong>Straight Key</strong> &mdash; one note that is on while the key
+      is down. Use it for a radio&rsquo;s straight-key jack.</li>
+  <li><strong>Paddle</strong> &mdash; two notes, the dit and the dah contact of
+      a paddle. Use it for the paddle jack of an <strong>external
+      keyer</strong> (or a radio with a built-in one), which makes the dits and
+      dahs itself. Read <em>Matching the External Keyer</em> below before you
+      use it.</li>
+</ul>
 
 <h3>Multiple Mappings</h3>
 <p>
@@ -212,29 +216,110 @@
   devices or channels independently.
 </p>
 
-<h3>All Input Sources Supported</h3>
+<h3 id="midi-output-inputs">Relay from other Inputs</h3>
 <p>
-  MIDI output works with <strong>every input type</strong>:
+  Every mapping has its own list of inputs: the Keyboard Encoder, each key and
+  paddle you have set up (keyboard, MIDI, serial, mouse, touch, Mic Bias
+  Input), Firebase RTDB, and the Audio and Video Decoder.
+  <strong>Nothing is ticked at first, and an input that is not ticked is never
+  sent.</strong> A mapping with nothing ticked is marked with an amber
+  <strong>!</strong> in the card.
 </p>
 <ul>
-  <li><strong>Encoder (typed text)</strong> &mdash; Characters are forwarded
-      directly from the encoder send loop for real-time TX playback.</li>
-  <li><strong>Keyer paddles</strong> (keyboard, mouse, touch) &mdash;
-      Characters are decoded first, then forwarded and played back at
-      encoder WPM timing.</li>
-  <li><strong>Straight key</strong> (keyboard, mouse, touch) &mdash;
-      The operator's raw keying is decoded into characters, which are then
-      played back as clean dits and dahs at encoder WPM &mdash; effectively
-      "cleaning up" the timing.</li>
-  <li><strong>Audio input</strong> (Audio Decoder)
-      &mdash; Decoded characters are played back at encoder WPM.</li>
-  <li><strong>MIDI input</strong> &mdash; Decoded characters from incoming
-      MIDI are played back on the MIDI output.</li>
-  <li><strong>Firebase RTDB</strong> &mdash; Characters received from a
-      remote station are played back at the sender&rsquo;s original WPM by
-      default, preserving the remote operator&rsquo;s speed. Enable
-      &ldquo;Override remote WPM&rdquo; to use your local Encoder WPM
-      instead.</li>
+  <li>The list shows the inputs whose direction (RX or TX) fits the
+      mapping&rsquo;s <strong>Forward</strong> setting. An input marked
+      <em>(off)</em> is switched off in its own card.</li>
+  <li>The full-screen and the main-screen touch keyer share one line, and all
+      keyboard straight keys share one line.</li>
+  <li>Text from the Audio or Video Decoder also needs
+      <strong>Decoder output</strong> set to <em>Full pipeline</em> in the
+      Audio or Video Decoder card.</li>
+  <li>Mappings you saved before this list existed start with nothing ticked.
+      Open each one and tick its inputs.</li>
+</ul>
+<p>How each input reaches the output:</p>
+<table>
+  <thead><tr><th>Input</th><th>Straight Key mapping</th><th>Paddle mapping</th></tr></thead>
+  <tbody>
+    <tr><td>Straight key</td><td>At once, as you key</td><td>Decoded, then sent as paddle presses</td></tr>
+    <tr><td>Paddle</td><td>At once, as the app&rsquo;s keyer makes the dits and dahs</td>
+        <td>Decoded, then sent as paddle presses; or at once with <strong>Passthrough</strong></td></tr>
+    <tr><td>Keyboard Encoder</td><td>In time with the sidetone</td><td>Sent as paddle presses</td></tr>
+    <tr><td>RTDB, Audio and Video Decoder</td><td>Played letter by letter</td><td>Sent as paddle presses</td></tr>
+  </tbody>
+</table>
+
+<h3 id="midi-output-keyer">Matching the External Keyer</h3>
+<p>
+  In Paddle mode the external keyer makes the dits and dahs, on its own clock
+  and by its own rules. The app only opens and closes the two contacts, and it
+  gets <strong>no feedback</strong>: it cannot read the keyer&rsquo;s settings or
+  hear what it sends. Both sides must therefore use <strong>exactly the same
+  paddle mode and speed</strong>.
+</p>
+<p>
+  For example, an O is the dah paddle held down for three dahs. If the external
+  keyer runs much faster than the app expects, it fits in a fourth dah. If it runs
+  slower, it sends only two. In the same way, a C sent as a squeeze for
+  Iambic&nbsp;B loses its last dit on an Iambic&nbsp;A keyer. Extra, missing or
+  wrong dits and dahs are the usual sign of a mismatch.
+</p>
+<h4>Decoded first (Passthrough off)</h4>
+<p>
+  The app waits for the whole letter, then works the two contacts the way a hand
+  would: a held paddle for H or O, a squeeze for C, a short tap of the other
+  paddle for Q or L in the iambic modes. Each mapping has its own
+  <strong>Paddle Mode</strong> and <strong>Speed</strong> for this. Set them to
+  what the external keyer is set to. The Encoder and Keyer speeds do not change
+  them.
+</p>
+<ul>
+  <li>The output is always about a letter behind your keying, because a letter
+      has to be finished before it can be decoded.</li>
+  <li>If the external keyer is slower than the text arrives, letters wait their
+      turn and none is lost. The output can then still be sending after the
+      sidetone has finished; <strong>Clear</strong> drops typed text that is
+      waiting.</li>
+  <li>Stopping the encoder finishes the letter being sent and drops the
+      rest.</li>
+  <li>If squeezes are not reliable, set both sides to <em>Single
+      Lever</em>.</li>
+</ul>
+<h4 id="midi-output-word-gap">Word gap</h4>
+<p>
+  The standard gap between words is 7 dits, and many decoders look for almost all
+  of it. If the external keyer runs slightly slower than the speed you set, its
+  last letter ends late and the gap becomes shorter, so words can run together.
+  Each Paddle mapping therefore has its own <strong>Word gap</strong> of 7 to 10
+  dits (8 at first). Raise it if words still run together.
+</p>
+<ul>
+  <li>It changes only what is sent to the external keyer after decoding. Letter
+      gaps, the sidetone and passed-through paddles stay as they are.</li>
+  <li>If Farnsworth Timing already makes the word gap longer, the longer one is
+      used.</li>
+  <li>With a gap above 7, typed text falls a little further behind the sidetone
+      with every word.</li>
+</ul>
+<h4>Passthrough</h4>
+<p>
+  Passthrough is offered for each ticked paddle. Its contacts go to the external
+  keyer <strong>at the moment they open and close</strong>, while the app decodes
+  the same paddle for the screen and the sidetone. The benefit is an immediate
+  response, as if your paddle were plugged into the external keyer.
+</p>
+<ul>
+  <li>Two keyers now work from one paddle: the app&rsquo;s and the external one.
+      Set the input&rsquo;s <strong>Paddle Mode</strong> and the app&rsquo;s
+      <strong>Keyer speed</strong> to the same values as on the external keyer.
+      The app cannot check this. If they differ, the text and sidetone here may
+      not be what is sent.</li>
+  <li>The mapping&rsquo;s own Paddle Mode and Speed are not used for a
+      passed-through paddle. They are hidden when every ticked input is passed
+      through.</li>
+  <li>The paddle has priority: touching it drops text that is waiting on that
+      output, and text is accepted again after a word gap without the
+      paddle.</li>
 </ul>
 
 <h3>Intended Use Case</h3>
@@ -257,29 +342,6 @@
   each pin's channel can be changed in the sketch.
 </p>
 
-<h3>Output Modes</h3>
-<p>
-  Each mapping is configured as either <strong>Straight Key</strong> or
-  <strong>Paddle</strong> mode:
-</p>
-<ul>
-  <li><strong>Straight Key</strong> &mdash; A single MIDI note fires during
-      <em>every</em> element (dit or dah) and releases during the gap
-      between elements. Provides a simple &ldquo;key down / key up&rdquo;
-      signal for keying circuits.</li>
-  <li><strong>Paddle</strong> &mdash; Two MIDI notes: one for dit elements,
-      one for dah elements. The dit note fires during dit elements, the dah
-      note fires during dah elements. This allows the Arduino to distinguish
-      dit from dah for advanced control (e.g. driving separate paddle
-      jacks).</li>
-</ul>
-<p>
-  Both modes can coexist &mdash; you can have a straight-key mapping and
-  a paddle mapping enabled simultaneously. During a dit element, the
-  straight-key note and the dit paddle note fire together. During a dah
-  element, the straight-key note and the dah paddle note fire together.
-</p>
-
 <h3>Independent Lifecycle</h3>
 <p>
   MIDI output starts independently when enabled &mdash; it is
@@ -300,35 +362,27 @@
   <li><strong>MIDI Channel</strong> &mdash; Output channel (1&ndash;16).</li>
   <li><strong>Forward</strong> &mdash; Which signal sources drive this
       mapping: TX only, RX only, or Both.</li>
-  <li><strong>Mode</strong> &mdash; Straight key or Paddle.</li>
+  <li><strong>Mode</strong> &mdash; Straight Key or Paddle.</li>
   <li><strong>Note</strong> &mdash; The MIDI note for straight key or dit
       paddle. Use the note/octave picker or raw 0&ndash;127 entry (see
       <em>MIDI Notes: Name, Octave and Number</em> in section 7.7, or the
       <strong>?</strong> button next to the field).</li>
   <li><strong>Dah Note</strong> &mdash; (Paddle mode only) The MIDI note for
       the dah paddle.</li>
-  <li><strong>Override input WPM with local encoder WPM</strong> &mdash;
-      Characters received via Firebase RTDB carry the sender&rsquo;s original
-      WPM speed. By default MIDI output uses that input speed so the
-      playback matches the sender&rsquo;s timing. Enable this option to
-      ignore the input WPM and use your local Encoder WPM instead. Also
-      applies to Straight Key inputs</li>
-  <li><strong>Relay from MIDI Input</strong> &mdash; Multi-select list of
-      MIDI Input mappings whose forward direction matches this output
-      mapping&rsquo;s forward direction. Selected inputs are allowed to
-      relay through this output, bypassing the normal echo-prevention
-      layers. Use this when input and output are on <em>separate</em>
-      hardware paths and you want decoded MIDI input characters to be
-      replayed on MIDI output. Only compatible input mappings (matching
-      RX/TX/Both) are shown.</li>
-  <li><strong>Suppress other inputs</strong> &mdash; Appears when at least
-      one relay source is selected. When checked, this output mapping
-      <em>only</em> forwards signals from the selected relay sources;
-      all other input paths (keyer, encoder, audio decoder, etc.) are
-      suppressed for this mapping.</li>
+  <li><strong>Relay from other Inputs</strong> &mdash; The inputs this mapping
+      sends, and <strong>Passthrough</strong> for paddles (see above).</li>
+  <li><strong>External keyer: Paddle Mode, Speed and Word gap</strong> &mdash;
+      (Paddle mode only) What the external keyer is set to, and the space left
+      between words (see above).</li>
   <li><strong>Test</strong> &mdash; Sends a 1-second note-on/off on
       the mapping&rsquo;s note to verify the connection.</li>
 </ul>
+<p>
+  <strong>Straight Key: override input WPM with local encoder WPM</strong>, in the
+  card, applies to all Straight Key mappings. Text received via Firebase RTDB
+  carries the sender&rsquo;s speed and is played at that speed; tick this to play it
+  at your Encoder speed instead.
+</p>
 
 <h3>Browser Requirements</h3>
 <ul>
@@ -338,49 +392,13 @@
       The grant is remembered across sessions.</li>
 </ul>
 
-<h3>Break-In (QSK)</h3>
+<h3>Preventing Loops</h3>
 <p>
-  When MIDI Input and MIDI Output share the same bus, MIDI output
-  supports automatic <strong>full break-in</strong>. When a valid
-  (non-echo) note arrives on MIDI input, MIDI output immediately:
-</p>
-<ol>
-  <li>Aborts the current element playback and flushes all queued
-      characters.</li>
-  <li>Releases any held notes so the bus is silent.</li>
-  <li>Enters a muted state &mdash; new characters from the encoder are
-      dropped silently.</li>
-</ol>
-<p>
-  The muted state persists until the remote party&rsquo;s input goes
-  silent for a full word gap (7 dit units at the current encoder WPM).
-  After the word gap expires, MIDI output resumes accepting characters
-  normally.
-</p>
-
-<h3>Decoder Output Routing</h3>
-<p>
-  In addition to the hardware-level echo suppression above, the decoder
-  prevents software feedback loops by classifying MIDI input events as
-  &ldquo;receive&rdquo; pipelines. Receive pipelines activate
-  <em>only</em> sidetone and vibration &mdash; they do <strong>not</strong>
-  activate MIDI output or serial output through the real-time
-  keyDown/keyUp path. Characters decoded from MIDI input are also
-  tagged <code>fromMidi</code> and excluded from the character forwarding
-  path to MIDI output. This dual-layer design (same as Serial Output
-  &sect;8.5) eliminates both hardware bus echoes and software routing
-  loops.
-</p>
-<h4>Per-mapping relay override</h4>
-<p>
-  When input and output use <em>separate</em> MIDI devices with no shared
-  bus, you can selectively bypass the echo prevention for specific input
-  mappings using the <strong>Relay from MIDI Input</strong> multi-select
-  in the output mapping&rsquo;s edit modal. Only the selected input
-  mappings are allowed to activate that output; all other inputs remain
-  blocked by the normal echo-prevention layers. This per-mapping
-  granularity prevents accidental loops while allowing deliberate relay
-  between physically separate hardware.
+  While MIDI output is sending, MIDI inputs that are not ticked in any output are
+  ignored, so an output that echoes on a shared bus is not decoded again. Ticking
+  a MIDI input takes that protection away for it. Tick it only when input and
+  output are on <strong>separate</strong> devices, or on separate pins of one
+  device that do not influence each other.
 </p>
 
 <div class="example-box">
@@ -391,10 +409,9 @@
     Outputs &rarr; MIDI Output, the default mappings already match the
     Arduino&rsquo;s default output notes: straight key on G&sharp;5 (80)
     and paddle on A&sharp;5/C6 (82/84), all on channel 1. Select the
-    Arduino MIDI device in each mapping and enable MIDI Output. When you
-    send text via the Encoder or key with any input, the decoded
-    characters are played back as properly timed morse elements on the
-    Arduino&rsquo;s output pins.
+    Arduino MIDI device in each mapping, tick the inputs to send, and enable
+    MIDI Output. For the paddle mapping, also set the paddle mode and speed of
+    the keyer wired to it.
   </p>
   <p>
     <strong>Note:</strong> The output notes (80/82/84) deliberately differ
@@ -408,75 +425,25 @@
   <div class="example-title">Example — Bidirectional MIDI interface</div>
   <p>
     Enable both MIDI Input (&sect;7.7) and MIDI Output on the same
-    Arduino. The Arduino reads physical paddle switches and sends MIDI
-    notes to the app (input on notes 60/62/64), while the app decodes
-    those key events into characters and plays them back on different
-    MIDI output notes (80/82/84) to drive an LED, buzzer, or relay.
-    Using separate note numbers for input and output prevents feedback
-    loops. This creates a complete hardware interface with no serial port
-    drivers or custom protocols needed.
+    Arduino. Your paddle is wired to its input pins (notes 62/64) and the
+    paddle jack of your keyer or radio to its output pins (notes 82/84). In the
+    Paddle output mapping, tick the MIDI paddle and its
+    <strong>Passthrough</strong>, and also the Keyboard Encoder. The paddle now
+    keys the radio at once while the app shows what you send, and you can type
+    text as well. Set the paddle mode and speed the same in all places: the
+    external keyer, the MIDI Input mapping and Keyer speed (for the paddle), and
+    the output mapping (for typed text).
   </p>
 </div>
 
 <div class="example-box">
   <div class="example-title">Example — Straight key clean-up</div>
   <p>
-    Connect a straight key via any input method (keyboard, MIDI input, or
-    audio). The app decodes the operator&rsquo;s hand-timed morse into characters.
-    MIDI output then replays those characters as perfectly timed dits and
-    dahs at the configured Encoder WPM speed &mdash; effectively
-    &ldquo;cleaning up&rdquo; the timing before it reaches the keying
-    hardware.
-  </p>
-</div>
-
-<h3>Speed Re-Encoding (WPM Override)</h3>
-<p>
-  MIDI output can <strong>re-encode incoming signals at a different
-  speed</strong>. Any input source &mdash; paddle, straight key, audio,
-  MIDI, or Firebase RTDB &mdash; is decoded into characters, then played
-  back on a MIDI output mapping at the <strong>Encoder WPM</strong>
-  speed instead of the original input speed. This lets you slow down
-  (or speed up) the morse before it reaches external hardware.
-</p>
-<p>
-  To set this up, create a <strong>Paddle mode</strong> MIDI output
-  mapping. Set the dit and dah notes according to the keying style you
-  need on the receiving end:
-</p>
-<ul>
-  <li><strong>Different notes for dit and dah</strong> &mdash; emulates a
-      paddle output. The Arduino (or other receiver) can distinguish
-      individual elements and drive separate paddle jacks.</li>
-  <li><strong>Same note for dit and dah</strong> &mdash; emulates a
-      straight-key output. The receiver sees a simple key-down / key-up
-      signal, just like a straight-key mapping, but the character-based
-      queue ensures proper inter-element and inter-character gaps at the
-      target speed.</li>
-</ul>
-<p>
-  Then enable <strong>Override input WPM with local encoder WPM</strong>
-  in the MIDI output settings. Set the <strong>Encoder WPM</strong> to
-  the desired output speed. Incoming characters &mdash; regardless of how
-  fast they were keyed &mdash; are re-played at the encoder speed.
-</p>
-<p>
-  When the input is faster than the output, characters are queued and
-  played back one after another with correct inter-element and
-  inter-character timing. The output runs behind the input, but every
-  character is properly formed at the target speed.
-</p>
-
-<div class="example-box">
-  <div class="example-title">Example &mdash; Slowing down for a listener</div>
-  <p>
-    An experienced operator keys at 25&thinsp;WPM with paddles, but the
-    receiving station copies at 12&thinsp;WPM. Create a Paddle-mode MIDI
-    output mapping with the same note for dit and dah (emulating straight
-    key), enable &ldquo;Override input WPM with local encoder WPM&rdquo;,
-    and set Encoder WPM to 12. The operator keys normally at full speed;
-    the MIDI output re-encodes each decoded character at 12&thinsp;WPM
-    and drives the keying hardware at the slower pace.
+    Tick a straight key in a Paddle mapping. The app decodes the
+    operator&rsquo;s hand-timed Morse into characters and keys the external keyer
+    with them, which sends perfectly timed dits and dahs at its own speed. The
+    same works for a slower speed: key a paddle fast without Passthrough, with
+    the external keyer and the mapping both set to 12&thinsp;WPM.
   </p>
 </div>
 
@@ -669,8 +636,8 @@
   decoder. Serial input events are tagged <code>fromSerial</code> and
   classified as &ldquo;receive&rdquo; pipelines, which activate only
   sidetone and vibration &mdash; never serial or MIDI output. Characters
-  decoded from serial input are also tagged and excluded from the
-  character forwarding path to MIDI output.
+  decoded from serial input are also tagged, and go to MIDI output only
+  where you tick that input (&sect;8.4).
 </p>
 <p>
   This dual-layer approach (same as MIDI Output &sect;8.4) eliminates

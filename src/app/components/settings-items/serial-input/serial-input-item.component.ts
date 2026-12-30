@@ -5,6 +5,7 @@
 import { Component, Input, computed, inject } from '@angular/core';
 import { SettingsService } from '../../../services/settings.service';
 import { DecoderSource } from '../../../services/settings-common';
+import { withoutInputMapping } from '../../../services/midi-output-inputs';
 import { SerialInputMapping, SerialInputPin } from './serial-input-item.model';
 import { SerialKeyInputService } from '../../../services/serial-key-input.service';
 import { ViewportService } from '../../../services/viewport.service';
@@ -130,7 +131,10 @@ export class SerialInputItemComponent {
           .filter(idx => idx !== index)
           .map(idx => idx > index ? idx - 1 : idx),
       }));
-      this.scope.update({ serialInputMappings: mappings, serialOutputMappings: outputMappings });
+      this.scope.update({
+        serialInputMappings: mappings, serialOutputMappings: outputMappings,
+        midiOutputMappings: withoutInputMapping(this.s().midiOutputMappings, 'serial', index),
+      });
     }
   }
 

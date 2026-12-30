@@ -3,6 +3,7 @@
  */
 
 import type { AppSettings } from '../../../services/settings.service';
+import { midiOutputSends } from '../../../services/midi-output-inputs';
 import { kochNewChars } from '../../../data/koch-lessons';
 import { practiceSessionLines } from '../practice/practice-ui.utils';
 
@@ -43,7 +44,7 @@ export function sendPracticeExternalRouteNotice(s: AppSettings): string | null {
   if (s.sendPracticePipeline !== 'full') return null;
   const routes: string[] = [];
   if (s.serialEnabled && s.serialOutputMappings.some(m => m.enabled && m.portIndex >= 0)) routes.push('Serial');
-  if (s.midiOutputEnabled && s.midiOutputMappings.some(m => m.enabled)) routes.push('MIDI');
+  if (midiOutputSends(s, s.sendPracticeInputs)) routes.push('MIDI');
   if (s.winkeyerEnabled && s.winkeyerPortIndex >= 0) routes.push('WinKeyer');
   if (s.rtdbOutputEnabled && s.rtdbOutputChannelName.trim() && s.rtdbOutputChannelSecret.trim()) routes.push('RTDB');
   return routes.length ? `Full pipeline is configured to use: ${routes.join(', ')}.` : null;

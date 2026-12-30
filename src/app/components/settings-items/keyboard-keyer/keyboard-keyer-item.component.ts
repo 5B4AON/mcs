@@ -5,6 +5,7 @@
 import { Component, Input, computed, inject } from '@angular/core';
 import { KeyboardInputMapping } from './keyboard-keyer-item.model';
 import { DecoderSource } from '../../../services/settings-common';
+import { withoutInputMapping } from '../../../services/midi-output-inputs';
 import { KeyboardInputEditModalComponent, KeyboardInputEditSaveEvent } from '../../settings-modal/keyboard-input-edit-modal/keyboard-input-edit-modal.component';
 import { ItemShellComponent } from '../item-shell/item-shell.component';
 import { HelpLinkButtonComponent } from '../help-link-button/help-link-button.component';
@@ -133,7 +134,8 @@ export class KeyboardKeyerItemComponent {
   removeMapping(index: number): void {
     if (index >= 0 && index < this.s().keyboardInputMappings.length) {
       const mappings = this.s().keyboardInputMappings.filter((_, i) => i !== index);
-      this.scope.update({ keyboardInputMappings: mappings });
+      // The MIDI output mappings refer to inputs by position
+      this.scope.update({ keyboardInputMappings: mappings, midiOutputMappings: withoutInputMapping(this.s().midiOutputMappings, 'keyboard', index) });
     }
   }
 

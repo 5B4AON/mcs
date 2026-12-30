@@ -320,6 +320,8 @@ export class MorseEncoderService {
 
   /** Stop TX */
   stopTx(): void {
+    // A slower external keyer on MIDI may still have letters waiting; after a finished send they go on
+    if (this.isSending()) this.midiOutput.dropEncoderText();
     this.isSending.set(false);
     this.abortController?.abort();
     this.cancelWordGapTimer();
@@ -364,6 +366,7 @@ export class MorseEncoderService {
   /** Clear the send buffer */
   clearBuffer(): void {
     this.stopTx();
+    this.midiOutput.dropEncoderText();
     this.resetReplay();
     this.streaming = false;
     this.trimmed.set(0);
@@ -677,7 +680,7 @@ export class MorseEncoderService {
     const source = es.encoderSource;
     // WinKeyer handles its own timing; MIDI places its notes at exact times from the start time it is given
     this.winkeyerOutput.forwardDecodedChar(token, source);
-    this.midiOutput.forwardDecodedChar(token, source, undefined, false, false, startAt);
+    this.midiOutput.forwardChar(token, source, 'encoder', undefined, startAt);
     this.rtdbOutput.forwardEncoderChar(token, es.encoderWpm, es.encoderSource, es.encoderName, es.encoderColor);
   }
 

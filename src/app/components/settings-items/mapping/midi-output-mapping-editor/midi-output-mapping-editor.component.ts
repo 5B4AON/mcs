@@ -2,12 +2,17 @@
  * Morse Code Studio
  */
 
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MidiInputMapping } from '../../midi-input/midi-input-item.model';
-import { MidiOutputMapping, MidiOutputMode } from '../../midi-output/midi-output-item.model';
-import { OutputForward } from '../../../../services/settings-common';
+import {
+  MIDI_OUTPUT_MAX_WORD_GAP, MIDI_OUTPUT_MAX_WPM, MIDI_OUTPUT_MIN_WORD_GAP, MIDI_OUTPUT_MIN_WPM, MidiOutputMapping, MidiOutputMode, newMidiOutputMapping, PADDLE_MODE_LABELS,
+} from '../../midi-output/midi-output-item.model';
+import { MidiOutputInputRow, midiOutputInputRows } from '../../midi-output/midi-output-input-rows';
+import { OutputForward, PADDLE_MODES, PaddleMode } from '../../../../services/settings-common';
+import { effectiveInputs, usesOwnKeyerSettings } from '../../../../services/midi-output-inputs';
+import { SETTINGS_SCOPE } from '../../settings-scope';
+import { StepperComponent } from '../../stepper/stepper.component';
 import { HelpLinkButtonComponent } from '../../help-link-button/help-link-button.component';
 import { MidiOutputService, midiOutputNoteName } from '../../../../services/midi-output.service';
 import { NoteField } from '../midi-input-mapping-editor/midi-input-mapping-editor.component';
@@ -20,13 +25,17 @@ export interface MidiOutputEditSaveEvent {
   mode: MidiOutputMode;
   value: number;
   dahValue: number;
-  relayInputIndices: number[];
-  relaySuppressOtherInputs: boolean;
+  inputs: string[];
+  passthroughInputs: string[];
+  paddleMode: PaddleMode;
+  wpm: number;
+  wordGap: number;
 }
 
 /**
  * The fields of one MIDI output mapping: device, channel, RX/TX forwarding,
- * mode, note pickers, relay from MIDI inputs and a test button. Frameless, so
+ * mode, note pickers, the inputs it sends (with passthrough for paddles), the
+ * external keyer's mode and speed, and a test button. Frameless, so
  * Settings shows it in a popup and the wizard flat on a step. The host calls
  * `build()` to validate and get the mapping values (null if invalid).
  * Overlapping notes are only a warning, as before.
@@ -34,17 +43,13 @@ export interface MidiOutputEditSaveEvent {
 @Component({
   selector: 'app-midi-output-mapping-editor',
   standalone: true,
-  imports: [FormsModule, NgTemplateOutlet, HelpLinkButtonComponent],
+  imports: [FormsModule, NgTemplateOutlet, HelpLinkButtonComponent, StepperComponent],
   templateUrl: './midi-output-mapping-editor.component.html',
   styles: [':host { display: block; }'],
 })
 export class MidiOutputMappingEditorComponent implements OnChanges {
   /** The mapping to start from */
-  @Input() mapping: MidiOutputMapping = {
-    enabled: true, deviceId: '', channel: 1,
-    forward: 'tx', mode: 'straightKey', value: 80, dahValue: -1, relayInputIndices: [],
-    relaySuppressOtherInputs: false,
-  };
+  @Input() mapping: MidiOutputMapping = newMidiOutputMapping();
 
   /** Index of the mapping being edited (-1 for a new one) */
   @Input() editIndex = -1;
@@ -54,9 +59,6 @@ export class MidiOutputMappingEditorComponent implements OnChanges {
 
   /** All output mappings, for the overlap warning */
   @Input() allMappings: MidiOutputMapping[] = [];
-
-  /** MIDI input mappings that can be relayed through this output */
-  @Input() midiInputMappings: MidiInputMapping[] = [];
 
   /** Prefix that keeps element ids unique when two editors exist at once */
   @Input() idPrefix = 'midiOut';
@@ -68,8 +70,11 @@ export class MidiOutputMappingEditorComponent implements OnChanges {
   editChannel = 1;
   editForward: OutputForward = 'tx';
   editMode: MidiOutputMode = 'straightKey';
-  editRelayInputIndices: number[] = [];
-  editRelaySuppressOtherInputs = false;
+  editInputs: string[] = [];
+  editPassthrough: string[] = [];
+  editPaddleMode: PaddleMode = 'iambic-b';
+  editWpm = 12;
+  editWordGap = 8;
 
   readonly dit = new NoteField(80);
   readonly dah = new NoteField(84);
@@ -79,6 +84,16 @@ export class MidiOutputMappingEditorComponent implements OnChanges {
   readonly noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   readonly octaves = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   readonly midiChannels = Array.from({ length: 16 }, (_, i) => i + 1);
+
+  readonly paddleModes = PADDLE_MODES;
+  readonly paddleModeLabels = PADDLE_MODE_LABELS;
+  readonly minWpm = MIDI_OUTPUT_MIN_WPM;
+  readonly maxWpm = MIDI_OUTPUT_MAX_WPM;
+  readonly minWordGap = MIDI_OUTPUT_MIN_WORD_GAP;
+  readonly maxWordGap = MIDI_OUTPUT_MAX_WORD_GAP;
+
+  /** The settings being edited (live, or the wizard's draft): they say which inputs exist */
+  private readonly s = inject(SETTINGS_SCOPE).value;
 
   constructor(public midiOutput: MidiOutputService) {}
 
@@ -92,8 +107,11 @@ export class MidiOutputMappingEditorComponent implements OnChanges {
     this.editChannel = m.channel;
     this.editForward = m.forward;
     this.editMode = m.mode;
-    this.editRelayInputIndices = [...(m.relayInputIndices || [])];
-    this.editRelaySuppressOtherInputs = m.relaySuppressOtherInputs ?? false;
+    this.editInputs = [...m.inputs];
+    this.editPassthrough = [...m.passthroughInputs];
+    this.editPaddleMode = m.paddleMode;
+    this.editWpm = m.wpm;
+    this.editWordGap = m.wordGap;
     this.dit.set(m.value >= 0 ? m.value : 80);
     this.dah.set(m.dahValue >= 0 ? m.dahValue : 84);
     this.error = '';
@@ -105,8 +123,8 @@ export class MidiOutputMappingEditorComponent implements OnChanges {
     return {
       deviceId: this.editDeviceId, channel: this.editChannel, forward: this.editForward,
       mode: this.editMode, value: this.dit.value, dahValue: paddle ? this.dah.value : -1,
-      relayInputIndices: [...this.editRelayInputIndices],
-      relaySuppressOtherInputs: this.editRelaySuppressOtherInputs,
+      inputs: [...this.editInputs], passthroughInputs: [...this.editPassthrough],
+      paddleMode: this.editPaddleMode, wpm: this.editWpm, wordGap: this.editWordGap,
     };
   }
 
@@ -140,7 +158,15 @@ export class MidiOutputMappingEditorComponent implements OnChanges {
       return null;
     }
     this.error = '';
-    return this.fields();
+    // A tick that is not on screen (another direction, a deleted input) must not send anything later on
+    const fields = this.fields();
+    const shown = new Set(this.rows.map(row => row.id));
+    const paddles = new Set(paddle ? this.rows.filter(row => row.paddle).map(row => row.id) : []);
+    return {
+      ...fields,
+      inputs: fields.inputs.filter(id => shown.has(id)),
+      passthroughInputs: fields.passthroughInputs.filter(id => paddles.has(id)),
+    };
   }
 
   /** Non-blocking warning for equal paddle notes or notes shared with another mapping. */
@@ -149,7 +175,7 @@ export class MidiOutputMappingEditorComponent implements OnChanges {
     const value = this.dit.value;
     const dahValue = paddle ? this.dah.value : -1;
     if (paddle && value === dahValue) {
-      return 'Dit and dah paddle notes are the same. This is allowed but both elements will be indistinguishable on the MIDI bus.';
+      return 'Dit and dah paddle notes are the same, so the external keyer cannot tell the two paddles apart.';
     }
     const myNotes = dahValue >= 0 ? [value, dahValue] : [value];
     for (let i = 0; i < this.allMappings.length; i++) {
@@ -168,22 +194,44 @@ export class MidiOutputMappingEditorComponent implements OnChanges {
     return '';
   }
 
-  /** Whether a MIDI input mapping's source is compatible with the forward setting */
-  isInputCompatible(input: MidiInputMapping): boolean {
-    return this.editForward === 'both' || input.source === this.editForward;
+  /** The inputs that can be sent with the chosen Forward setting */
+  get rows(): MidiOutputInputRow[] {
+    return midiOutputInputRows(this.s())
+      .filter(row => row.sources.some(source => this.editForward === 'both' || source === this.editForward));
   }
 
-  /** Add or remove a MIDI input mapping index in the relay list */
-  toggleRelayInput(index: number): void {
-    const pos = this.editRelayInputIndices.indexOf(index);
-    if (pos >= 0) this.editRelayInputIndices.splice(pos, 1);
-    else this.editRelayInputIndices.push(index);
+  rowLabel(row: MidiOutputInputRow): string {
+    return `${row.label} [${row.sources.map(source => source.toUpperCase()).join('/')}]${row.available ? '' : ' (off)'}`;
   }
 
-  /** Short label for a MIDI input mapping */
-  inputMappingLabel(m: MidiInputMapping, index: number): string {
-    const mode = m.mode === 'straightKey' ? 'Straight' : 'Paddle';
-    const note = m.value >= 0 ? midiOutputNoteName(m.value) : '—';
-    return `#${index + 1} ${mode} ${note} [${m.source.toUpperCase()}]`;
+  get sendsNothing(): boolean {
+    return !effectiveInputs(this.s(), this.fields()).length;
+  }
+
+  /** A ticked paddle goes straight to the external keyer */
+  get hasPassthrough(): boolean {
+    return this.editMode === 'paddle' && this.rows.some(row => row.paddle && this.editPassthrough.includes(row.id));
+  }
+
+  /** Something is decoded and sent again, so the keyer mode and speed of this output are used */
+  get ownKeyerSettings(): boolean {
+    return usesOwnKeyerSettings(this.s(), this.fields());
+  }
+
+  toggleInput(id: string): void {
+    this.editInputs = this.toggled(this.editInputs, id);
+    if (!this.editInputs.includes(id)) this.editPassthrough = this.editPassthrough.filter(other => other !== id);
+  }
+
+  togglePassthrough(id: string): void {
+    this.editPassthrough = this.toggled(this.editPassthrough, id);
+  }
+
+  /** The list with `id` added or removed, in screen order so ticking back and forth is not a change */
+  private toggled(ids: string[], id: string): string[] {
+    const next = new Set(ids);
+    if (!next.delete(id)) next.add(id);
+    const order = midiOutputInputRows(this.s()).map(row => row.id);
+    return [...order.filter(other => next.has(other)), ...ids.filter(other => next.has(other) && !order.includes(other))];
   }
 }

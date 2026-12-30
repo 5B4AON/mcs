@@ -300,3 +300,47 @@
 .md-share {
   color: #0f8;
 }
+
+/* MIDI output editor: the inputs to send, each with its passthrough choice at the right */
+.md-input-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.25rem;
+}
+
+.md-input-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2rem;
+}
+
+.md-input-row + .md-input-row {
+  border-top: 1px solid #2a2a3a;
+}
+
+.md-input-row label:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.md-input-row label:not(:first-child) {
+  flex: none;
+}
+
+.md-input-row label:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.md-input-off label:first-child span {
+  color: #889;
+}
+
+@media (pointer: coarse) {
+  .md-input-row {
+    min-height: 2.75rem;
+  }
+}

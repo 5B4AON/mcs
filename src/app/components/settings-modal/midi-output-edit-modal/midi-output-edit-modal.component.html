@@ -2,6 +2,5 @@
                          ariaLabel="Edit MIDI Output Mapping"
                          [isDirty]="dirty" (confirmed)="save()" (cancelled)="cancelled.emit()">
   <app-midi-output-mapping-editor [mapping]="mapping" [editIndex]="editIndex"
-                                  [midiDevices]="midiDevices" [allMappings]="allMappings"
-                                  [midiInputMappings]="midiInputMappings" />
+                                  [midiDevices]="midiDevices" [allMappings]="allMappings" />
 </app-mapping-edit-dialog>

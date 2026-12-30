@@ -4,6 +4,7 @@
 
 import { Subject } from 'rxjs';
 import type { InputPath } from './settings.service';
+import type { DecoderSource } from './settings-common';
 
 /** A paddle contact closing or opening: the dit paddle or the dah paddle of one input path. */
 export interface PaddleContactEvent {
@@ -11,15 +12,17 @@ export interface PaddleContactEvent {
   /** The element the paddle makes, after the input's own reverse setting was applied */
   element: 'dit' | 'dah';
   inputPath: InputPath;
+  /** Direction of the input; given with a contact that closes */
+  source?: DecoderSource;
 }
 
 /**
  * Tracks which paddle contacts are held per input path and announces every change once.
  *
  * The keyers (keyboard, mouse, touch, MIDI, serial) all know when a paddle is pressed or released;
- * this lets the main-screen paddle sprite follow them without knowing their internals. A repeated
- * press or release is ignored, and `releasePath()` / `releaseAll()` close every held contact so
- * the sprite can never stay pressed after an input is reset.
+ * this lets the main-screen paddle sprite and the passthrough of the MIDI output follow them without
+ * knowing their internals. A repeated press or release is ignored, and `releasePath()` / `releaseAll()`
+ * open every held contact so neither can stay pressed after an input is reset.
  */
 export class PaddleContacts {
   /** Emits once for every contact that really changes */
@@ -28,7 +31,7 @@ export class PaddleContacts {
   private readonly held = new Map<InputPath, { dit: boolean; dah: boolean }>();
 
   /** Close or open one paddle contact. */
-  set(inputPath: InputPath, element: 'dit' | 'dah', down: boolean): void {
+  set(inputPath: InputPath, element: 'dit' | 'dah', down: boolean, source?: DecoderSource): void {
     let state = this.held.get(inputPath);
     if (!state) {
       if (!down) return;
@@ -37,7 +40,7 @@ export class PaddleContacts {
     }
     if (state[element] === down) return;
     state[element] = down;
-    this.event$.next({ down, element, inputPath });
+    this.event$.next({ down, element, inputPath, source });
   }
 
   /** Release both paddles of one input path. */

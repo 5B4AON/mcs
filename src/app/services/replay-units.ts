@@ -3,6 +3,7 @@
  */
 
 import { AppSettings } from './settings.service';
+import { midiOutputSends } from './midi-output-inputs';
 
 /**
  * How much of the latest text the replay button plays again. `partial` exists only while a
@@ -103,7 +104,7 @@ export function replayHasOutput(s: AppSettings, localOnly = false): boolean {
   if (s.flashlightEnabled && plays(s.flashlightForward)) return true;
   if (localOnly || (s.encoderMode === 'practice' && s.practicePipeline === 'local')) return false;
   if (s.serialEnabled && s.serialOutputMappings.some(m => m.enabled && m.portIndex >= 0 && plays(m.forward))) return true;
-  if (s.midiOutputEnabled && s.midiOutputMappings.some(m => m.enabled && plays(m.forward))) return true;
+  if (midiOutputSends(s, ['encoder'])) return true;
   if (s.winkeyerEnabled && s.winkeyerPortIndex >= 0 && plays(s.winkeyerForward)) return true;
   return s.rtdbOutputEnabled && plays(s.rtdbOutputForward);
 }

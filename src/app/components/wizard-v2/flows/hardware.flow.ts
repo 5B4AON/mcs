@@ -4,6 +4,7 @@
 
 import { any, settingIs } from '../engine/conditions';
 import { WizardFlow, WizardStep } from '../engine/flow-types';
+import { effectiveInputs } from '../../../services/midi-output-inputs';
 import { farnsworthStep, leavePracticeForced, leavePracticeStep, soundStep, speedStep } from './shared-steps';
 import { MIDI_SUPPORTED, SERIAL_SUPPORTED } from './device-support';
 import { farnsworthProblems, sidetoneProblems } from './direction-checks';
@@ -52,7 +53,7 @@ export const HARDWARE_FLOW: WizardFlow = {
       id: 'midiSpeed',
       level: 'intermediate',
       title: 'MIDI output speed',
-      intro: 'MIDI notes are played at your Encoder speed. Tick the box to also use that speed for Morse that arrives at another speed.',
+      intro: 'A Straight Key output plays text at your Encoder speed. Tick the box to also use that speed for text that arrives at another speed. A Paddle output has its own speed on its mapping page.',
       helpSection: 's8-4',
       when: settingIs('midiOutputEnabled', true),
       items: [{ item: 'midi-output-speed' }],
@@ -60,16 +61,19 @@ export const HARDWARE_FLOW: WizardFlow = {
     {
       id: 'midiMap',
       title: 'MIDI output mapping',
-      intro: 'Choose the exact device, channel and notes.',
+      intro: 'Choose the exact device, channel and notes, and tick the inputs to send. Nothing is sent from an input that is not ticked.',
       helpSection: 's8-4',
       when: settingIs('midiOutputEnabled', true),
       repeat: { list: 'midiOutputMappings', item: 'midi-output-mapping-editor' },
       validate: ctx => {
         const mappings = ctx.settings.midiOutputMappings.filter(m => m.enabled);
         if (!mappings.length) return ['Enable and configure at least one MIDI output mapping.'];
-        return mappings.some(m => m.deviceId.trim())
+        if (!mappings.some(m => m.deviceId.trim())) {
+          return ['Select an exact MIDI output device for at least one enabled mapping; an any-device mapping is not specific enough.'];
+        }
+        return mappings.some(m => effectiveInputs(ctx.settings, m).length)
           ? []
-          : ['Select an exact MIDI output device for at least one enabled mapping; an any-device mapping is not specific enough.'];
+          : ['Tick at least one input to send in an enabled MIDI output mapping. Without one, nothing is sent.'];
       },
     },
     {

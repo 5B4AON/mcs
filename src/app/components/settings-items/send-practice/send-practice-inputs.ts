@@ -13,20 +13,8 @@ export function isValidSendPracticeInputId(id: string): boolean {
   return INPUT_ID.test(id);
 }
 
-/**
- * Picker id of the key that produced a decoded entry, from its decoder input path.
- * Returns null for paths that never count (for example the CW tone detector).
- * The fullscreen touch keyer and the main-screen touch keyer (sprite) both arrive as `touch*`.
- */
-export function sendPracticeInputId(inputPath: string | undefined): string | null {
-  if (!inputPath) return null;
-  if (inputPath === 'keyboardStraightKey') return 'keyboard-straight';
-  if (inputPath === 'mouseStraightKey' || inputPath === 'mousePaddle') return 'mouse';
-  if (inputPath === 'touchStraightKey' || inputPath === 'touchPaddle') return 'touch';
-  if (inputPath === 'micBiasStraightKey') return 'micbias';
-  const mapped = /^(keyboard|midi|serial)(?:Paddle|StraightKey):(\d+)$/.exec(inputPath);
-  return mapped ? `${mapped[1]}:${mapped[2]}` : null;
-}
+/** Picker id of the key that produced a decoded entry (see `keyInputId()`). */
+export { keyInputId as sendPracticeInputId } from '../../../services/key-input-id';
 
 /** One line of the "Keys used for Send Practice" picker. */
 export interface SendPracticeInputRow {

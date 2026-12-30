@@ -17,7 +17,7 @@ import { FARNSWORTH_DEFAULTS, FARNSWORTH_FIELD_RULES, FarnsworthSettings } from 
 import { KEYBOARD_KEYER_DEFAULTS, KEYBOARD_KEYER_FIELD_RULES, KeyboardKeyerSettings } from '../components/settings-items/keyboard-keyer/keyboard-keyer-item.model';
 import { KEYBOARD_SHORTCUTS_DEFAULTS, KEYBOARD_SHORTCUTS_FIELD_RULES, KeyboardShortcutsSettings } from '../components/settings-items/keyboard-shortcuts/keyboard-shortcuts-item.model';
 import { MIDI_INPUT_DEFAULTS, MIDI_INPUT_FIELD_RULES, MidiInputSettings } from '../components/settings-items/midi-input/midi-input-item.model';
-import { MIDI_OUTPUT_DEFAULTS, MIDI_OUTPUT_FIELD_RULES, MidiOutputSettings } from '../components/settings-items/midi-output/midi-output-item.model';
+import { MIDI_OUTPUT_DEFAULTS, MIDI_OUTPUT_FIELD_RULES, MidiOutputSettings, upgradeMidiOutputMapping } from '../components/settings-items/midi-output/midi-output-item.model';
 import { MIC_BIAS_INPUT_DEFAULTS, MIC_BIAS_INPUT_FIELD_RULES, MicBiasInputSettings } from '../components/settings-items/mic-bias-input/mic-bias-input-item.model';
 import { MOUSE_KEYER_DEFAULTS, MOUSE_KEYER_FIELD_RULES, MouseKeyerSettings } from '../components/settings-items/mouse-keyer/mouse-keyer-item.model';
 import { PRACTICE_DEFAULTS, PRACTICE_FIELD_RULES, PracticeSettings } from '../components/settings-items/practice/practice-item.model';
@@ -532,7 +532,8 @@ export class SettingsService {
         (remapped as any)[key] = match ? match.deviceId : 'default';
       }
     }
-    return { ...DEFAULT_SETTINGS, ...remapped };
+    const settings = { ...DEFAULT_SETTINGS, ...remapped };
+    return { ...settings, midiOutputMappings: settings.midiOutputMappings.map(upgradeMidiOutputMapping) };
   }
 
   /** The last saved settings for the current device, or null when none are saved. Changes nothing. */
