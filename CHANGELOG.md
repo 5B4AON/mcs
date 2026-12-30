@@ -84,14 +84,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- **Emoji replacements in Send practice** — When the prompt cursor moves past a word or prosign that has an emoji mapping, the emoji shows large over the text, with a dark veil on the main screen, until the next character is keyed. The prompt and the scoring are not changed. It follows the cursor, so mistakes and gaps between letters do not matter, and it works for an e-book too.
+- **Emoji replacements in Send practice** (requested by a tester) — When the prompt cursor moves past a word or prosign that has an emoji mapping, the emoji shows large over the text, with a dark veil on the main screen, until the next character is keyed. The prompt and the scoring are not changed. It follows the cursor, so mistakes and gaps between letters do not matter, and it works for an e-book too.
 - **Help** — Emoji Replacements (11.6) explains that emoji come from the device's fonts and how to get colourful ones on Linux (Noto Color Emoji), and describes the Send practice behaviour.
 
 ## [2.35.2] - 2026-12-21
 
 ### Fixed
 
-- **Card switches work with the keyboard** — The on/off switch in a Settings card header (Copy Practice and the others, and the two in Screen Settings) now toggles with Space and Enter, and is announced as a switch with the card's name. Space did nothing before, because the Keyboard Keyer cancelled it when Space was a mapped key.
+- **Card switches work with the keyboard** (reported by a tester) — The on/off switch in a Settings card header (Copy Practice and the others, and the two in Screen Settings) now toggles with Space and Enter, and is announced as a switch with the card's name. Space did nothing before, because the Keyboard Keyer cancelled it when Space was a mapped key.
 
 ### Added
 
@@ -128,7 +128,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- **MIDI paddle kept sounding after release on a slower phone** — Holding a dit or dah paddle for a while and letting go could leave the paddle logically held, so the dits or dahs went on until the paddle was pressed once more, and the next press after that was ignored. Two rules added in 2.33.3 depended on message timing and turned a late or lost release into this. A MIDI note-on for a key that is still held is now taken as proof that its release was lost: the key is released at once and the press is handled as a fresh one, so a press is never swallowed and a stuck key clears on the next touch. The 10 ms re-press lockout from 2.33.3 is removed (it compared message times, which on a slow phone arrive late and in bursts, so it could swallow a real press); contact rebounds are filtered in the Arduino sketches. This replaces the 2.33.3 rule that ignored a note-on for a held note and the 10 ms rebound lockout in the app.
+- **MIDI paddle kept sounding after release on a slower phone** (reported by a tester) — Holding a dit or dah paddle for a while and letting go could leave the paddle logically held, so the dits or dahs went on until the paddle was pressed once more, and the next press after that was ignored. Two rules added in 2.33.3 depended on message timing and turned a late or lost release into this. A MIDI note-on for a key that is still held is now taken as proof that its release was lost: the key is released at once and the press is handled as a fresh one, so a press is never swallowed and a stuck key clears on the next touch. The 10 ms re-press lockout from 2.33.3 is removed (it compared message times, which on a slow phone arrive late and in bursts, so it could swallow a real press); contact rebounds are filtered in the Arduino sketches. This replaces the 2.33.3 rule that ignored a note-on for a held note and the 10 ms rebound lockout in the app.
 - **MIDI keep-alive no longer touches healthy ports** — Every 5 seconds the keep-alive re-assigned the message handler and re-opened every MIDI port, a window in which a release could be lost, wider on a slow phone. It now only reattaches a port that has lost the app's handler or is not open.
 
 - **Mic Bias key stuck after a lost release** — A headset button press whose release was lost (a busy phone can drop or delay it) left the key logically down, and the next press was swallowed. A new press while the key is down now releases it first and counts as a fresh press.
@@ -159,7 +159,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- **Sidetone stuck on until Clear** — A repeated key-down on one input (for example a repeated MIDI note-on) left a count behind that kept the sidetone, and the vibration, flashlight and serial or MIDI output, switched on after the key was released, until Clear. The decoder no longer keeps counts: an output stays on only while an input is actually holding it, and a repeated key-down or a stray key-up on an input is ignored.
+- **Sidetone stuck on until Clear** (reported by a tester) — A repeated key-down on one input (for example a repeated MIDI note-on) left a count behind that kept the sidetone, and the vibration, flashlight and serial or MIDI output, switched on after the key was released, until Clear. The decoder no longer keeps counts: an output stays on only while an input is actually holding it, and a repeated key-down or a stray key-up on an input is ignored.
 - **MIDI notes shared between devices or channels** — Held MIDI notes are now tracked by device, channel and note number. Two devices or channels sending the same note number can no longer overwrite each other and leave a key stuck, and a note-on for a note that is still held is ignored.
 - **Extra dits or dahs from a worn paddle (A→R, D→K, E→I, T→M)** — The Arduino sketches (Pro Micro and nRF52840) now send a press or release only after the pin has read the same for 3 ms, keep a closed contact for at least 8 ms and an open one for at least 12 ms before it can close again, so glitches and the rebound after a release are no longer sent as presses. This suits paddle keying up to about 40 WPM; the three values are constants at the top of each sketch's debounce section. The change in 2.27.4 that sent every edge at once, with a 5 ms lockout after it, did not filter these. Press and release wait equally, so the length of what you key is unchanged and only delayed by 3 ms. Re-flash the sketches to get it; `arduino/README.md` has the new values.
 - **MIDI contact rebound in the app** — A MIDI note-on for the same key within 10 ms of its note-off is ignored, using the time the message was sent, so a rebound from any MIDI device does not become a whole extra dit or dah.
@@ -278,7 +278,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- **Type-along without spaces** — A learner who types no spaces between the groups was one place off after every group, so a wrong, missed or extra letter shifted or lost the typing under the challenge. Until the first space is typed, `TypedPlacer` now passes over a gap (the next character goes under the first one after it; the gap stays empty, has no colour and no weight in the score) and its re-alignment search works across gaps. Typing with spaces behaves as before.
+- **Type-along without spaces** (reported by a tester) — A learner who types no spaces between the groups was one place off after every group, so a wrong, missed or extra letter shifted or lost the typing under the challenge. Until the first space is typed, `TypedPlacer` now passes over a gap (the next character goes under the first one after it; the gap stays empty, has no colour and no weight in the score) and its re-alignment search works across gaps. Typing with spaces behaves as before.
 - **Wrong letter read as a miss plus an extra** — Validate aligned the typing by longest common subsequence, which cannot tell one wrong letter from a missed letter plus an extra one, and often chose the second: the real letter showed as missed, the wrong one vanished and the rest shifted by one. `alignPractice()` now uses an edit distance (a wrong character costs 3, a missed or an extra one 2), so one wrong letter is one red character, and with the same number of mistakes the reading with more right letters wins. A learner who typed no space at all is aligned on the challenge without its gaps. In a simulation of 4 groups of 4, a single wrong letter was placed exactly right in 100 % of the runs (before: 44 % with only K and M, 76 % with a wide alphabet); a missed letter among repeated letters (such as `KKKK`) is still a guess, as before.
 - **Screen before Validate matches the score** — Once the sequence has finished, the Type-along display uses the same alignment as Validate, so what is on screen before pressing Enter is what gets scored.
 
@@ -329,7 +329,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- **Vibration dots blurring together** — On Android, dots in characters such as S and H could feel like one fewer, because every dot was a separate vibration call and the motor's coasting filled the short gaps. A played or received character (Send on Enter, Live, practice, replay, RX) is now sent to the phone as one vibration pattern, so the phone times the gaps itself, and a stopped playback cuts a running pattern. **Enhanced haptic timing** now also shortens each pulse a little and lengthens the gap after it, keeping the dots apart without changing the character's length. For keyed input it keeps the motor pre-pulse but no longer extends the vibration past key-up, which shortened every gap. Help 8.3.
+- **Vibration dots blurring together** (reported by a tester) — On Android, dots in characters such as S and H could feel like one fewer, because every dot was a separate vibration call and the motor's coasting filled the short gaps. A played or received character (Send on Enter, Live, practice, replay, RX) is now sent to the phone as one vibration pattern, so the phone times the gaps itself, and a stopped playback cuts a running pattern. **Enhanced haptic timing** now also shortens each pulse a little and lengthens the gap after it, keeping the dots apart without changing the character's length. For keyed input it keeps the motor pre-pulse but no longer extends the vibration past key-up, which shortened every gap. Help 8.3.
 
 ## [2.27.2] - 2026-12-01
 
@@ -396,7 +396,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- **Start-up on Android** — The installed app could sometimes stay on its splash screen until it was opened once in Chrome. When audio was running last time, the app opened its audio output before the first screen was drawn, which can block the page while the phone's audio hardware wakes. The output is now opened after the first frame is drawn; the sound still wakes up while the app loads, and the audio start-up and stop code cancel a start that has not run yet, so no unused audio context is left behind.
+- **Start-up on Android** (reported by a tester) — The installed app could sometimes stay on its splash screen until it was opened once in Chrome. When audio was running last time, the app opened its audio output before the first screen was drawn, which can block the page while the phone's audio hardware wakes. The output is now opened after the first frame is drawn; the sound still wakes up while the app loads, and the audio start-up and stop code cancel a start that has not run yet, so no unused audio context is left behind.
 
 ## [2.26.0] - 2026-11-24
 
