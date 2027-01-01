@@ -516,9 +516,17 @@ What the successful application did differently:
 
 Approval only unlocks the **Production** page. It does not publish the app.
 
-## Next steps
+## Step 17: First production release
 
-- Publish the first production release with version code 5: [docs/store-deployment/android-play-store.md](../../docs/store-deployment/android-play-store.md). Add the result here as Step 17.
+Followed [docs/store-deployment/android-play-store.md](../../docs/store-deployment/android-play-store.md) on 1 January 2027:
+
+1. Deployed the site with the updated privacy policy.
+2. Updated the main store listing: text, feature graphic, screenshots with alt text, and the preview video. Declared the feature graphic and the video as AI-generated.
+3. Set production to all countries, including rest of world.
+4. Created the production release from version code 5, the bundle already in the closed test.
+5. Sent the changes for review at 11:23 (submission 11: Production, Store Listing). Play's initial checks passed.
+6. About 15 minutes later Play showed the submission as **Published**. The [Play page](https://play.google.com/store/apps/details?id=app.web.morse_code_studio) opened without signing in, with an Install button, the new text, the video and the release notes.
+7. The owner installed it from Play on an account that is not a tester. All the phone checks passed: no address bar, the right icon, Morse from typed text, and the Audio Decoder with the microphone.
 
 ## Releasing a new wrapper version later
 

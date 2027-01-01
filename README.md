@@ -2,11 +2,12 @@
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](LICENSE)
 [![Live App](https://img.shields.io/badge/Live_App-morse--code--studio.web.app-green)](https://morse-code-studio.web.app/)
+[![Google Play](https://img.shields.io/badge/Google_Play-Android_app-green)](https://play.google.com/store/apps/details?id=app.web.morse_code_studio)
 [![Changelog](https://img.shields.io/badge/Changelog-CHANGELOG.md-orange)](CHANGELOG.md)
 
 A browser-based Morse code (CW) encoder, decoder and keyer built with Angular 19. It runs entirely in the browser, with no installation and no backend, and works from a phone to a desktop. Connect a key or paddle and the decoded text appears instantly in a full-screen conversation, ideal for training, demonstrations and events that promote Morse.
 
-**Try it:** <https://morse-code-studio.web.app/> &nbsp;·&nbsp; **Full documentation:** the **Help** button in the app's menu.
+**Try it:** <https://morse-code-studio.web.app/> &nbsp;·&nbsp; **Android app:** [Google Play](https://play.google.com/store/apps/details?id=app.web.morse_code_studio) &nbsp;·&nbsp; **Full documentation:** the **Help** button in the app's menu.
 
 ## Features
 

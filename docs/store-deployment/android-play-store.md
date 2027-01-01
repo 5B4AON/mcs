@@ -2,11 +2,11 @@
 
 How to publish Morse Code Studio to everyone on Google Play. For the setup that came before this (wrapper, signing, account, closed test), see the [Android build log](../../android-wrapper/docs/android-build-log.md).
 
-> **Status, 1 January 2027:** production access is approved and the first production release has not been published yet. The steps below follow Google's current help pages; correct anything that differs in Play Console as it is done, then remove this note.
+Status: the app has been [public on Google Play](https://play.google.com/store/apps/details?id=app.web.morse_code_studio) since 1 January 2027 (version code 5, all countries).
 
 ## First production release
 
-No new build is needed. Use version code **5**, the bundle already in the closed test.
+These are the steps followed on 1 January 2027, kept as the record. No new build was needed: version code **5** was already in the closed test.
 
 ### 1. Before opening Play Console
 
@@ -22,8 +22,8 @@ No new build is needed. Use version code **5**, the bundle already in the closed
 **Grow users → Store presence → Main store listing.** Compare it with [google-play-listing.md](google-play-listing.md):
 
 - Title, short description and full description match the files in `store/listing/en-GB/`.
-- The app icon, the feature graphic and screenshots 01 to 08 are the current ones, in order, with alt text.
-- The AI asset declaration is right for the current feature graphic.
+- The app icon, the feature graphic and screenshots 01 to 08 are the current ones, in order, with alt text. Play Console fills in the file name as alt text; replace it.
+- The AI asset declaration is right for the app icon, the feature graphic and the preview video. It is made per asset, so check it after replacing one.
 - The preview video, if used, is a plain YouTube link.
 
 Save any changes.
@@ -44,7 +44,7 @@ Save any changes.
 
 1. Open **Publishing overview** and read the list under "Changes not yet sent for review". It should contain only the production release, its countries, and any listing or form changes from above.
 2. Send the changes for review. **The app becomes public as soon as Google approves it**, so send it only when ready. Google says managed publishing cannot be used for a first publication.
-3. Review can take up to seven days, or longer in exceptional cases. Avoid sending more changes meanwhile: they can move the app to the back of the queue.
+3. Google says review can take up to seven days, or longer in exceptional cases. The first release was published within about 15 minutes. The result is listed under **Submission activity**. Avoid sending more changes meanwhile: they can move the app to the back of the queue.
 
 ## Checks after the release goes live
 

@@ -28,13 +28,13 @@ The files are in `store/images/play/`.
 
 The feature graphic was redesigned on 14 December 2026 from the opening frame of the video. Keep important content near the centre, and avoid store badges, pricing, rankings, testimonials, time-sensitive claims and device mockups.
 
-Play Console's [AI asset declaration](https://support.google.com/googleplay/android-developer/answer/17262077?hl=en-GB) is made per asset. The owner declared the app icon and the first feature graphic as AI-generated on 9 November 2026. Check the declaration again when uploading the redesigned graphic. The screenshots are genuine captures with ordinary crops.
+Play Console's [AI asset declaration](https://support.google.com/googleplay/android-developer/answer/17262077?hl=en-GB) is made per asset. The owner declared the app icon as AI-generated on 9 November 2026, and the redesigned feature graphic and the preview video on 1 January 2027. The screenshots are genuine captures with ordinary crops. Make the declaration again whenever one of these is replaced.
 
 ## Phone screenshots
 
 Screenshots must show the real app. Do not create, redraw or composite app screens. Capture them on the owner's phone from the installed app, and review each image for legibility, private information and current UI.
 
-Play accepts up to eight phone screenshots. The files in `store/images/play/screenshots/` are numbered by priority: upload 01 to 08 in that order.
+Play accepts up to eight phone screenshots. The files in `store/images/play/screenshots/` are numbered by priority: upload 01 to 08 in that order. Play Console fills in the file name as the alt text, so replace it with the text below for each one.
 
 | Order | File | Alt text |
 |---|---|---|
@@ -55,10 +55,10 @@ Do not expose relay channel details, secrets, other people's callsigns or notifi
 
 ## Video
 
-`store/videos/morse-code-studio-30s.mp4`: 30 seconds, 1080×1920, 30 fps. Play does not accept a video file; it takes one YouTube link (a plain video link, not a playlist, and no time codes). When a video is set, the feature graphic is its cover image.
+`store/videos/morse-code-studio-30s.mp4`: 30 seconds, 1080×1920, 30 fps. Play does not accept a video file; it takes one YouTube link (a plain video link, not a playlist, and no time codes). The listing uses <https://youtube.com/shorts/hdrBH_d8zuQ>. When a video is set, the feature graphic is its cover image.
 
 ## History
 
 - 9 November 2026: first listing saved, published as part of the Alpha closed test.
 - 14 December 2026: new short and full descriptions, 17 new screenshots, a redesigned feature graphic and the 30-second video prepared in the repository.
-- 1 January 2027: checked before the production release. The privacy paragraph of the full description now mentions the camera.
+- 1 January 2027: checked before the production release. The privacy paragraph of the full description now mentions the camera. The updated listing was published the same day, together with the first production release.
