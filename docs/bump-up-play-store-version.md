@@ -1,6 +1,6 @@
 # Bump up the Play Store version
 
-Only needed when the Android shell changes (icon, name, colours, minimum Android, Bubblewrap version). Web-only changes need just `npm run build` and the Firebase deploy; Android users get them straight away.
+Only needed when the Android shell changes (icon, name, colours, minimum or target Android version, Bubblewrap version). Web-only changes need just `npm run build` and the Firebase deploy; Android users get them straight away.
 
 ## 1. Build the new `.aab`
 
@@ -20,7 +20,7 @@ npx @bubblewrap/cli@1.27.0 build
 
 ## 2. Upload to Play Console
 
-1. **Test and release → Testing → Closed testing → Alpha → Create new release** (use Production once access is granted).
+1. To try it with testers first: **Test and release → Testing → Closed testing → Alpha → Create new release**. To release it to everyone: **Test and release → Production → Create new release**. A bundle already uploaded to Alpha is added to Production with **Add from library**, not uploaded again.
 2. Upload `android-wrapper/app-release-bundle.aab`. Its version code must be higher than the previous one.
 3. Add release notes:
    ```
@@ -34,4 +34,5 @@ npx @bubblewrap/cli@1.27.0 build
 
 - Nothing to change in `assetlinks.json`; both Play and upload key fingerprints are already listed.
 - Installing the signed APK over a Play install fails: run `adb uninstall app.web.morse_code_studio` first.
+- Production steps and checks: [store-deployment/android-play-store.md](store-deployment/android-play-store.md).
 - Full history and details: [android-wrapper/docs/android-build-log.md](../android-wrapper/docs/android-build-log.md).

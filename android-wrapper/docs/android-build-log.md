@@ -27,7 +27,7 @@ The Android app is a **Trusted Web Activity (TWA)**: a very small Android app th
 
 ## Step 1: Branch
 
-All work is on the branch `feature/145-store-deployment`, created from `main`.
+The first part of the work (Steps 2 to 14) was done on the branch `feature/145-store-deployment`, created from `main` and since merged.
 
 ```bash
 git switch -c feature/145-store-deployment main
@@ -437,7 +437,7 @@ The Play developer account is personal, so production access requires at least 1
 
 4. Saved the release to Publishing overview, checked the pending changes and quick checks, then sent the changes for review.
 5. Submission 1 contained 15 changes. Submitted 9 November 2026 at 21:38; Play marked it **Published** at 21:46. This published the Alpha closed test and the submitted policy, store listing and store settings changes. It did **not** make the app publicly available through a production release.
-6. Managed publishing was **off**. Consequently, changes sent for review are published as soon as approved. Review and switch this on before a production release if launch timing needs to be controlled.
+6. Managed publishing was **off**. Consequently, changes sent for review are published as soon as approved. Google says managed publishing cannot be used when an app is published for the first time, so do not count on it to time the first production release.
 
 ### Tester links and onboarding
 
@@ -489,11 +489,36 @@ Count each person's continuous opt-in period, not just Google Group membership. 
 
 Use BCC for a multi-recipient recruitment email. Group members' email-notification preferences vary, so the post remains available in the group conversation history.
 
+## Step 15: Later bundles (version codes 2 to 5)
+
+Four more bundles were built during the closed test with the commands in "Releasing a new wrapper version later" and uploaded to **Closed testing → Alpha**:
+
+| Version code | Built | Change in the Android shell |
+|---|---|---|
+| 2 | 21 December 2026 | Version number only |
+| 3, 4, 5 | 26 December 2026 | Version number only |
+
+They were built on the same days as web releases but were not needed to deliver them: the app is a TWA, so every web release reached testers through Firebase Hosting whichever bundle they had.
+
+Version code 5 is the current bundle: package `app.web.morse_code_studio`, API 24+, target SDK 36, and only the internal `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (checked with `aapt2 dump badging`, as in Step 6).
+
+## Step 16: Production access
+
+1. An earlier application was not approved. Google did not give a specific reason. On 15 December 2026 its support team asked for another 14 days in a row with at least 12 opted-in testers who actively use the app, and for complete answers about testing, feedback, updates and how a TWA is updated.
+2. The closed test continued. This time testers were asked to leave their feedback **in Google Play**, not only by email and messages, and comments were answered there. Faults were fixed and the testers were asked to check again.
+3. Applied again at the end of December 2026 from **Dashboard → Apply for production**. Production access was **approved**; the confirmation was received by 1 January 2027.
+
+What the successful application did differently:
+
+- It named specific tester reports, with the date each one was fixed, instead of describing testing in general.
+- It explained that a TWA is updated through Firebase Hosting, so the Play version codes do not show how often the app changed.
+- It linked the public [changelog](https://github.com/5B4AON/mcs/blob/main/CHANGELOG.md), where entries that came from testers are marked.
+
+Approval only unlocks the **Production** page. It does not publish the app.
+
 ## Next steps
 
-- Recruit testers and verify that at least 12 have opted in to Alpha; note each tester's opt-in date and collect feedback.
-- After 12 testers have each remained opted in for 14 continuous days, prepare the production access application with an honest summary of recruitment, engagement and feedback.
-- Before a production submission, review managed publishing and the public listing once more.
+- Publish the first production release with version code 5: [docs/store-deployment/android-play-store.md](../../docs/store-deployment/android-play-store.md). Add the result here as Step 17.
 
 ## Releasing a new wrapper version later
 

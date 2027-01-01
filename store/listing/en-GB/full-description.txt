@@ -26,7 +26,7 @@ TEACH AND DEMONSTRATE
 The Setup Wizard helps you plan a class or club demonstration. Show a full-screen conversation or use Lens to display one large character at a time with its dots and dashes. Save your setup as a preset to reuse or share.
 
 OFFLINE USE AND PRIVACY
-The first load needs an internet connection. Once the app is cached, core features work offline. Microphone audio and recordings are processed on your device. No account, ads, analytics or tracking.
+The first load needs an internet connection. Once the app is cached, core features work offline. Microphone audio, recordings and the camera picture (used only if you choose to read Morse from a blinking light) are processed on your device. No account, ads, analytics or tracking.
 
 An optional online relay lets devices exchange Morse over the internet. It is off by default. When enabled for sending, it shares each character with the name, colour and speed you choose. Do not send personal information through the relay.
 

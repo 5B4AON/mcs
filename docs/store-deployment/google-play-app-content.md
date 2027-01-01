@@ -2,13 +2,18 @@
 
 Answers for the Play Console **Policy and programs → App content** forms and **Store presence → Store settings**, checked against the code and [the privacy policy](https://morse-code-studio.web.app/privacy.html). Re-check them whenever the app starts handling data differently; the forms and the privacy policy must always agree.
 
+Last checked against the code: 1 January 2027, web version 2.38.0. The form answers did not change; the reasons below now cover the camera, e-books and Media Controls, which were added after the forms were first filled in.
+
 ## What the answers are based on
 
-- No account, sign-in, ads, analytics or tracking. The source makes no network requests other than loading the app from Firebase Hosting and the opt-in RTDB relay.
-- Settings, presets and preferences stay in the browser's local storage on the device.
-- Microphone sound is analysed on the device only. Play does not count on-device processing as data collection.
+- No account, sign-in, ads, analytics or tracking. The source makes only three kinds of network request: loading the app from Firebase Hosting, the opt-in RTDB relay, and a web address the user types for E-book practice.
+- Settings, presets and preferences stay in the browser's local storage on the device. The last e-book (a copy of the file, or its web address) and the reading position are kept on the device too (IndexedDB and local storage).
+- Microphone sound, audio files and the camera picture are analysed on the device only and never recorded or uploaded. Play does not count on-device processing as data collection.
+- The camera is used only for the Video Decoder (the brightness of a small circle) and to switch the rear flashlight.
+- An e-book web address is requested straight from the site the user typed, only when they press Load or Enter. Neither the address nor the book reaches the developer. It is treated as the user opening a website, so it is not declared as collected data.
+- Media Controls (off by default) give the device's own media session a short title, which can include a book or recording name. Nothing is sent to the developer.
 - The Firebase connection is created only when the user switches the relay on (`FirebaseRtdbService.ensureInitialized()`). Relay sending writes only `char`, `name`, `wpm`, an optional `col` (colour) and a server time stamp to the user's chosen channel; each character overwrites the previous one.
-- The Android wrapper declares no permissions of its own and has no ads or analytics library (only `androidbrowserhelper`). Microphone, MIDI and other device access is requested by Chrome, not by the app package.
+- The Android wrapper declares no permissions of its own and has no ads or analytics library (only `androidbrowserhelper`). Microphone, camera, MIDI and other device access is requested by Chrome, not by the app package.
 
 ## App content forms
 
@@ -67,13 +72,13 @@ Data types to declare (all others: not collected):
 
 Store listing preview (9 November 2026): no data shared with third parties; Name and Other in-app messages collected, both optional, for app functionality; data encrypted in transit; privacy policy URL shown.
 
-Not collected: location, contacts, audio (microphone is analysed on the device only), photos, files, calendar, app activity, web browsing, app info and performance (no crash reporting or diagnostics), device or other IDs, financial info, health.
+Not collected: location, contacts, audio (microphone and audio files are analysed on the device only), photos and videos (the camera picture is analysed on the device only), files (e-books stay on the device), calendar, app activity, web browsing, app info and performance (no crash reporting or diagnostics), device or other IDs, financial info, health.
 
 ## Store settings
 
 Unlike the App content forms, saving the store contact details asks "Publish change on Google Play?" and goes live straight away; it is not held for review in Publishing overview. This publishes only those details, not the app.
 
-The saved App content and store settings were included in Play Console submission 1 on 9 November 2026. The submission was marked **Published** at 21:46 as part of the Alpha closed-test release; the app is not publicly available through production.
+The saved App content and store settings were included in Play Console submission 1 on 9 November 2026. The submission was marked **Published** at 21:46 as part of the Alpha closed-test release; it did not make the app public. The production release is covered in [android-play-store.md](android-play-store.md).
 
 | Field | Value |
 |---|---|

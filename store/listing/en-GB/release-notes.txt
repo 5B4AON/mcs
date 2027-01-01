@@ -1,0 +1,4 @@
+<en-GB>
+First public release of Morse Code Studio on Google Play.
+Learn Morse code by ear with a 40-lesson Koch course, practise receiving and sending, and decode live CW or a recording. You can also connect a key or paddles through a MIDI interface on compatible devices.
+</en-GB>
